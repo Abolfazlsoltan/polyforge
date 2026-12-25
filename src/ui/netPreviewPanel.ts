@@ -210,11 +210,11 @@ export function mountNetPreview(
   function renderNet(): void {
     svg.replaceChildren()
     if (!net) {
-      svg.hidden = true
+      svg.style.display = 'none'
       emptyState.hidden = false
       return
     }
-    svg.hidden = false
+    svg.style.display = 'block'
     emptyState.hidden = true
     svg.setAttribute(
       'aria-label',
@@ -362,42 +362,50 @@ export function mountNetPreview(
     tabResult = null
     tabs = []
     selectedFace = null
-    if (unfolding.status === 'success' && net) {
-      tabResult = generateGlueTabs(net)
-      if (tabResult.status !== 'unsupported') tabs = tabResult.tabs
-    }
 
     if (unfolding.status === 'unsupported') {
       setStatus('2D preview unavailable for this solid.', 'error')
       emptyState.textContent = 'Unfolding unsupported: ' + unfolding.reason
       fitViewBox = null
       viewBox = null
-    } else if (unfolding.status === 'overlap') {
-      setStatus(
-        'Overlapping faces detected (' + unfolding.overlaps.length + ' pair(s)). Preview only; SVG export is disabled.',
-        'warning',
-      )
-      emptyState.textContent = ''
-      fitViewBox = calculateNetViewBox(net)
-      viewBox = { ...fitViewBox }
-    } else if (tabResult?.status === 'collision') {
-      setStatus(
-        'Glue-tab collisions detected (' + tabResult.collisions.length + '). SVG export is disabled.',
-        'warning',
-      )
-      emptyState.textContent = ''
-      fitViewBox = calculateNetViewBox(net, tabs)
-      viewBox = { ...fitViewBox }
-    } else if (tabResult?.status === 'unsupported') {
-      setStatus('Glue tabs unavailable: ' + tabResult.reason + ' SVG export is disabled.', 'warning')
-      emptyState.textContent = ''
-      fitViewBox = calculateNetViewBox(net)
-      viewBox = { ...fitViewBox }
     } else {
-      setStatus(activeSolid.name + ' · ' + (net?.faces.length ?? 0) + ' faces · ' + tabs.length + ' glue tabs')
-      emptyState.textContent = ''
-      fitViewBox = calculateNetViewBox(net, tabs)
-      viewBox = { ...fitViewBox }
+      const unfoldedNet = unfolding.net
+      net = unfoldedNet
+
+      if (unfolding.status === 'success') {
+        tabResult = generateGlueTabs(unfoldedNet)
+        if (tabResult.status !== 'unsupported') tabs = tabResult.tabs
+      }
+
+      if (unfolding.status === 'overlap') {
+        setStatus(
+          'Overlapping faces detected (' + unfolding.overlaps.length + ' pair(s)). Preview only; SVG export is disabled.',
+          'warning',
+        )
+        emptyState.textContent = ''
+        fitViewBox = calculateNetViewBox(unfoldedNet)
+        viewBox = { ...fitViewBox }
+      } else if (tabResult?.status === 'collision') {
+        setStatus(
+          'Glue-tab collisions detected (' + tabResult.collisions.length + '). SVG export is disabled.',
+          'warning',
+        )
+        emptyState.textContent = ''
+        fitViewBox = calculateNetViewBox(unfoldedNet, tabs)
+        viewBox = { ...fitViewBox }
+      } else if (tabResult?.status === 'unsupported') {
+        setStatus('Glue tabs unavailable: ' + tabResult.reason + ' SVG export is disabled.', 'warning')
+        emptyState.textContent = ''
+        fitViewBox = calculateNetViewBox(unfoldedNet)
+        viewBox = { ...fitViewBox }
+      } else {
+        setStatus(
+          activeSolid.name + ' · ' + unfoldedNet.faces.length + ' faces · ' + tabs.length + ' glue tabs',
+        )
+        emptyState.textContent = ''
+        fitViewBox = calculateNetViewBox(unfoldedNet, tabs)
+        viewBox = { ...fitViewBox }
+      }
     }
 
     updateExportAvailability()
