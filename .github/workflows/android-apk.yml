@@ -57,8 +57,7 @@ jobs:
 
       - name: Install Android SDK platforms
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37"
+          sdkmanager "platform-tools" "platforms;android-36"
 
       - name: Build web assets and create Android project
         run: |
