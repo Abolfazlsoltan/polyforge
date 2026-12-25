@@ -33,16 +33,16 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Automated type-check, build, and test workflow on pull requests (PR #19 merged)
 - [x] Lockfile and documented supported Node.js version on the default branch (PR #19 merged)
 - [x] Contribution templates and a consistent definition of done (included in this PR)
-- [ ] Android packaging workflow merged and repeatable (currently proposed in PR #12)
+- [x] Android packaging workflow merged and repeatable (PR #12 merged; Actions uploaded the debug APK)
 - [ ] Install and smoke-test the debug APK on a physical Android device
 
 ### Phase 1 — Geometry explorer MVP
 **Exit gate:** a user can choose each supported Platonic solid, inspect its parts, and trust its basic measurements.
 - [x] Render the default tetrahedron from canonical core data (PR #5 merged); solid picker and remaining solids follow separately
 - [ ] Solid selector and clear selected-solid state (implementation proposed in PR #24; awaiting review)
-- [x] Face, edge, and vertex hover/selection for the active solid (PR #22 merged); PR #24 extends it across all five solids
-- [x] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 merged); live model updates and Euler characteristic proposed in PR #24
-- [x] Responsive dark application shell with keyboard and touch support (PR #20 merged; browser/device validation still required)
+- [x] Face, edge, and vertex hover/selection for the active solid (PR #22 merged); PR #24 extends picking to all five solids
+- [x] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 merged); live model updates and core Euler characteristic proposed in PR #24
+- [x] Responsive dark application shell with keyboard and touch support (PR #20 merged)
 - [ ] Clear empty/error states and a short in-app help panel
 
 ### Phase 2 — 2D unfolding
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter, measurement algorithms/panel, active-solid highlighting, and responsive application shell are on the default branch. A five-solid selector and live measurement synchronization are proposed in PR #24. Unfolding, manufacturing exports, persistence, localization, and physical-device validation remain incomplete. Pull requests are proposals until merged and verified.
+The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter, measurement algorithms/panel, active-solid highlighting, responsive shell, and Android debug packaging workflow are on the default branch. A five-solid selector with live measurements is proposed in PR #24. Unfolding, manufacturing exports, persistence, localization, and physical-device validation remain incomplete. The Android debug packaging workflow is available, but device installation and smoke testing are still outstanding. Pull requests are proposals until merged and verified.
