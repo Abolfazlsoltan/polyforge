@@ -43,7 +43,8 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Face, edge, and vertex hover/selection across all five solids (PR #22 and PR #24 merged)
 - [x] Measurements: V/E/F, surface area, volume, centroid where defined; live updates and core Euler characteristic (PR #11 and PR #24 merged)
 - [x] Responsive dark application shell with keyboard and touch support (PR #20 merged)
-- [ ] Clear empty/error states and a short in-app help panel
+- [ ] Clear empty/error states (WebGL startup fallback proposed in PR #34; pending review)
+- [ ] Short in-app help panel (implementation proposed in PR #35; pending review)
 
 ### Phase 2 — 2D unfolding
 **Exit gate:** supported convex solids can be unfolded into a connected, non-overlapping 2D net with a documented algorithm and test coverage.
@@ -83,4 +84,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. Phase 1 empty/error states and in-app help, browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
+The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. Phase 1 empty/error states and in-app help are under review in PRs #34 and #35. Browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
