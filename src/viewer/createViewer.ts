@@ -310,9 +310,9 @@ export function createViewer(container: HTMLElement): void {
     }
 
     const faceHit = raycaster.intersectObject(mesh, false).find(
-      (hit) => hit.faceIndex !== undefined && triangleToFace[hit.faceIndex] !== undefined,
+      (hit) => hit.faceIndex !== undefined && hit.faceIndex !== null && triangleToFace[hit.faceIndex] !== undefined,
     )
-    if (faceHit && faceHit.faceIndex !== undefined) {
+    if (faceHit && faceHit.faceIndex !== undefined && faceHit.faceIndex !== null) {
       candidates.push({
         selection: { kind: 'face', index: triangleToFace[faceHit.faceIndex] },
         distance: faceHit.distance,
