@@ -1,0 +1,302 @@
+export interface AppShellElements {
+  viewerHost: HTMLElement
+}
+
+const STYLE_ID = 'polyforge-app-shell-styles'
+
+function ensureStyles(): void {
+  if (document.getElementById(STYLE_ID)) return
+
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = `
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #080d13;
+      color: #e7edf5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body, #app {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background: #080d13;
+    }
+
+    .pf-shell {
+      display: grid;
+      grid-template-rows: 68px minmax(0, 1fr) 32px;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(22, 52, 65, 0.22), transparent 58%),
+        #080d13;
+    }
+
+    .pf-topbar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 clamp(16px, 3vw, 34px);
+      border-bottom: 1px solid rgba(220, 232, 245, 0.09);
+      background: rgba(8, 13, 19, 0.88);
+    }
+
+    .pf-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .pf-brand__mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border: 1px solid rgba(45, 212, 191, 0.38);
+      border-radius: 11px;
+      background: linear-gradient(145deg, rgba(45, 212, 191, 0.2), rgba(45, 212, 191, 0.04));
+      color: #5eead4;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+    }
+
+    .pf-brand__copy { min-width: 0; }
+
+    .pf-brand__name {
+      margin: 0;
+      color: #f1f5f9;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+    }
+
+    .pf-brand__tagline {
+      margin: 3px 0 0;
+      color: #8190a1;
+      font-size: 11px;
+      letter-spacing: 0.025em;
+    }
+
+    .pf-stage {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      color: #aab7c6;
+      background: rgba(18, 27, 38, 0.72);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.12em;
+      white-space: nowrap;
+    }
+
+    .pf-stage::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #5eead4;
+      box-shadow: 0 0 12px rgba(94, 234, 212, 0.55);
+      content: "";
+    }
+
+    .pf-workspace {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .pf-viewer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .pf-viewer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      outline: none;
+    }
+
+    .pf-workspace__hint {
+      position: absolute;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: 18px;
+      z-index: 1;
+      margin: 0;
+      padding: 8px 11px;
+      border: 1px solid rgba(220, 232, 245, 0.09);
+      border-radius: 9px;
+      color: rgba(198, 211, 225, 0.58);
+      background: rgba(8, 13, 19, 0.56);
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .pf-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 clamp(16px, 3vw, 34px);
+      border-top: 1px solid rgba(220, 232, 245, 0.07);
+      color: #687789;
+      background: rgba(8, 13, 19, 0.9);
+      font-size: 10px;
+      letter-spacing: 0.035em;
+    }
+
+    .pf-footer__status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pf-footer__status::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #5eead4;
+      content: "";
+    }
+
+    body .pf-measure {
+      top: calc(84px + env(safe-area-inset-top));
+      left: max(18px, env(safe-area-inset-left));
+      width: min(248px, calc(100vw - 36px));
+    }
+
+    @media (max-width: 560px) {
+      .pf-shell { grid-template-rows: 60px minmax(0, 1fr) 30px; }
+      .pf-topbar { gap: 10px; padding-inline: 14px; }
+      .pf-brand { gap: 9px; }
+      .pf-brand__mark { width: 32px; height: 32px; flex-basis: 32px; }
+      .pf-brand__tagline { display: none; }
+      .pf-stage { padding: 6px 8px; font-size: 9px; }
+      body .pf-measure {
+        top: calc(72px + env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
+        width: min(224px, calc(100vw - 24px));
+        padding: 12px 12px 6px;
+      }
+      .pf-workspace__hint { right: 12px; bottom: 12px; font-size: 10px; }
+      .pf-footer { padding-inline: 14px; }
+    }
+
+    @media (max-height: 480px) and (orientation: landscape) {
+      .pf-shell { grid-template-rows: 48px minmax(0, 1fr) 24px; }
+      .pf-topbar { gap: 8px; }
+      .pf-brand__mark { width: 28px; height: 28px; flex-basis: 28px; }
+      .pf-workspace__hint { right: 10px; bottom: 8px; }
+      body .pf-measure {
+        top: calc(56px + env(safe-area-inset-top));
+        width: min(210px, calc(100vw - 24px));
+        padding: 10px 11px 5px;
+      }
+      .pf-footer { font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  `
+  document.head.appendChild(style)
+}
+
+/** Builds the responsive application frame and returns the dedicated 3D canvas host. */
+export function mountAppShell(root: HTMLElement): AppShellElements {
+  ensureStyles()
+
+  const shell = document.createElement('div')
+  shell.className = 'pf-shell'
+
+  const header = document.createElement('header')
+  header.className = 'pf-topbar'
+
+  const brand = document.createElement('div')
+  brand.className = 'pf-brand'
+
+  const mark = document.createElement('span')
+  mark.className = 'pf-brand__mark'
+  mark.textContent = 'PF'
+  mark.setAttribute('aria-hidden', 'true')
+
+  const brandCopy = document.createElement('div')
+  brandCopy.className = 'pf-brand__copy'
+
+  const name = document.createElement('p')
+  name.className = 'pf-brand__name'
+  name.textContent = 'PolyForge'
+
+  const tagline = document.createElement('p')
+  tagline.className = 'pf-brand__tagline'
+  tagline.textContent = 'Geometry to fabrication'
+
+  brandCopy.append(name, tagline)
+  brand.append(mark, brandCopy)
+
+  const stage = document.createElement('span')
+  stage.className = 'pf-stage'
+  stage.textContent = '3D WORKSPACE'
+  stage.setAttribute('aria-label', '3D workspace')
+
+  header.append(brand, stage)
+
+  const workspace = document.createElement('main')
+  workspace.className = 'pf-workspace'
+  workspace.setAttribute('aria-label', 'Polyhedron workspace')
+
+  const viewerHost = document.createElement('section')
+  viewerHost.className = 'pf-viewer'
+  viewerHost.setAttribute('aria-label', 'Interactive 3D model viewer')
+
+  const hint = document.createElement('p')
+  hint.className = 'pf-workspace__hint'
+  hint.textContent = 'Drag to orbit · Scroll to zoom'
+  hint.setAttribute('aria-hidden', 'true')
+
+  workspace.append(viewerHost, hint)
+
+  const footer = document.createElement('footer')
+  footer.className = 'pf-footer'
+
+  const footerLabel = document.createElement('span')
+  footerLabel.textContent = 'POLYFORGE · PRE-ALPHA'
+
+  const status = document.createElement('span')
+  status.className = 'pf-footer__status'
+  status.textContent = 'Interactive preview'
+
+  footer.append(footerLabel, status)
+  shell.append(header, workspace, footer)
+  root.replaceChildren(shell)
+
+  return { viewerHost }
+}

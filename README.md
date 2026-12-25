@@ -25,19 +25,18 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The repository contains a Vite + TypeScript + Three.js foundation, an initial tetrahedron viewer, canonical indexed data for the five Platonic solids, and a tested measurements module and panel. This is not yet a complete geometry-to-fabrication product.
+The repository contains a Vite + TypeScript + Three.js foundation, a viewer that renders the default tetrahedron from canonical core data, selection highlighting for its faces/edges/vertices, canonical indexed data for the five Platonic solids, and a tested measurements module and panel. A solid picker and the remaining product workflows are still in progress.
 
 | Area | Status | Notes |
 |---|---|---|
 | Project skeleton and initial viewer | Done | Vite, TypeScript, Three.js, orbit controls |
 | Canonical Platonic-solid data | Done | Five indexed solid definitions |
-| Viewer integration with canonical data | In review | PR #5 is open |
+| Viewer integration with canonical data | Done | PR #5 merged; default tetrahedron uses indexed core data |
 | Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, tests-if-present, and production build run on pull requests |
-| Measurements and compact panel | In review | PR #11 is open |
 | Android debug build pipeline | In review | PR #12 is open; physical-device testing remains outstanding |
 | Dark application shell | In review | PR #20 is open |
-| Face, edge, and vertex selection | In review | PR #22 is open, stacked on PR #5 |
+| Face, edge, and vertex selection | Done | PR #22 merged; selection currently targets the active default solid |
 | 2D unfolding and glue tabs | Planned | Phase 2 |
 | SVG / STL / 3MF export | Planned | Phase 3 |
 | Save/load, localization, and release polish | Planned | Phase 4 |
@@ -75,11 +74,12 @@ Requirements: **Node.js 24** and npm.
 ```bash
 npm ci
 npm run typecheck
+npm test
 npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, the test script when present, and a production build on pull requests to `main` and pushes to `main`. Run `npm test` after the test runner is introduced by the measurements work. Android packaging instructions will be added when that workflow is merged.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, and viewer-selection mapping. Android packaging instructions will be added when that workflow is merged.
 
 ## Roadmap
 
@@ -103,7 +103,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Current Phase 1 work: element selection in [Issue #8](https://github.com/Abolfazlsoltan/polyforge/issues/8) and the dependent viewer integration in [PR #5](https://github.com/Abolfazlsoltan/polyforge/pull/5). See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Current Phase 1 work: the responsive application shell in [PR #20](https://github.com/Abolfazlsoltan/polyforge/pull/20), plus solid selection and multi-solid viewing. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
