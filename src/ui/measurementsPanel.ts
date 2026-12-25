@@ -122,9 +122,7 @@ export function mountMeasurementsPanel(
     addRow(list, 'Vertices', String(nextMeasurements.vertexCount))
     addRow(list, 'Edges', String(nextMeasurements.edgeCount))
     addRow(list, 'Faces', String(nextMeasurements.faceCount))
-    addRow(list, 'Euler characteristic', String(
-      nextMeasurements.vertexCount - nextMeasurements.edgeCount + nextMeasurements.faceCount,
-    ))
+    addRow(list, 'Euler characteristic', String(nextMeasurements.eulerCharacteristic))
     addRow(list, 'Surface area', formatQuantity(nextMeasurements.surfaceArea))
     addRow(list, 'Volume', formatQuantity(nextMeasurements.volume))
     addRow(
