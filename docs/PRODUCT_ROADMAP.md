@@ -30,8 +30,8 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Vite + TypeScript + Three.js project skeleton
 - [x] Initial 3D viewer with orbit controls
 - [x] Canonical indexed data for the five Platonic solids
-- [ ] Automated type-check, build, and test workflow on pull requests
-- [ ] Lockfile and documented supported Node/Java/Android SDK versions on the default branch
+- [x] Automated type-check, build, and test workflow on pull requests (PR #19 merged)
+- [x] Lockfile and documented supported Node.js version on the default branch (PR #19 merged)
 - [ ] Contribution templates and a consistent definition of done
 - [ ] Android packaging workflow merged and repeatable (currently proposed in PR #12)
 - [ ] Install and smoke-test the debug APK on a physical Android device
@@ -40,9 +40,9 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 **Exit gate:** a user can choose each supported Platonic solid, inspect its parts, and trust its basic measurements.
 - [ ] Render all five Platonic solids from canonical core data (PR #5 is open)
 - [ ] Solid selector and clear selected-solid state
-- [ ] Face, edge, and vertex hover/selection
+- [ ] Face, edge, and vertex hover/selection (implementation proposed in PR #22; depends on PR #5)
 - [ ] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 is open)
-- [ ] Responsive dark application shell with keyboard and touch support
+- [ ] Responsive dark application shell with keyboard and touch support (PR #20 is open)
 - [ ] Clear empty/error states and a short in-app help panel
 
 ### Phase 2 — 2D unfolding
