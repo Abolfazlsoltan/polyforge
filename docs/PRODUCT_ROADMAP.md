@@ -39,7 +39,7 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 ### Phase 1 — Geometry explorer MVP
 **Exit gate:** a user can choose each supported Platonic solid, inspect its parts, and trust its basic measurements.
 - [x] Render the default tetrahedron from canonical core data (PR #5 merged); solid picker and remaining solids follow separately
-- [x] Solid selector and clear selected-solid state (implementation proposed in PR #24; awaiting review)
+- [ ] Solid selector and clear selected-solid state (implementation proposed in PR #24; awaiting review)
 - [x] Face, edge, and vertex hover/selection for the active solid (PR #22 merged); PR #24 extends it across all five solids
 - [x] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 merged); live model updates and Euler characteristic proposed in PR #24
 - [x] Responsive dark application shell with keyboard and touch support (PR #20 merged; browser/device validation still required)
