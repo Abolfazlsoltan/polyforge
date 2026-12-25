@@ -55,12 +55,26 @@ describe('selection mapping for canonical solids', () => {
     for (const solid of Object.values(PLATONIC_SOLIDS)) {
       const triangleMap = createTriangleToFaceMap(solid.faces)
       const edges = createUniqueEdges(solid.faces)
-      const expectedTriangleCount = solid.faces.reduce(
-        (total, face) => total + face.length - 2,
-        0,
+      const expectedTriangleMap = solid.faces.flatMap((face, faceIndex) =>
+        Array.from({ length: face.length - 2 }, () => faceIndex),
+      )
+      const expectedEdges = new Set(
+        solid.faces.flatMap((face) =>
+          face.map((vertex, index) => {
+            const next = face[(index + 1) % face.length]
+            return vertex < next ? vertex + ':' + next : next + ':' + vertex
+          }),
+        ),
+      )
+      const actualEdges = new Set(
+        edges.map(([first, second]) =>
+          first < second ? first + ':' + second : second + ':' + first,
+        ),
       )
 
-      assert.equal(triangleMap.length, expectedTriangleCount, solid.id + ' triangle count')
+      assert.deepEqual(triangleMap, expectedTriangleMap, solid.id + ' face mapping')
+      assert.equal(actualEdges.size, edges.length, solid.id + ' unique edges')
+      assert.deepEqual([...actualEdges].sort(), [...expectedEdges].sort(), solid.id + ' edge mapping')
       assert.equal(edges.length, expectedEdgeCounts[solid.id], solid.id + ' edge count')
     }
   })
