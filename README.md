@@ -25,7 +25,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The repository contains a Vite + TypeScript + Three.js foundation, canonical indexed data for the five Platonic solids, a viewer with face/edge/vertex highlighting, and tested geometry measurements. PR #24 adds a five-solid selector, live model switching, and synchronized measurements; it is under review.
+The repository contains a Vite + TypeScript + Three.js geometry explorer for all five Platonic solids, with face/edge/vertex selection, live V/E/F and geometric measurements, and a responsive application shell. It remains pre-alpha: browser/WebGL interaction checks and physical-device tests are still outstanding.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -36,8 +36,8 @@ The repository contains a Vite + TypeScript + Three.js foundation, canonical ind
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
-| Face, edge, and vertex selection | Done | PR #22 merged; PR #24 extends selection across all five solids |
-| Five-solid selector and live measurements | In review | PR #24; switches the 3D model and synchronizes geometry calculations |
+| Face, edge, and vertex selection | Done | PR #22 and PR #24 merged; picking works across all five solids |
+| Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding and glue tabs | Planned | Phase 2 |
 | SVG / STL / 3MF export | Planned | Phase 3 |
 | Save/load, localization, and release polish | Planned | Phase 4 |
@@ -104,7 +104,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Current Phase 1 work: five-solid selection and live measurement updates in [PR #24](https://github.com/Abolfazlsoltan/polyforge/pull/24), followed by browser/device interaction checks. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Phase 1 foundation is implemented. Remaining release gates: empty/error states, short in-app help, browser/WebGL interaction checks, and physical Android smoke testing. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
