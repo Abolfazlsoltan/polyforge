@@ -257,6 +257,10 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
   }
 
   function buildActiveSolid(): void {
+    renderer.domElement.setAttribute(
+      'aria-label',
+      'Interactive ' + activeSolid.name + '. Hover and click a face, edge, or vertex. Press Escape to clear selection.',
+    )
     triangleToFace = createTriangleToFaceMap(activeSolid.faces)
     uniqueEdges = createUniqueEdges(activeSolid.faces)
     vertexPickers = []
