@@ -83,17 +83,20 @@ function addRow(list: HTMLDListElement, label: string, value: string): void {
   list.append(row)
 }
 
-/** Mounts a compact readout of canonical polyhedron measurements. */
+export interface MeasurementsPanelController {
+  update(solidName: string, measurements: PolyhedronMeasurements): void
+}
+
+/** Mounts a compact readout and keeps it synchronized with the active solid. */
 export function mountMeasurementsPanel(
   host: HTMLElement,
   solidName: string,
   measurements: PolyhedronMeasurements,
-): HTMLElement {
+): MeasurementsPanelController {
   ensureStyles()
 
   const panel = document.createElement('aside')
   panel.className = 'pf-measure'
-  panel.setAttribute('aria-label', `${solidName} measurements`)
 
   const kicker = document.createElement('p')
   kicker.className = 'pf-measure__kicker'
@@ -101,7 +104,6 @@ export function mountMeasurementsPanel(
 
   const title = document.createElement('h1')
   title.className = 'pf-measure__title'
-  title.textContent = solidName
 
   const meta = document.createElement('p')
   meta.className = 'pf-measure__meta'
@@ -109,13 +111,27 @@ export function mountMeasurementsPanel(
 
   const list = document.createElement('dl')
   list.className = 'pf-measure__list'
-  addRow(list, 'Vertices', String(measurements.vertexCount))
-  addRow(list, 'Edges', String(measurements.edgeCount))
-  addRow(list, 'Faces', String(measurements.faceCount))
-  addRow(list, 'Surface area', formatQuantity(measurements.surfaceArea))
-  addRow(list, 'Volume', formatQuantity(measurements.volume))
 
   panel.append(kicker, title, meta, list)
   host.appendChild(panel)
-  return panel
+
+  function update(nextSolidName: string, nextMeasurements: PolyhedronMeasurements): void {
+    panel.setAttribute('aria-label', nextSolidName + ' measurements')
+    title.textContent = nextSolidName
+    list.replaceChildren()
+    addRow(list, 'Vertices', String(nextMeasurements.vertexCount))
+    addRow(list, 'Edges', String(nextMeasurements.edgeCount))
+    addRow(list, 'Faces', String(nextMeasurements.faceCount))
+    addRow(list, 'Euler characteristic', String(nextMeasurements.eulerCharacteristic))
+    addRow(list, 'Surface area', formatQuantity(nextMeasurements.surfaceArea))
+    addRow(list, 'Volume', formatQuantity(nextMeasurements.volume))
+    addRow(
+      list,
+      'Centroid',
+      '(' + nextMeasurements.centroid.map(formatQuantity).join(', ') + ')',
+    )
+  }
+
+  update(solidName, measurements)
+  return { update }
 }
