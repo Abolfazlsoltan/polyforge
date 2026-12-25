@@ -43,15 +43,18 @@ function selectionLabel(selection: ElementSelection): string {
  * Geometry remains sourced from the renderer-independent core definitions.
  */
 export function createViewer(container: HTMLElement): void {
+  const initialWidth = Math.max(container.clientWidth, 1)
+  const initialHeight = Math.max(container.clientHeight, 1)
+
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(0x0b0f14)
 
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100)
+  const camera = new THREE.PerspectiveCamera(50, initialWidth / initialHeight, 0.1, 100)
   camera.position.set(2.5, 2.0, 3.5)
 
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-  renderer.setSize(Math.max(container.clientWidth, 1), Math.max(container.clientHeight, 1))
+  renderer.setSize(initialWidth, initialHeight)
   renderer.domElement.tabIndex = 0
   renderer.domElement.setAttribute(
     'aria-label',
