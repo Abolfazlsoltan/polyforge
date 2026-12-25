@@ -30,37 +30,36 @@ Its unique value is the bridge between clean interactive geometry and real-world
 
 ## Current Status
 
-**Stage:** Project scaffolding & architecture definition  
+**Stage:** Foundation almost complete, entering Phase 1  
 **Version:** 0.1.0 (pre-alpha)
 
 | Area                        | Status     | Notes |
 |----------------------------|------------|-------|
-| Repository & documentation | ✅ Done   | This README |
-| Tech stack decision        | 🔄 In progress | See below |
+| Repository & documentation | ✅ Done   | README + CONTRIBUTING + AGENTS |
+| Tech stack decision        | ✅ Done   | Vite + TypeScript + Three.js |
+| Project skeleton           | ✅ Done   | Runnable structure created |
+| Basic 3D viewer            | ✅ Done   | Tetrahedron + orbit controls |
 | Core geometry engine       | ❌ Not started | |
-| 3D viewer                  | ❌ Not started | |
 | Net generation             | ❌ Not started | Key differentiator |
 | Manufacturing export       | ❌ Not started | Key differentiator |
 | UI / UX                    | ❌ Not started | |
 
+### How to run locally
+
+```bash
+npm install
+npm run dev
+```
+
 ---
 
-## Recommended Tech Stack (Flexible)
+## Tech Stack (Decided)
 
-We prefer technologies that are strong for interactive 3D + web + future mobile, while remaining solo-developer friendly.
-
-**Primary direction (current recommendation):**
-
-- **Frontend / 3D**: TypeScript + Three.js (or React Three Fiber)
+- **Frontend / 3D**: TypeScript + Three.js
 - **Build tool**: Vite
-- **Geometry utilities**: Custom + selected open-source computational geometry libraries
-- **Export**: STL / 3MF generation from meshes
-- **Future mobile**: Progressive Web App first, or Capacitor / native later
-
-Alternative that is also valid:
-- **Godot 4** (especially if stronger focus on native mobile / game-like interaction is desired)
-
-Final decision should be confirmed after the first spike (basic polyhedron viewer + measurements).
+- **Geometry utilities**: Custom modules under `src/core` + selected open-source libraries later
+- **Export**: STL / 3MF / SVG (to be implemented)
+- **Future mobile**: Progressive Web App first
 
 ---
 
@@ -91,16 +90,17 @@ src/
 
 Work is organized so that any contributor (human or AI) can see what remains.
 
-### Phase 0 — Foundation (Current)
+### Phase 0 — Foundation
 - [x] Create repository
 - [x] Write project vision & README
-- [ ] Decide final tech stack after spike
-- [ ] Set up project skeleton (Vite + TypeScript + Three.js or Godot)
-- [ ] Basic linting / formatting / CI
+- [x] Decide tech stack (Vite + TypeScript + Three.js)
+- [x] Set up project skeleton
+- [x] Basic runnable viewer (tetrahedron + orbit controls)
+- [ ] Basic linting / formatting / CI (optional next)
 
-### Phase 1 — Core Viewer MVP
-- [ ] Load and display Platonic solids
-- [ ] Orbit / pan / zoom controls
+### Phase 1 — Core Viewer MVP (Current priority)
+- [ ] Proper Platonic solids data in `src/core/polyhedra`
+- [ ] Switch viewer to use core polyhedra data (not only Three.js built-in)
 - [ ] Face / edge / vertex highlighting
 - [ ] Basic measurements panel (volume, surface area, face count...)
 - [ ] Simple dark professional UI shell
@@ -126,16 +126,14 @@ Work is organized so that any contributor (human or AI) can see what remains.
 
 ---
 
-## How to Contribute / Continue Work
+## Multi-Agent Collaboration
 
-1. Read this README carefully.
-2. Check the **Roadmap** section above for the current priority.
-3. Prefer small, focused changes with clear commit messages.
-4. Keep geometry logic in `core/` as pure and testable as possible.
-5. Update this README when a phase or major task is completed.
+This repository is intentionally prepared for continuous development by multiple AI agents and humans.
 
-If you are an AI agent:  
-Start from the highest incomplete item in the current Phase. Prefer implementing one vertical slice end-to-end rather than many incomplete features.
+- Read **CONTRIBUTING.md** and **AGENTS.md** before making changes
+- Claim one issue at a time
+- Prefer small, complete vertical slices
+- Always update the roadmap checkboxes when something is finished
 
 ---
 
