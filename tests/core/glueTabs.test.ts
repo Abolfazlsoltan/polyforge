@@ -90,18 +90,47 @@ describe('generateGlueTabs', () => {
 
   it('refuses to add tabs to an overlapping face layout', () => {
     const net = getTetrahedronNet()
-    const movedFaces = net.faces.map((face, index) => {
-      if (index !== 1) return face
-      return {
-        ...face,
-        vertices: face.vertices.map((vertex) => ({
+    const hinge = net.hinges.find((item) => item.childFaceIndex === 1)
+    const child = net.faces.find((face) => face.sourceFaceIndex === 1)
+    assert.ok(hinge && child)
+
+    const [edgeStart, edgeEnd] = hinge.edge
+    const start = child.vertices.find((vertex) => vertex.sourceVertexIndex === edgeStart)?.position
+    const end = child.vertices.find((vertex) => vertex.sourceVertexIndex === edgeEnd)?.position
+    assert.ok(start && end)
+
+    const dx = end[0] - start[0]
+    const dy = end[1] - start[1]
+    const lengthSquared = dx * dx + dy * dy
+    const reflectedChild = {
+      ...child,
+      vertices: child.vertices.map((vertex) => {
+        const px = vertex.position[0] - start[0]
+        const py = vertex.position[1] - start[1]
+        const projection = (px * dx + py * dy) / lengthSquared
+        const nearestX = start[0] + projection * dx
+        const nearestY = start[1] + projection * dy
+        return {
           ...vertex,
-          position: [vertex.position[0] + 30, vertex.position[1]] as const,
-        })),
-      }
-    })
-    const movedNet = { ...net, faces: movedFaces }
-    assert.equal(generateGlueTabs(movedNet).status === 'unsupported', false)
+          position: [
+            2 * nearestX - vertex.position[0],
+            2 * nearestY - vertex.position[1],
+          ] as const,
+        }
+      }),
+    }
+    const overlappedNet = {
+      ...net,
+      faces: net.faces.map((face) =>
+        face.sourceFaceIndex === reflectedChild.sourceFaceIndex ? reflectedChild : face,
+      ),
+    }
+
+    const result = generateGlueTabs(overlappedNet)
+    assert.equal(result.status, 'unsupported')
+    if (result.status === 'unsupported') {
+      assert.match(result.reason, /overlapping faces/)
+    }
   })
 
   it('supports generation for each canonical solid whenever the chosen net is non-overlapping', () => {
