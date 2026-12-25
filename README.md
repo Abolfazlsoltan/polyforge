@@ -105,7 +105,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states, short in-app help, browser/WebGL interaction checks, and physical Android smoke testing. Phase 2 now has a tested 2D unfolding core; preview, tabs, and SVG remain. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+The tested glue-tab generator and dimensioned SVG exporter are available; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states, short in-app help, browser/WebGL interaction checks, and physical Android smoke testing. Phase 2 now has a tested 2D unfolding core; preview, tabs, and SVG remain. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
