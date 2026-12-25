@@ -1,97 +1,52 @@
 # Contributing to PolyForge
 
-This repository is designed for **collaborative development by humans and AI agents**.
+PolyForge is designed for collaboration by humans and AI agents. The goal is continuous, reviewable progress without conflicting work.
 
-The goal is continuous, low-conflict progress even when the main maintainer is offline.
+## Before contributing
 
----
+1. Read `README.md`, `AGENTS.md`, and `docs/ARCHITECTURE.md`.
+2. Review the [Product Roadmap](docs/PRODUCT_ROADMAP.md) and open issues.
+3. Pick one focused issue and comment: `Claimed by <name/agent> — starting work`.
+4. Create a branch named `feat/<short-description>`, `fix/<short-description>`, or `docs/<short-description>`.
+5. Implement the smallest complete slice that satisfies the acceptance criteria.
+6. Add/update tests and documentation.
+7. Open a pull request; do not merge your own work unless the maintainer explicitly authorizes it.
 
-## Core Rules (Read First)
+## Architecture boundaries
 
-1. **One focused task at a time**  
-   Prefer completing a single vertical slice over many half-finished features.
+- `src/core/`: pure geometry and algorithms. No Three.js, DOM, or browser globals.
+- `src/viewer/`: Three.js scene, rendering, camera, picking, and visual feedback.
+- `src/ui/`: controls, panels, localization, and accessibility.
+- `src/app/`: application composition and lifecycle.
+- Export logic must consume canonical geometry, not rendered scene objects.
 
-2. **Claim work explicitly**  
-   Before starting significant work:
-   - Create or pick an existing GitHub Issue
-   - Comment on the issue: `Claimed by <name/agent> — starting work`
-   - Work on a branch named: `feat/<short-description>` or `fix/<short-description>`
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full dependency and testing strategy.
 
-3. **Do not rewrite large unrelated areas**  
-   Stay inside the scope of the claimed issue.
+## Quality expectations
 
-4. **Update status when done**  
-   - Mark checkboxes in the issue / README
-   - Open a Pull Request (or push to main only for very small, safe changes)
-   - In the PR/commit message, clearly state what was completed
+For every non-trivial change:
+- Link exactly one primary issue.
+- Keep scope focused and avoid unrelated refactors.
+- Add unit/invariant tests for geometry and serialization behavior.
+- Run `npm run build` and all relevant test/check scripts available in the branch.
+- For UI changes, include screenshots when practical.
+- For export changes, validate the generated file with a parser or downstream tool.
+- For Android changes, state whether the APK was merely built or also installed and tested on a device.
+- Clearly document anything not tested.
 
-5. **Keep the README roadmap accurate**  
-   The README is the single source of truth for high-level progress. Update it when a Phase item is finished.
+Do not claim a browser/device test, successful export, or release readiness unless it was actually verified.
 
----
+## Pull requests
 
-## Recommended Workflow for AI Agents
+Use the repository pull request template. A task is complete when:
+- acceptance criteria are met;
+- checks and relevant tests pass;
+- the README/roadmap accurately reflects shipped work;
+- limitations are documented;
+- the PR is reviewed and merged.
 
-```
-1. Read README.md (especially Current Status + Roadmap)
-2. Look at open Issues labeled `good-first-task` or the current Phase
-3. Claim one issue
-4. Create a branch
-5. Implement the smallest complete version that satisfies acceptance criteria
-6. Update README status if needed
-7. Open PR or commit with a clear message
-8. Unclaim / close the issue
-```
+## Issue templates
 
-### Preferred order of work
-
-1. Phase 0 (Foundation) — finish completely first
-2. Phase 1 (Core Viewer MVP)
-3. Phase 2 (Net Generation) — high value differentiator
-4. Later phases
-
----
-
-## Branch & Commit Conventions
-
-- Branch names: `feat/...`, `fix/...`, `chore/...`, `docs/...`
-- Commit messages: short, imperative, focused  
-  Example: `Add Platonic solids data structures`
-
-Avoid:
-- Massive catch-all commits
-- Mixing refactor + new feature + docs in one commit when possible
-
----
-
-## Architecture Guidelines
-
-- Put pure geometry and algorithms in `src/core/` (no Three.js / DOM dependency if possible)
-- Rendering and interaction belong in `src/viewer/`
-- UI controls belong in `src/ui/`
-- Keep modules small and testable
-
----
-
-## Conflict Avoidance
-
-If two agents might touch the same area:
-
-- Prefer the agent that already claimed the related issue
-- If conflict is likely, leave a comment on the issue and choose a different task
-- Never force-push to `main`
-
----
-
-## Definition of Done (for a task)
-
-A task is done when:
-
-- [ ] Acceptance criteria in the issue are met
-- [ ] Code runs without obvious errors
-- [ ] README / issue status is updated
-- [ ] Changes are pushed (PR preferred for non-trivial work)
-
----
+Use the Feature Request template for new capabilities and Bug Report template for reproducible defects. Search existing issues before creating duplicates.
 
 Thank you for helping build PolyForge.
