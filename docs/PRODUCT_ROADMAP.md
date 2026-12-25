@@ -38,9 +38,9 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 
 ### Phase 1 — Geometry explorer MVP
 **Exit gate:** a user can choose each supported Platonic solid, inspect its parts, and trust its basic measurements.
-- [ ] Render the default tetrahedron from canonical core data (PR #5 is open); solid picker and remaining solids follow separately
+- [x] Render the default tetrahedron from canonical core data (PR #5 merged); solid picker and remaining solids follow separately
 - [ ] Solid selector and clear selected-solid state
-- [ ] Face, edge, and vertex hover/selection (implementation proposed in PR #22; depends on PR #5)
+- [x] Face, edge, and vertex hover/selection for the active solid (PR #22 merged); multi-solid selection follows the solid picker
 - [x] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 merged)
 - [ ] Responsive dark application shell with keyboard and touch support (PR #20 is open)
 - [ ] Clear empty/error states and a short in-app help panel
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid data model, pure measurement algorithms, and compact measurement panel are on the default branch. Viewer integration, solid selection, app shell, element highlighting, unfolding, manufacturing exports, persistence, localization, and physical-device validation are not all complete. Pull requests are proposals until merged and verified.
+The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter for the default tetrahedron, measurement algorithms/panel, and element highlighting for the active solid are on the default branch. Solid selection across the five Platonic solids, the responsive app shell, unfolding, manufacturing exports, persistence, localization, and physical-device validation remain incomplete. Pull requests are proposals until merged and verified.
