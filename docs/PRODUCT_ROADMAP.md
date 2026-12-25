@@ -39,9 +39,9 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 ### Phase 1 — Geometry explorer MVP
 **Exit gate:** a user can choose each supported Platonic solid, inspect its parts, and trust its basic measurements.
 - [x] Render the default tetrahedron from canonical core data (PR #5 merged); solid picker and remaining solids follow separately
-- [ ] Solid selector and clear selected-solid state (implementation proposed in PR #24; awaiting review)
-- [x] Face, edge, and vertex hover/selection for the active solid (PR #22 merged); PR #24 extends picking to all five solids
-- [x] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 merged); live model updates and core Euler characteristic proposed in PR #24
+- [x] Solid selector and clear selected-solid state (PR #24 merged)
+- [x] Face, edge, and vertex hover/selection across all five solids (PR #22 and PR #24 merged)
+- [x] Measurements: V/E/F, surface area, volume, centroid where defined; live updates and core Euler characteristic (PR #11 and PR #24 merged)
 - [x] Responsive dark application shell with keyboard and touch support (PR #20 merged)
 - [ ] Clear empty/error states and a short in-app help panel
 
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter, measurement algorithms/panel, active-solid highlighting, responsive shell, and Android debug packaging workflow are on the default branch. A five-solid selector with live measurements is proposed in PR #24. Unfolding, manufacturing exports, persistence, localization, and physical-device validation remain incomplete. The Android debug packaging workflow is available, but device installation and smoke testing are still outstanding. Pull requests are proposals until merged and verified.
+The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter, measurements, five-solid selector, live Euler/geometry readout, cross-solid element highlighting, responsive shell, and Android debug packaging workflow are on the default branch. Remaining Phase 1 work includes concise empty/error states and in-app help. Browser/WebGL interaction testing and physical Android installation/smoke testing have not been completed. 2D unfolding, manufacturing exports, persistence, and localization remain future work.
