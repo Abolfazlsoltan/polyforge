@@ -199,7 +199,7 @@ export function exportNetSvg(
       '</style>'
 
     const svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:aria="http://www.w3.org/2000/svg" ' +
+      '<svg xmlns="http://www.w3.org/2000/svg" ' +
       'width="' + formatNumber(widthMm) + 'mm" height="' + formatNumber(heightMm) +
       'mm" viewBox="0 0 ' + formatNumber(widthMm) + ' ' + formatNumber(heightMm) +
       '" role="img" aria-labelledby="net-title">' +
