@@ -99,7 +99,7 @@ Work is organized so that any contributor (human or AI) can see what remains.
 - [ ] Basic linting / formatting / CI (optional next)
 
 ### Phase 1 — Core Viewer MVP (Current priority)
-- [ ] Proper Platonic solids data in `src/core/polyhedra`
+- [x] Proper Platonic solids data in `src/core/polyhedra`
 - [ ] Switch viewer to use core polyhedra data (not only Three.js built-in)
 - [ ] Face / edge / vertex highlighting
 - [ ] Basic measurements panel (volume, surface area, face count...)
