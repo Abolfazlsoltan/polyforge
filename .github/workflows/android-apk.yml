@@ -34,7 +34,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -43,6 +42,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Save the resolved npm lockfile
+        if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
