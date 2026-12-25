@@ -1,6 +1,5 @@
 import {
   findNetOverlaps,
-  type UnfoldedFace,
   type UnfoldedPolyhedron,
   type Vector2Tuple,
 } from '../nets/unfoldPolyhedron'
