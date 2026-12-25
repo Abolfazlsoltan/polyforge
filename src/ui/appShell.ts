@@ -123,6 +123,62 @@ function ensureStyles(): void {
       content: "";
     }
 
+    .pf-help {
+      position: relative;
+    }
+
+    .pf-help__trigger {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 9px;
+      color: #cbd5e1;
+      background: #111c27;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .pf-help__trigger::-webkit-details-marker { display: none; }
+
+    .pf-help__trigger:focus-visible {
+      outline: 2px solid #5eead4;
+      outline-offset: 2px;
+    }
+
+    .pf-help__panel {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 5;
+      width: min(320px, calc(100vw - 28px));
+      padding: 16px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      color: #dbe5ef;
+      background: #111c27;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .pf-help__title {
+      margin: 0 0 10px;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pf-help__list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .pf-help__list strong { color: #99f6e4; }
+
     .pf-header-actions {
       display: flex;
       align-items: center;
@@ -333,7 +389,41 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   stage.textContent = '3D WORKSPACE'
   stage.setAttribute('aria-label', '3D workspace')
 
-  headerActions.append(solidControl, stage)
+  const help = document.createElement('details')
+  help.className = 'pf-help'
+
+  const helpTrigger = document.createElement('summary')
+  helpTrigger.className = 'pf-help__trigger'
+  helpTrigger.textContent = 'Help'
+  help.appendChild(helpTrigger)
+
+  const helpPanel = document.createElement('section')
+  helpPanel.className = 'pf-help__panel'
+  helpPanel.setAttribute('aria-label', 'How to use PolyForge')
+
+  const helpTitle = document.createElement('h2')
+  helpTitle.className = 'pf-help__title'
+  helpTitle.textContent = 'Explore a solid'
+  helpPanel.appendChild(helpTitle)
+
+  const helpList = document.createElement('ol')
+  helpList.className = 'pf-help__list'
+  const helpSteps = [
+    ['Choose a solid', 'Use the Solid menu to switch between the five Platonic solids.'],
+    ['Move the view', 'Drag to rotate the model and scroll to zoom.'],
+    ['Inspect parts', 'Hover or click a face, edge, or vertex to highlight it. Press Escape to clear the selection.'],
+  ]
+  helpSteps.forEach(([titleText, descriptionText]) => {
+    const item = document.createElement('li')
+    const strong = document.createElement('strong')
+    strong.textContent = titleText + ': '
+    item.append(strong, document.createTextNode(descriptionText))
+    helpList.appendChild(item)
+  })
+  helpPanel.appendChild(helpList)
+  help.appendChild(helpPanel)
+
+  headerActions.append(solidControl, stage, help)
   header.append(brand, headerActions)
 
   const workspace = document.createElement('main')
