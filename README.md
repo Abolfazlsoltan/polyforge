@@ -25,7 +25,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The repository contains a Vite + TypeScript + Three.js geometry explorer for all five Platonic solids, with face/edge/vertex selection and live measurements. Its renderer-independent core can unfold supported convex solids into 2D face layouts, generate glue tabs with collision reporting, and export dimensioned SVG templates. The glue-tab/SVG implementation is proposed in PR #28; the interactive 2D preview remains unimplemented.
+The repository contains a Vite + TypeScript + Three.js geometry explorer for all five Platonic solids, with face/edge/vertex selection and live measurements. Its renderer-independent core can unfold supported convex solids into 2D face layouts, generate glue tabs with collision reporting, and export dimensioned SVG templates. The interactive 2D preview remains unimplemented.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -39,7 +39,7 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | Face, edge, and vertex selection | Done | PR #22 and PR #24 merged; picking works across all five solids |
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
-| Glue tabs and dimensioned SVG | In review | PR #28; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
+| Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
 | Interactive 2D net preview | Planned | Phase 2 follow-up |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
 | Save/load, localization, and release polish | Planned | Phase 4 |
@@ -106,7 +106,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Glue-tab generation and dimensioned SVG export are proposed in [PR #28](https://github.com/Abolfazlsoltan/polyforge/pull/28); see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states, short in-app help, browser/WebGL interaction checks, and physical Android smoke testing. Phase 2 has a tested unfolding core; an interactive preview remains future work. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states, short in-app help, browser/WebGL interaction checks, and physical Android smoke testing. Phase 2 now includes the unfolding core, glue tabs, and SVG output; an interactive 2D preview remains future work. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
