@@ -195,15 +195,19 @@ export function createViewer(container: HTMLElement): void {
   }
 
   function pickElement(): ElementSelection | null {
-    const vertexHit = raycaster.intersectObjects(vertexPickers, false)[0]
-    if (vertexHit) return vertexHit.object.userData.selection as ElementSelection
+    const hits = [
+      ...raycaster.intersectObjects(vertexPickers, false),
+      ...raycaster.intersectObjects(edgePickers, false),
+      ...raycaster.intersectObject(mesh, false),
+    ].sort((a, b) => a.distance - b.distance)
+    const nearest = hits[0]
+    if (!nearest) return null
 
-    const edgeHit = raycaster.intersectObjects(edgePickers, false)[0]
-    if (edgeHit) return edgeHit.object.userData.selection as ElementSelection
+    const selection = nearest.object.userData.selection as ElementSelection | undefined
+    if (selection) return selection
 
-    const faceHit = raycaster.intersectObject(mesh, false)[0]
-    if (faceHit?.faceIndex !== undefined) {
-      const faceIndex = triangleToFace[faceHit.faceIndex]
+    if (nearest.faceIndex !== undefined) {
+      const faceIndex = triangleToFace[nearest.faceIndex]
       if (faceIndex !== undefined) return { type: 'face', index: faceIndex }
     }
     return null
