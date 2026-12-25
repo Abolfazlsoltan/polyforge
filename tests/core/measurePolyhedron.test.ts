@@ -82,6 +82,8 @@ describe('measurePolyhedron', () => {
       assert.equal(measured.vertexCount, counts.vertices)
       assert.equal(measured.edgeCount, counts.edges)
       assert.equal(measured.faceCount, counts.faces)
+      assert.equal(measured.eulerCharacteristic, measured.vertexCount - measured.edgeCount + measured.faceCount)
+      assert.equal(measured.eulerCharacteristic, 2)
       assert.ok(measured.signedVolume > 0)
       assert.ok(Math.abs(measured.volume - expectedVolume(id, side)) < 1e-6)
       assert.ok(Math.abs(measured.surfaceArea - expectedArea(id, side)) < 1e-6)

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { PLATONIC_SOLIDS } from '../../src/core/polyhedra/platonicSolids.ts'
 import { createTriangleToFaceMap, createUniqueEdges } from '../../src/viewer/selectionMapping.ts'
 
 describe('viewer selection mapping', () => {
@@ -37,5 +38,44 @@ describe('viewer selection mapping', () => {
     assert.throws(() => createTriangleToFaceMap([[0, 1, 1]]), RangeError)
     assert.throws(() => createUniqueEdges([[0, -1, 2]]), RangeError)
     assert.throws(() => createUniqueEdges([[0, 1.5, 2]]), RangeError)
+  })
+})
+
+
+describe('selection mapping for canonical solids', () => {
+  const expectedEdgeCounts = {
+    tetrahedron: 6,
+    cube: 12,
+    octahedron: 12,
+    dodecahedron: 30,
+    icosahedron: 30,
+  } as const
+
+  it('keeps face triangles and unique edges aligned for all five Platonic solids', () => {
+    for (const solid of Object.values(PLATONIC_SOLIDS)) {
+      const triangleMap = createTriangleToFaceMap(solid.faces)
+      const edges = createUniqueEdges(solid.faces)
+      const expectedTriangleMap = solid.faces.flatMap((face, faceIndex) =>
+        Array.from({ length: face.length - 2 }, () => faceIndex),
+      )
+      const expectedEdges = new Set(
+        solid.faces.flatMap((face) =>
+          face.map((vertex, index) => {
+            const next = face[(index + 1) % face.length]
+            return vertex < next ? vertex + ':' + next : next + ':' + vertex
+          }),
+        ),
+      )
+      const actualEdges = new Set(
+        edges.map(([first, second]) =>
+          first < second ? first + ':' + second : second + ':' + first,
+        ),
+      )
+
+      assert.deepEqual(triangleMap, expectedTriangleMap, solid.id + ' face mapping')
+      assert.equal(actualEdges.size, edges.length, solid.id + ' unique edges')
+      assert.deepEqual([...actualEdges].sort(), [...expectedEdges].sort(), solid.id + ' edge mapping')
+      assert.equal(edges.length, expectedEdgeCounts[solid.id], solid.id + ' edge count')
+    }
   })
 })

@@ -1,14 +1,22 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { getPlatonicSolid } from '../core/polyhedra/platonicSolids'
+import {
+  getPlatonicSolid,
+  type PlatonicSolidId,
+  type PolyhedronDefinition,
+} from '../core/polyhedra/platonicSolids'
 import { createPolyhedronGeometry } from './createPolyhedronGeometry'
-import { createTriangleToFaceMap, createUniqueEdges } from './selectionMapping'
+import { createTriangleToFaceMap, createUniqueEdges, type SelectionEdge } from './selectionMapping'
 
 type SelectionKind = 'face' | 'edge' | 'vertex'
 
 interface ElementSelection {
   readonly kind: SelectionKind
   readonly index: number
+}
+
+export interface PolyhedronViewerController {
+  setSolid(solidId: PlatonicSolidId): void
 }
 
 function sameSelection(
@@ -18,31 +26,36 @@ function sameSelection(
   return first?.kind === second?.kind && first?.index === second?.index
 }
 
-function disposeVisual(object: THREE.Object3D | null): void {
-  if (!object) return
+function disposeObjectResources(object: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>()
+  const materials = new Set<THREE.Material>()
 
   object.traverse((child) => {
-    if (!(child instanceof THREE.Mesh)) return
-    child.geometry.dispose()
+    if (!(child instanceof THREE.Mesh) && !(child instanceof THREE.Line)) return
+    geometries.add(child.geometry)
 
-    if (Array.isArray(child.material)) {
-      child.material.forEach((material) => material.dispose())
-    } else {
-      child.material.dispose()
-    }
+    const assigned = Array.isArray(child.material) ? child.material : [child.material]
+    assigned.forEach((material) => materials.add(material))
   })
+
+  geometries.forEach((geometry) => geometry.dispose())
+  materials.forEach((material) => material.dispose())
+}
+
+function disposeVisual(object: THREE.Object3D | null): void {
+  if (object) disposeObjectResources(object)
 }
 
 function selectionLabel(selection: ElementSelection): string {
   const name = selection.kind[0].toUpperCase() + selection.kind.slice(1)
-  return `${name} ${selection.index + 1}`
+  return name + ' ' + String(selection.index + 1)
 }
 
 /**
- * Creates the interactive 3D viewer.
- * Geometry remains sourced from the renderer-independent core definitions.
+ * Creates the interactive viewer and exposes a small controller for switching
+ * between canonical solids. Camera and controls survive model changes.
  */
-export function createViewer(container: HTMLElement): void {
+export function createViewer(container: HTMLElement): PolyhedronViewerController {
   const initialWidth = Math.max(container.clientWidth, 1)
   const initialHeight = Math.max(container.clientHeight, 1)
 
@@ -56,10 +69,7 @@ export function createViewer(container: HTMLElement): void {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.setSize(initialWidth, initialHeight)
   renderer.domElement.tabIndex = 0
-  renderer.domElement.setAttribute(
-    'aria-label',
-    'Interactive polyhedron. Hover and click a face, edge, or vertex. Press Escape to clear selection.',
-  )
+  renderer.domElement.setAttribute('aria-label', 'Interactive Platonic solid viewer')
   renderer.domElement.style.cursor = 'grab'
   renderer.domElement.style.touchAction = 'none'
   container.appendChild(renderer.domElement)
@@ -88,72 +98,10 @@ export function createViewer(container: HTMLElement): void {
   })
   container.appendChild(status)
 
-  // Lights
   scene.add(new THREE.AmbientLight(0xffffff, 0.55))
-
   const key = new THREE.DirectionalLight(0xffffff, 1.1)
   key.position.set(5, 8, 5)
   scene.add(key)
-
-  // Build the default solid from canonical core data, not a Three.js preset.
-  const tetrahedron = getPlatonicSolid('tetrahedron')
-  const geometry = createPolyhedronGeometry(tetrahedron)
-  const material = new THREE.MeshStandardMaterial({
-    color: 0x2dd4bf,
-    metalness: 0.15,
-    roughness: 0.35,
-    flatShading: true,
-  })
-  const mesh = new THREE.Mesh(geometry, material)
-  mesh.name = 'canonical-polyhedron'
-  scene.add(mesh)
-
-  // Keep the visual edge overlay separate from the invisible edge hit targets.
-  const edges = new THREE.EdgesGeometry(geometry)
-  const line = new THREE.LineSegments(
-    edges,
-    new THREE.LineBasicMaterial({ color: 0xe8eef4, transparent: true, opacity: 0.7 }),
-  )
-  mesh.add(line)
-
-  const triangleToFace = createTriangleToFaceMap(tetrahedron.faces)
-  const uniqueEdges = createUniqueEdges(tetrahedron.faces)
-  const vertexPickers: THREE.Mesh[] = []
-  const edgePickers: THREE.Mesh[] = []
-
-  const invisiblePickMaterial = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
-    transparent: true,
-    opacity: 0,
-    colorWrite: false,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  })
-  const vertexPickerGeometry = new THREE.SphereGeometry(0.11, 10, 8)
-
-  tetrahedron.vertices.forEach(([x, y, z], vertexIndex) => {
-    const picker = new THREE.Mesh(vertexPickerGeometry, invisiblePickMaterial)
-    picker.position.set(x, y, z)
-    picker.userData.vertexIndex = vertexIndex
-    vertexPickers.push(picker)
-    scene.add(picker)
-  })
-
-  uniqueEdges.forEach(([start, end], edgeIndex) => {
-    const first = new THREE.Vector3(...tetrahedron.vertices[start])
-    const second = new THREE.Vector3(...tetrahedron.vertices[end])
-    const direction = new THREE.Vector3().subVectors(second, first)
-    const length = direction.length()
-    const picker = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.085, 0.085, length, 8, 1),
-      invisiblePickMaterial,
-    )
-    picker.position.copy(first).add(second).multiplyScalar(0.5)
-    picker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize())
-    picker.userData.edgeIndex = edgeIndex
-    edgePickers.push(picker)
-    scene.add(picker)
-  })
 
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
@@ -161,16 +109,25 @@ export function createViewer(container: HTMLElement): void {
 
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
+
+  let activeSolid: PolyhedronDefinition = getPlatonicSolid('tetrahedron')
+  let modelGroup = new THREE.Group()
+  let mesh!: THREE.Mesh
+  let triangleToFace: number[] = []
+  let uniqueEdges: SelectionEdge[] = []
+  let vertexPickers: THREE.Mesh[] = []
+  let edgePickers: THREE.Mesh[] = []
   let hovered: ElementSelection | null = null
   let selected: ElementSelection | null = null
   let hoverVisual: THREE.Object3D | null = null
   let selectedVisual: THREE.Object3D | null = null
   let pointerDown: { x: number; y: number } | null = null
+  scene.add(modelGroup)
 
   function createSelectionVisual(
     selection: ElementSelection,
     color: number,
-  ): THREE.Object3D {
+  ): THREE.Object3D | null {
     const highlightMaterial = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
@@ -183,10 +140,15 @@ export function createViewer(container: HTMLElement): void {
     })
 
     if (selection.kind === 'face') {
-      const face = tetrahedron.faces[selection.index]
+      const face = activeSolid.faces[selection.index]
+      if (!face) {
+        highlightMaterial.dispose()
+        return null
+      }
+
       const positions = new Float32Array(face.length * 3)
       face.forEach((vertexIndex, index) => {
-        const [x, y, z] = tetrahedron.vertices[vertexIndex]
+        const [x, y, z] = activeSolid.vertices[vertexIndex]
         const offset = index * 3
         positions[offset] = x
         positions[offset + 1] = y
@@ -209,9 +171,14 @@ export function createViewer(container: HTMLElement): void {
     }
 
     if (selection.kind === 'edge') {
-      const [start, end] = uniqueEdges[selection.index]
-      const first = new THREE.Vector3(...tetrahedron.vertices[start])
-      const second = new THREE.Vector3(...tetrahedron.vertices[end])
+      const pair = uniqueEdges[selection.index]
+      if (!pair) {
+        highlightMaterial.dispose()
+        return null
+      }
+
+      const first = new THREE.Vector3(...activeSolid.vertices[pair[0]])
+      const second = new THREE.Vector3(...activeSolid.vertices[pair[1]])
       const direction = new THREE.Vector3().subVectors(second, first)
       const highlight = new THREE.Mesh(
         new THREE.CylinderGeometry(0.035, 0.035, direction.length(), 12, 1),
@@ -223,30 +190,38 @@ export function createViewer(container: HTMLElement): void {
       return highlight
     }
 
-    const [x, y, z] = tetrahedron.vertices[selection.index]
+    const vertex = activeSolid.vertices[selection.index]
+    if (!vertex) {
+      highlightMaterial.dispose()
+      return null
+    }
+
     const highlight = new THREE.Mesh(
       new THREE.SphereGeometry(0.12, 16, 12),
       highlightMaterial,
     )
-    highlight.position.set(x, y, z)
+    highlight.position.set(...vertex)
     highlight.renderOrder = 2
     return highlight
   }
 
   function removeVisual(visual: THREE.Object3D | null): null {
     if (!visual) return null
-    scene.remove(visual)
+    modelGroup.remove(visual)
     disposeVisual(visual)
     return null
   }
 
   function updateStatus(): void {
     if (hovered) {
-      status.textContent = `Hover: ${selectionLabel(hovered)}${selected ? ` · Selected: ${selectionLabel(selected)}` : ''} · Esc clears`
+      status.textContent =
+        activeSolid.name + ' · Hover: ' + selectionLabel(hovered) +
+        (selected ? ' · Selected: ' + selectionLabel(selected) : '') +
+        ' · Esc clears'
     } else if (selected) {
-      status.textContent = `Selected: ${selectionLabel(selected)} · Esc clears`
+      status.textContent = activeSolid.name + ' · Selected: ' + selectionLabel(selected) + ' · Esc clears'
     } else {
-      status.textContent = 'Click a face, edge or vertex · Esc clears selection'
+      status.textContent = activeSolid.name + ' · Click a face, edge or vertex · Esc clears selection'
     }
   }
 
@@ -257,7 +232,7 @@ export function createViewer(container: HTMLElement): void {
     hoverVisual = removeVisual(hoverVisual)
     if (hovered && !sameSelection(hovered, selected)) {
       hoverVisual = createSelectionVisual(hovered, 0x67e8f9)
-      scene.add(hoverVisual)
+      if (hoverVisual) modelGroup.add(hoverVisual)
     }
 
     renderer.domElement.style.cursor = hovered ? 'pointer' : 'grab'
@@ -271,14 +246,76 @@ export function createViewer(container: HTMLElement): void {
 
     if (selected) {
       selectedVisual = createSelectionVisual(selected, 0xfbbf24)
-      scene.add(selectedVisual)
+      if (selectedVisual) modelGroup.add(selectedVisual)
     }
     if (hovered && !sameSelection(hovered, selected)) {
       hoverVisual = createSelectionVisual(hovered, 0x67e8f9)
-      scene.add(hoverVisual)
+      if (hoverVisual) modelGroup.add(hoverVisual)
     }
 
     updateStatus()
+  }
+
+  function buildActiveSolid(): void {
+    renderer.domElement.setAttribute(
+      'aria-label',
+      'Interactive ' + activeSolid.name + '. Hover and click a face, edge, or vertex. Press Escape to clear selection.',
+    )
+    triangleToFace = createTriangleToFaceMap(activeSolid.faces)
+    uniqueEdges = createUniqueEdges(activeSolid.faces)
+    vertexPickers = []
+    edgePickers = []
+
+    const geometry = createPolyhedronGeometry(activeSolid)
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x2dd4bf,
+      metalness: 0.15,
+      roughness: 0.35,
+      flatShading: true,
+    })
+    mesh = new THREE.Mesh(geometry, material)
+    mesh.name = 'canonical-polyhedron'
+    modelGroup.add(mesh)
+
+    const visibleEdges = new THREE.EdgesGeometry(geometry)
+    const edgeLines = new THREE.LineSegments(
+      visibleEdges,
+      new THREE.LineBasicMaterial({ color: 0xe8eef4, transparent: true, opacity: 0.7 }),
+    )
+    mesh.add(edgeLines)
+
+    const invisiblePickMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0,
+      colorWrite: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+    const vertexPickerGeometry = new THREE.SphereGeometry(0.11, 10, 8)
+
+    activeSolid.vertices.forEach(([x, y, z], vertexIndex) => {
+      const picker = new THREE.Mesh(vertexPickerGeometry, invisiblePickMaterial)
+      picker.position.set(x, y, z)
+      picker.userData.vertexIndex = vertexIndex
+      vertexPickers.push(picker)
+      modelGroup.add(picker)
+    })
+
+    uniqueEdges.forEach(([start, end], edgeIndex) => {
+      const first = new THREE.Vector3(...activeSolid.vertices[start])
+      const second = new THREE.Vector3(...activeSolid.vertices[end])
+      const direction = new THREE.Vector3().subVectors(second, first)
+      const picker = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.085, 0.085, direction.length(), 8, 1),
+        invisiblePickMaterial,
+      )
+      picker.position.copy(first).add(second).multiplyScalar(0.5)
+      picker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize())
+      picker.userData.edgeIndex = edgeIndex
+      edgePickers.push(picker)
+      modelGroup.add(picker)
+    })
   }
 
   function pick(clientX: number, clientY: number): ElementSelection | null {
@@ -310,7 +347,10 @@ export function createViewer(container: HTMLElement): void {
     }
 
     const faceHit = raycaster.intersectObject(mesh, false).find(
-      (hit) => hit.faceIndex !== undefined && hit.faceIndex !== null && triangleToFace[hit.faceIndex] !== undefined,
+      (hit) =>
+        hit.faceIndex !== undefined &&
+        hit.faceIndex !== null &&
+        triangleToFace[hit.faceIndex] !== undefined,
     )
     if (faceHit && faceHit.faceIndex !== undefined && faceHit.faceIndex !== null) {
       candidates.push({
@@ -319,10 +359,36 @@ export function createViewer(container: HTMLElement): void {
       })
     }
 
-    // Prefer the closest visible surface so hidden back-side pickers cannot win.
     candidates.sort((first, second) => first.distance - second.distance)
     return candidates[0]?.selection ?? null
   }
+
+  function setSolid(solidId: PlatonicSolidId): void {
+    if (activeSolid.id === solidId) return
+
+    scene.remove(modelGroup)
+    disposeObjectResources(modelGroup)
+    modelGroup = new THREE.Group()
+    scene.add(modelGroup)
+
+    activeSolid = getPlatonicSolid(solidId)
+    hovered = null
+    selected = null
+    hoverVisual = null
+    selectedVisual = null
+    pointerDown = null
+    renderer.domElement.style.cursor = 'grab'
+    renderer.domElement.setAttribute(
+      'aria-label',
+      'Interactive ' + activeSolid.name + '. Hover and click a face, edge, or vertex. Press Escape to clear selection.',
+    )
+
+    buildActiveSolid()
+    updateStatus()
+  }
+
+  buildActiveSolid()
+  updateStatus()
 
   renderer.domElement.addEventListener('pointermove', (event) => {
     setHover(pick(event.clientX, event.clientY))
@@ -336,8 +402,6 @@ export function createViewer(container: HTMLElement): void {
     if (!pointerDown) return
     const moved = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y)
     pointerDown = null
-
-    // Do not turn an orbit gesture into a selection click.
     if (moved > 5) return
     setSelection(pick(event.clientX, event.clientY))
   })
@@ -358,8 +422,6 @@ export function createViewer(container: HTMLElement): void {
     }
   })
 
-  updateStatus()
-
   function onResize(): void {
     const width = Math.max(container.clientWidth, 1)
     const height = Math.max(container.clientHeight, 1)
@@ -377,4 +439,6 @@ export function createViewer(container: HTMLElement): void {
   }
 
   animate()
+
+  return { setSolid }
 }

@@ -25,7 +25,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The repository contains a Vite + TypeScript + Three.js foundation, a viewer that renders the default tetrahedron from canonical core data, selection highlighting for its faces/edges/vertices, canonical indexed data for the five Platonic solids, and a tested measurements module and panel. A solid picker and the remaining product workflows are still in progress.
+The repository contains a Vite + TypeScript + Three.js foundation, canonical indexed data for the five Platonic solids, a viewer with face/edge/vertex highlighting, and tested geometry measurements. PR #24 adds a five-solid selector, live model switching, and synchronized measurements; it is under review.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -33,10 +33,11 @@ The repository contains a Vite + TypeScript + Three.js foundation, a viewer that
 | Canonical Platonic-solid data | Done | Five indexed solid definitions |
 | Viewer integration with canonical data | Done | PR #5 merged; default tetrahedron uses indexed core data |
 | Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
-| CI and reproducible npm checks | Done | PR #19 merged; type-check, tests-if-present, and production build run on pull requests |
+| CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
-| Face, edge, and vertex selection | Done | PR #22 merged; selection currently targets the active default solid |
+| Face, edge, and vertex selection | Done | PR #22 merged; PR #24 extends selection across all five solids |
+| Five-solid selector and live measurements | In review | PR #24; switches the 3D model and synchronizes geometry calculations |
 | 2D unfolding and glue tabs | Planned | Phase 2 |
 | SVG / STL / 3MF export | Planned | Phase 3 |
 | Save/load, localization, and release polish | Planned | Phase 4 |
@@ -103,7 +104,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Current Phase 1 work: solid selector and switching among the five canonical solids, then browser/device interaction checks. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Current Phase 1 work: five-solid selection and live measurement updates in [PR #24](https://github.com/Abolfazlsoltan/polyforge/pull/24), followed by browser/device interaction checks. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 

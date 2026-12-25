@@ -1,5 +1,8 @@
+import { PLATONIC_SOLIDS } from '../core/polyhedra/platonicSolids'
+
 export interface AppShellElements {
   viewerHost: HTMLElement
+  solidSelector: HTMLSelectElement
 }
 
 const STYLE_ID = 'polyforge-app-shell-styles'
@@ -120,6 +123,41 @@ function ensureStyles(): void {
       content: "";
     }
 
+    .pf-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .pf-solid-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #aab7c6;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .pf-solid-select {
+      min-width: 0;
+      max-width: 190px;
+      height: 34px;
+      padding: 0 30px 0 11px;
+      border: 1px solid rgba(94, 234, 212, 0.28);
+      border-radius: 9px;
+      color: #e7edf5;
+      background: #111c27;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .pf-solid-select:focus-visible {
+      outline: 2px solid #5eead4;
+      outline-offset: 2px;
+    }
+
     .pf-workspace {
       position: relative;
       min-width: 0;
@@ -199,7 +237,10 @@ function ensureStyles(): void {
       .pf-brand { gap: 9px; }
       .pf-brand__mark { width: 32px; height: 32px; flex-basis: 32px; }
       .pf-brand__tagline { display: none; }
-      .pf-stage { padding: 6px 8px; font-size: 9px; }
+      .pf-header-actions { gap: 8px; }
+      .pf-solid-control__label { display: none; }
+      .pf-solid-select { max-width: 148px; height: 32px; padding-inline: 8px; font-size: 11px; }
+      .pf-stage { display: none; }
       body .pf-measure {
         top: calc(72px + env(safe-area-inset-top));
         left: max(12px, env(safe-area-inset-left));
@@ -262,12 +303,38 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   brandCopy.append(name, tagline)
   brand.append(mark, brandCopy)
 
+  const headerActions = document.createElement('div')
+  headerActions.className = 'pf-header-actions'
+
+  const solidControl = document.createElement('div')
+  solidControl.className = 'pf-solid-control'
+
+  const solidLabel = document.createElement('label')
+  solidLabel.className = 'pf-solid-control__label'
+  solidLabel.htmlFor = 'pf-solid-selector'
+  solidLabel.textContent = 'Solid'
+
+  const solidSelector = document.createElement('select')
+  solidSelector.id = 'pf-solid-selector'
+  solidSelector.className = 'pf-solid-select'
+  solidSelector.setAttribute('aria-label', 'Choose a Platonic solid')
+
+  Object.values(PLATONIC_SOLIDS).forEach((solid) => {
+    const option = document.createElement('option')
+    option.value = solid.id
+    option.textContent = solid.name
+    solidSelector.appendChild(option)
+  })
+
+  solidControl.append(solidLabel, solidSelector)
+
   const stage = document.createElement('span')
   stage.className = 'pf-stage'
   stage.textContent = '3D WORKSPACE'
   stage.setAttribute('aria-label', '3D workspace')
 
-  header.append(brand, stage)
+  headerActions.append(solidControl, stage)
+  header.append(brand, headerActions)
 
   const workspace = document.createElement('main')
   workspace.className = 'pf-workspace'
@@ -298,5 +365,5 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   shell.append(header, workspace, footer)
   root.replaceChildren(shell)
 
-  return { viewerHost }
+  return { viewerHost, solidSelector }
 }
