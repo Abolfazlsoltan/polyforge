@@ -2,154 +2,112 @@
 
 **Interactive geometry → physical fabrication tool**
 
-PolyForge is an interactive 3D application for designing polyhedra and polyhedral structures, with a strong focus on turning mathematical geometry into **something you can actually build** (3D print, laser-cut nets, modular physical models).
+PolyForge is a focused workspace for exploring polyhedra, understanding their mathematics, unfolding them into 2D nets, and preparing files for physical construction or 3D printing.
 
-It is **not** trying to replace GeoGebra or full CAD systems.  
-Its unique value is the bridge between clean interactive geometry and real-world fabrication.
+It is not a general-purpose CAD replacement. Its purpose is to bridge reliable geometry with practical fabrication.
 
----
+## Product vision
 
-## Vision
+> Explore a solid. Understand its geometry. Unfold it. Make it real.
 
-> From idea and interactive geometry to production-ready physical parts — in one focused tool.
+### Product goals
+- Explore polyhedra in an interactive 3D viewer.
+- Inspect faces, edges, and vertices.
+- Calculate reliable geometric measurements.
+- Generate connected 2D nets with optional glue tabs.
+- Export SVG cutting/folding templates and validated 3D meshes.
+- Save and reopen projects.
+- Provide a clean, accessible desktop and Android experience with Persian/RTL and English/LTR support.
 
-### Core Goals
-- Interactive 3D design and exploration of polyhedra
-- Real-time geometric measurements (volume, surface area, center of mass, etc.)
-- Smart **net (unfolding)** generation suitable for paper / laser cutting (with glue tabs)
-- Export of **manufacturing-ready** meshes (STL/3MF with controllable wall thickness)
-- Basic physical feedback (stability, center of mass projection)
-- Clean, modern, professional UI (dark theme friendly, RTL/Persian support planned)
+The detailed goals, staged delivery plan, release gates, and non-goals live in [Product Roadmap](docs/PRODUCT_ROADMAP.md). Module boundaries and engineering rules are in [Architecture](docs/ARCHITECTURE.md).
 
-### Non-Goals (for now)
-- Full parametric CAD / freeform modeling
-- Advanced FEA / structural simulation
-- Replacing professional tools like Rhino + Grasshopper or Fusion 360
+## Current status
 
----
+**Release stage: pre-alpha · Version: 0.1.0**
 
-## Current Status
+The repository contains a Vite + TypeScript + Three.js foundation, an initial tetrahedron viewer, canonical indexed data for the five Platonic solids, and a tested measurements module and panel. This is not yet a complete geometry-to-fabrication product.
 
-**Stage:** Foundation almost complete, entering Phase 1  
-**Version:** 0.1.0 (pre-alpha)
+| Area | Status | Notes |
+|---|---|---|
+| Project skeleton and initial viewer | Done | Vite, TypeScript, Three.js, orbit controls |
+| Canonical Platonic-solid data | Done | Five indexed solid definitions |
+| Viewer integration with canonical data | In review | PR #5 is open |
+| Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
+| CI and reproducible npm checks | Done | PR #19 merged; type-check, tests-if-present, and production build run on pull requests |
+| Measurements and compact panel | In review | PR #11 is open |
+| Android debug build pipeline | In review | PR #12 is open; physical-device testing remains outstanding |
+| Dark application shell | In review | PR #20 is open |
+| Face, edge, and vertex selection | In review | PR #22 is open, stacked on PR #5 |
+| 2D unfolding and glue tabs | Planned | Phase 2 |
+| SVG / STL / 3MF export | Planned | Phase 3 |
+| Save/load, localization, and release polish | Planned | Phase 4 |
 
-| Area                        | Status     | Notes |
-|----------------------------|------------|-------|
-| Repository & documentation | ✅ Done   | README + CONTRIBUTING + AGENTS |
-| Tech stack decision        | ✅ Done   | Vite + TypeScript + Three.js |
-| Project skeleton           | ✅ Done   | Runnable structure created |
-| Basic 3D viewer            | ✅ Done   | Tetrahedron + orbit controls |
-| Core geometry engine       | 🟡 In progress | Platonic solids data + measurements |
-| Net generation             | ❌ Not started | Key differentiator |
-| Manufacturing export       | ❌ Not started | Key differentiator |
-| UI / UX                    | 🟡 In progress | Measurements panel |
+A successful debug APK build proves that the current code can be packaged. It does not prove full feature completeness, device compatibility, signed release readiness, or production quality. See the [release levels and gates](docs/PRODUCT_ROADMAP.md#release-levels).
 
-### Development requirements and checks
+## Technology
 
-Use **Node.js 24** and npm. Install dependencies with the committed lockfile:
+- **3D viewer:** Three.js
+- **Language:** TypeScript
+- **Build/dev server:** Vite
+- **Android packaging:** Capacitor (proposed in PR #12)
+- **Geometry algorithms:** renderer-independent modules under `src/core`
+- **Exports:** SVG, STL, and 3MF are planned; each format requires validation
+
+## Architecture
+
+```
+src/
+  core/       # Pure geometry, topology, measurements, nets, export logic
+  viewer/     # Three.js rendering, camera, picking, visual feedback
+  ui/         # Controls, panels, localization and accessibility
+  app/        # Composition, application state and lifecycle
+  shared/     # Small cross-layer types and utilities
+```
+
+Core geometry must not depend on Three.js, browser globals, or UI packages. The viewer owns rendering; UI owns presentation; exporters consume canonical geometry rather than scraping rendered scene objects.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before adding a new module.
+
+## Run locally
+
+Requirements: **Node.js 24** and npm.
 
 ```bash
 npm ci
 npm run typecheck
-npm test
 npm run build
 npm run dev
 ```
 
-The test command becomes active when the test suite is merged. CI runs type-checking, available tests, and a production build on pull requests to `main` and pushes to `main`. On the first trusted push, CI creates the missing lockfile and commits it; later installs use `npm ci`.
+The CI workflow runs type-checking, the test script when present, and a production build on pull requests to `main` and pushes to `main`. Run `npm test` after the test runner is introduced by the measurements work. Android packaging instructions will be added when that workflow is merged.
 
----
+## Roadmap
 
-## Tech Stack (Decided)
+| Phase | Goal | Exit condition |
+|---|---|---|
+| 0 | Reliable foundation | Reproducible install, checks, CI, and debug Android build |
+| 1 | Geometry explorer MVP | Five solids, selection, measurements, responsive UI |
+| 2 | 2D unfolding | Tested connected nets, overlap handling, glue tabs, SVG |
+| 3 | Fabrication | Validated STL/3MF, dimensions, basic printability feedback |
+| 4 | Projects and learning | Save/load, Persian/English, accessibility, mobile polish |
 
-- **Frontend / 3D**: TypeScript + Three.js
-- **Build tool**: Vite
-- **Geometry utilities**: Custom modules under `src/core` + selected open-source libraries later
-- **Export**: STL / 3MF / SVG (to be implemented)
-- **Future mobile**: Progressive Web App first
+The full checklist is maintained in [docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md). Do not check an item off until its acceptance criteria are implemented and verified.
 
----
+## Contributing
 
-## High-Level Architecture
+PolyForge is prepared for collaboration by people and AI coding agents.
 
-```
-src/
-├── core/                 # Pure geometry & algorithms (framework-agnostic)
-│   ├── polyhedra/         # Data structures & known solids
-│   ├── measurements/     # Volume, area, CoM, etc.
-│   ├── nets/             # Unfolding / net generation
-│   ├── manufacturing/    # Thickness, tabs, printability helpers
-│   └── export/           # STL, 3MF, SVG net exporters
-├── viewer/               # 3D rendering & interaction layer
-├── ui/                   # Application UI
-├── app/                  # App shell, state, routing
-└── shared/               # Types, utils, constants
-```
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+2. Pick and claim one focused GitHub issue before significant code changes.
+3. Work on a feature branch and keep the change within the issue scope.
+4. Add tests and state exactly what you validated.
+5. Open a pull request using the repository template.
 
-**Design principles:**
-- Keep geometry/algorithms independent from the renderer as much as possible
-- Prefer pure functions and clear data structures
-- Make it easy for another developer or AI agent to pick up a single module
-
----
-
-## Roadmap & Task Tracking
-
-Work is organized so that any contributor (human or AI) can see what remains.
-
-### Phase 0 — Foundation
-- [x] Create repository
-- [x] Write project vision & README
-- [x] Decide tech stack (Vite + TypeScript + Three.js)
-- [x] Set up project skeleton
-- [x] Basic runnable viewer (tetrahedron + orbit controls)
-- [ ] Basic linting / formatting / CI (optional next)
-
-### Phase 1 — Core Viewer MVP (Current priority)
-- [x] Proper Platonic solids data in `src/core/polyhedra`
-- [ ] Switch viewer to use core polyhedra data (not only Three.js built-in)
-- [ ] Face / edge / vertex highlighting
-- [x] Basic measurements panel (volume, surface area, face count...)
-- [ ] Simple dark professional UI shell
-
-### Phase 2 — Net Generation (Key Feature)
-- [ ] Unfolding algorithm for convex polyhedra (start with Platonic + Archimedean)
-- [ ] Glue tabs generation
-- [ ] 2D SVG export of nets
-- [ ] Preview of net in the UI
-
-### Phase 3 — Manufacturing Features
-- [ ] Controllable wall thickness
-- [ ] STL / 3MF export with thickness
-- [ ] Basic printability checks (overhang hints, size limits)
-- [ ] Center of mass visualization for physical stability
-
-### Phase 4 — Polish & Expansion
-- [ ] More solid families (prisms, antiprisms, Johnson solids...)
-- [ ] Parametric controls (scale, truncation, etc.)
-- [ ] Persian / RTL UI support
-- [ ] Save / load project format
-- [ ] PWA / mobile improvements
-
----
-
-## Multi-Agent Collaboration
-
-This repository is intentionally prepared for continuous development by multiple AI agents and humans.
-
-- Read **CONTRIBUTING.md** and **AGENTS.md** before making changes
-- Claim one issue at a time
-- Prefer small, complete vertical slices
-- Always update the roadmap checkboxes when something is finished
-
----
+Current Phase 1 work: element selection in [Issue #8](https://github.com/Abolfazlsoltan/polyforge/issues/8) and the dependent viewer integration in [PR #5](https://github.com/Abolfazlsoltan/polyforge/pull/5). See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
-To be decided (likely MIT or a permissive license).  
-For now the repository is public.
-
----
+No license has been selected yet. Until a license is added, do not assume the public repository grants permission to reuse, distribute, or modify its code.
 
 **Maintainer:** Abolfazl Soltani  
 **Repository:** https://github.com/Abolfazlsoltan/polyforge

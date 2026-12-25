@@ -1,40 +1,39 @@
 # Instructions for AI Agents
 
-You are helping develop **PolyForge** — an interactive geometry-to-fabrication tool.
+You are helping develop **PolyForge**, an interactive geometry-to-fabrication workspace for polyhedra.
 
-## Before you start any work
-
-1. Read `README.md` completely (Vision, Current Status, Roadmap).
+## Read first
+1. Read `README.md` completely.
 2. Read `CONTRIBUTING.md`.
-3. Check open Issues. Prefer issues labeled `good-first-task` or the earliest incomplete Phase item.
-4. Claim exactly one issue by commenting on it before writing code.
+3. Read `docs/PRODUCT_ROADMAP.md` and `docs/ARCHITECTURE.md`.
+4. Check open issues and pull requests before choosing work.
 
-## How to make progress safely
+## Required workflow
+1. Claim exactly one focused issue by commenting before significant code changes.
+2. Create a branch; do not work directly on `main`.
+3. Implement only the accepted scope of that issue.
+4. Add tests and run the available checks.
+5. Update documentation only for behavior that is actually implemented and verified.
+6. Open a pull request and report validation honestly.
 
-- Work on a feature branch when the change is non-trivial.
-- Keep changes small and reviewable.
-- Prefer finishing the current Phase 0 / Phase 1 items before jumping to advanced features (nets, thickness, etc.).
-- After finishing, update the relevant checkboxes in README and the issue.
+## Priority order
+1. Reliable project/build/test foundation.
+2. Geometry explorer MVP: canonical solid data, viewer integration, measurements, selection, clean UI.
+3. 2D unfolding and glue tabs.
+4. Validated SVG/STL/3MF fabrication exports.
+5. Project persistence, localization, accessibility, and release polish.
 
-## Priority order (do not skip ahead)
+Do not skip unfinished prerequisites merely to start a more impressive later feature.
 
-1. Project skeleton runnable (`npm install && npm run dev`)
-2. Display at least one Platonic solid with orbit controls
-3. Basic measurements (face count, volume, surface area)
-4. Simple clean UI shell
-5. Only then: net generation and manufacturing features
+## Architecture rules
+- `src/core` is renderer-independent and must not import Three.js or DOM/browser APIs.
+- `src/viewer` owns Three.js rendering and picking.
+- `src/ui` owns controls and presentation.
+- `src/app` composes layers and manages lifecycle.
+- Exporters consume canonical geometry, not scene objects.
 
-## What not to do
-
-- Do not invent a completely different product direction.
-- Do not remove the multi-agent collaboration rules.
-- Do not leave the repository in a broken state.
-- Do not claim multiple large issues at once.
-
-## When the repository is idle
-
-If no issue is claimed and Phase 0 is incomplete, your default action should be:
-
-> Finish the project skeleton and make a minimal Three.js scene that shows a cube or tetrahedron with orbit controls.
-
-Then open/update the related issue and mark progress in the README.
+## Safety against false completion
+- A PR is not part of the default-branch product until merged.
+- A successful CI APK build is not a physical-device test.
+- A debug APK is not a signed production release.
+- Never mark an algorithm/export complete without tests for its assumptions and invalid inputs.
