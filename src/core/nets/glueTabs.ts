@@ -1,7 +1,6 @@
 import {
   findNetOverlaps,
   PolyhedronNetError,
-  type FaceOverlap,
   type UnfoldedFace,
   type UnfoldedPolyhedron,
   type Vector2Tuple,
