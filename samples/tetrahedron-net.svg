@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="101.650mm" height="94.882mm" viewBox="0 0 101.650 94.882" role="img" aria-labelledby="sample-title">
+  <title id="sample-title">Tetrahedron paper net with glue tabs</title>
+  <desc>A four-face regular tetrahedron net. Solid dark lines are cut lines; blue dashed lines are fold lines. Print at actual size.</desc>
+  <metadata>Illustrative tetrahedron template. Scale: 1 mm per drawing unit. Print at 100%; disable fit-to-page.</metadata>
+  <style>
+    .cut-line { fill: none; stroke: #111827; stroke-width: 0.25; stroke-linecap: round; stroke-linejoin: round; }
+    .fold-line { fill: none; stroke: #2563eb; stroke-width: 0.2; stroke-dasharray: 2,1.5; stroke-linecap: round; }
+  </style>
+  <g id="cut-lines">
+    <line x1="50.000" y1="84.882" x2="70.000" y2="50.241" class="cut-line" data-kind="cut" />
+    <line x1="50.000" y1="15.600" x2="10.000" y2="15.600" class="cut-line" data-kind="cut" />
+    <line x1="10.000" y1="15.600" x2="30.000" y2="50.241" class="cut-line" data-kind="cut" />
+  </g>
+  <g id="fold-lines">
+    <line x1="30.000" y1="50.241" x2="70.000" y2="50.241" class="fold-line" data-kind="fold" />
+    <line x1="70.000" y1="50.241" x2="50.000" y2="15.600" class="fold-line" data-kind="fold" />
+    <line x1="50.000" y1="15.600" x2="30.000" y2="50.241" class="fold-line" data-kind="fold" />
+    <line x1="70.000" y1="50.241" x2="90.000" y2="15.600" class="fold-line" data-kind="fold" />
+    <line x1="90.000" y1="15.600" x2="50.000" y2="15.600" class="fold-line" data-kind="fold" />
+    <line x1="30.000" y1="50.241" x2="50.000" y2="84.882" class="fold-line" data-kind="fold" />
+  </g>
+  <g id="glue-tab-cut-lines">
+    <line x1="90.000" y1="15.600" x2="91.650" y2="23.943" class="cut-line" data-kind="cut" />
+    <line x1="91.650" y1="23.943" x2="78.050" y2="47.499" class="cut-line" data-kind="cut" />
+    <line x1="78.050" y1="47.499" x2="70.000" y2="50.241" class="cut-line" data-kind="cut" />
+    <line x1="50.000" y1="15.600" x2="56.400" y2="10.000" class="cut-line" data-kind="cut" />
+    <line x1="56.400" y1="10.000" x2="83.600" y2="10.000" class="cut-line" data-kind="cut" />
+    <line x1="83.600" y1="10.000" x2="90.000" y2="15.600" class="cut-line" data-kind="cut" />
+    <line x1="50.000" y1="84.882" x2="42.000" y2="82.140" class="cut-line" data-kind="cut" />
+    <line x1="42.000" y1="82.140" x2="28.350" y2="58.584" class="cut-line" data-kind="cut" />
+    <line x1="28.350" y1="58.584" x2="30.000" y2="50.241" class="cut-line" data-kind="cut" />
+  </g>
+</svg>

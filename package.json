@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node scripts/run-core-tests.mjs && node scripts/run-viewer-geometry-tests.mjs && node scripts/run-viewer-tests.mjs && node scripts/run-net-tests.mjs",
+    "test": "node scripts/run-core-tests.mjs && node scripts/run-viewer-geometry-tests.mjs && node scripts/run-viewer-tests.mjs && node scripts/run-net-tests.mjs && node scripts/run-print-template-tests.mjs",
     "typecheck": "tsc --noEmit",
     "android:sync": "npm run build && cap sync android"
   },
