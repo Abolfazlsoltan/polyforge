@@ -47,9 +47,9 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 
 ### Phase 2 — 2D unfolding
 **Exit gate:** supported convex solids can be unfolded into a connected, non-overlapping 2D net with a documented algorithm and test coverage.
-- [ ] Define a renderer-independent net data model
-- [ ] Build face adjacency and spanning-tree unfolding for supported convex solids
-- [ ] Detect/report overlap and unsupported cases rather than silently returning a bad net
+- [x] Define a renderer-independent net data model (PR #26 merged)
+- [x] Build face adjacency and spanning-tree unfolding for supported convex solids (PR #26 merged)
+- [x] Detect/report overlap and unsupported cases rather than silently returning a bad net (PR #26 merged)
 - [ ] Preview and inspect the 2D net
 - [ ] Generate configurable glue tabs
 - [ ] Export dimensioned SVG with scale, margins, and cut/fold line styles
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter, measurements, five-solid selector, live Euler/geometry readout, cross-solid element highlighting, responsive shell, and Android debug packaging workflow are on the default branch. Remaining Phase 1 work includes concise empty/error states and in-app help. Browser/WebGL interaction testing and physical Android installation/smoke testing have not been completed. 2D unfolding, manufacturing exports, persistence, and localization remain future work.
+The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, and renderer-independent 2D unfolding core are on the default branch. The unfolding algorithm uses a deterministic breadth-first spanning tree; it preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them. The 2D preview, glue tabs, and SVG export remain incomplete. Phase 1 empty/error states and in-app help, browser/WebGL interaction testing, physical Android installation, manufacturing exports, persistence, and localization remain open.
