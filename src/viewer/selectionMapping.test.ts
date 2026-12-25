@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { createTriangleToFaceMap, createUniqueEdges } from './selectionMapping'
+import { createTriangleToFaceMap, createUniqueEdges } from './selectionMapping.ts'
 
 describe('viewer selection mapping', () => {
   it('maps fan-triangulated triangles to their original polygon faces', () => {
