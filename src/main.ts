@@ -1,15 +1,17 @@
 import { measurePolyhedron } from './core/measurements/measurePolyhedron'
 import { getPlatonicSolid } from './core/polyhedra/platonicSolids'
+import { mountAppShell } from './ui/appShell'
 import { mountMeasurementsPanel } from './ui/measurementsPanel'
 import { createViewer } from './viewer/createViewer'
 
-const container = document.getElementById('app')
+const root = document.getElementById('app')
 
-if (!container) {
+if (!root) {
   throw new Error('Root container #app not found')
 }
 
 const solid = getPlatonicSolid('tetrahedron')
+const app = mountAppShell(root)
 
-createViewer(container)
+createViewer(app.viewerHost)
 mountMeasurementsPanel(document.body, solid.name, measurePolyhedron(solid))
