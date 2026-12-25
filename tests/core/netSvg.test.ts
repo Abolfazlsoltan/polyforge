@@ -63,6 +63,28 @@ describe('exportNetSvg', () => {
     }
   })
 
+  it('refuses SVG export when the tab generator reports a collision', () => {
+    const net = getValidNet()
+    const result = exportNetSvg(
+      net,
+      {
+        status: 'collision',
+        tabs: [],
+        collisions: [{
+          tabIndex: 0,
+          sourceEdge: [0, 1],
+          ownerFaceIndex: 0,
+          target: { kind: 'face', faceIndex: 2 },
+        }],
+        tolerance: net.tolerance,
+      },
+    )
+    assert.equal(result.status, 'unsupported')
+    if (result.status === 'unsupported') {
+      assert.match(result.reason, /collisions must be resolved/)
+    }
+  })
+
   it('rejects invalid scale and margin options', () => {
     const net = getValidNet()
     assert.equal(exportNetSvg(net, undefined, { scaleMmPerUnit: 0 }).status, 'unsupported')
