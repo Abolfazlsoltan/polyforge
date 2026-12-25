@@ -1,5 +1,9 @@
 import { measurePolyhedron } from './core/measurements/measurePolyhedron'
-import { getPlatonicSolid } from './core/polyhedra/platonicSolids'
+import {
+  getPlatonicSolid,
+  PLATONIC_SOLIDS,
+  type PlatonicSolidId,
+} from './core/polyhedra/platonicSolids'
 import { mountAppShell } from './ui/appShell'
 import { mountMeasurementsPanel } from './ui/measurementsPanel'
 import { createViewer } from './viewer/createViewer'
@@ -10,8 +14,27 @@ if (!root) {
   throw new Error('Root container #app not found')
 }
 
-const solid = getPlatonicSolid('tetrahedron')
-const app = mountAppShell(root)
+function isPlatonicSolidId(value: string): value is PlatonicSolidId {
+  return Object.prototype.hasOwnProperty.call(PLATONIC_SOLIDS, value)
+}
 
-createViewer(app.viewerHost)
-mountMeasurementsPanel(document.body, solid.name, measurePolyhedron(solid))
+const initialSolidId: PlatonicSolidId = 'tetrahedron'
+const initialSolid = getPlatonicSolid(initialSolidId)
+const app = mountAppShell(root)
+const viewer = createViewer(app.viewerHost)
+const measurementsPanel = mountMeasurementsPanel(
+  document.body,
+  initialSolid.name,
+  measurePolyhedron(initialSolid),
+)
+
+app.solidSelector.value = initialSolidId
+app.solidSelector.addEventListener('change', () => {
+  const selectedId = app.solidSelector.value
+  if (!isPlatonicSolidId(selectedId)) return
+
+  const solid = getPlatonicSolid(selectedId)
+  const measurements = measurePolyhedron(solid)
+  viewer.setSolid(solid.id)
+  measurementsPanel.update(solid.name, measurements)
+})
