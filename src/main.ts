@@ -6,6 +6,7 @@ import {
 } from './core/polyhedra/platonicSolids'
 import { mountAppShell } from './ui/appShell'
 import { mountMeasurementsPanel } from './ui/measurementsPanel'
+import { mountNetPreview } from './ui/netPreviewPanel'
 import { createViewer } from './viewer/createViewer'
 
 const root = document.getElementById('app')
@@ -21,7 +22,11 @@ function isPlatonicSolidId(value: string): value is PlatonicSolidId {
 const initialSolidId: PlatonicSolidId = 'tetrahedron'
 const initialSolid = getPlatonicSolid(initialSolidId)
 const app = mountAppShell(root)
-const viewer = createViewer(app.viewerHost)
+let netPreview: ReturnType<typeof mountNetPreview> | null = null
+const viewer = createViewer(app.viewerHost, (faceIndex) => netPreview?.setSelectedFace(faceIndex))
+netPreview = mountNetPreview(app.netPreviewHost, initialSolid, (faceIndex) => {
+  viewer.setFaceSelection(faceIndex)
+})
 const measurementsPanel = mountMeasurementsPanel(
   document.body,
   initialSolid.name,
@@ -36,5 +41,6 @@ app.solidSelector.addEventListener('change', () => {
   const solid = getPlatonicSolid(selectedId)
   const measurements = measurePolyhedron(solid)
   viewer.setSolid(solid.id)
+  netPreview?.setSolid(solid)
   measurementsPanel.update(solid.name, measurements)
 })

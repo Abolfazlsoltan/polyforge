@@ -50,7 +50,7 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Define a renderer-independent net data model (PR #26 merged)
 - [x] Build face adjacency and spanning-tree unfolding for supported convex solids (PR #26 merged)
 - [x] Detect/report overlap and unsupported cases rather than silently returning a bad net (PR #26 merged)
-- [ ] Preview and inspect the 2D net
+- [ ] Preview and inspect the 2D net (implementation proposed in PR #31; awaiting review/merge and browser interaction smoke testing)
 - [x] Generate configurable glue tabs with collision reporting (PR #28 merged)
 - [x] Export dimensioned SVG with scale, margins, and cut/fold line styles (PR #28 merged)
 
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. Phase 1 empty/error states and in-app help, browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
+The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. An interactive 2D workspace is implemented in PR #31 but is not yet on the default branch; its CI type-check, 62 tests, and production build pass, while browser/WebGL interaction and physical Android smoke tests remain outstanding. Phase 1 empty/error states and in-app help, STL/3MF exports, persistence, and localization remain open.
