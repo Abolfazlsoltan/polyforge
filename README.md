@@ -33,8 +33,11 @@ The repository contains a Vite + TypeScript + Three.js foundation, an initial te
 | Canonical Platonic-solid data | Done | Five indexed solid definitions |
 | Viewer integration with canonical data | In review | PR #5 is open |
 | Measurements and compact panel | In review | PR #11 is open |
-| Android debug build pipeline | In review | PR #12 is open; successful CI run produced a debug artifact |
-| Solid picker and element selection | Planned | Issues #7 and #8 |
+| CI and reproducible npm checks | Done | PR #19 merged; type-check, tests-if-present, and production build run on pull requests |
+| Measurements and compact panel | In review | PR #11 is open |
+| Android debug build pipeline | In review | PR #12 is open; physical-device testing remains outstanding |
+| Dark application shell | In review | PR #20 is open |
+| Face, edge, and vertex selection | In review | PR #22 is open, stacked on PR #5 |
 | 2D unfolding and glue tabs | Planned | Phase 2 |
 | SVG / STL / 3MF export | Planned | Phase 3 |
 | Save/load, localization, and release polish | Planned | Phase 4 |
@@ -67,20 +70,16 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before adding a new module.
 
 ## Run locally
 
-Requirements: a current Node.js LTS release and npm.
+Requirements: **Node.js 24** and npm.
 
 ```bash
-npm install
+npm ci
+npm run typecheck
+npm run build
 npm run dev
 ```
 
-Build the current web application:
-
-```bash
-npm run build
-```
-
-Additional test and Android commands will be documented here when their workflows are merged into the default branch.
+The CI workflow runs type-checking, the test script when present, and a production build on pull requests to `main` and pushes to `main`. Run `npm test` after the test runner is introduced by the measurements work. Android packaging instructions will be added when that workflow is merged.
 
 ## Roadmap
 
@@ -104,7 +103,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Useful starting issues: #6, #7, and #8. See the [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Current Phase 1 work: element selection in [Issue #8](https://github.com/Abolfazlsoltan/polyforge/issues/8) and the dependent viewer integration in [PR #5](https://github.com/Abolfazlsoltan/polyforge/pull/5). See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
