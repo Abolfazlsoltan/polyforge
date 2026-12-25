@@ -33,7 +33,7 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Automated type-check, build, and test workflow on pull requests (PR #19 merged)
 - [x] Lockfile and documented supported Node.js version on the default branch (PR #19 merged)
 - [x] Contribution templates and a consistent definition of done (included in this PR)
-- [ ] Android packaging workflow merged and repeatable (PR #12 is being retested on current main)
+- [x] Android packaging workflow merged and repeatable (PR #12 merged; Actions uploaded the debug APK)
 - [ ] Install and smoke-test the debug APK on a physical Android device
 
 ### Phase 1 — Geometry explorer MVP
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter for the default tetrahedron, measurement algorithms/panel, and element highlighting for the active solid are on the default branch. Solid selection across the five Platonic solids, unfolding, manufacturing exports, persistence, localization, Android packaging verification, and physical-device validation remain incomplete. Pull requests are proposals until merged and verified.
+The repository is in **pre-alpha**. The five Platonic-solid data model, canonical viewer adapter for the default tetrahedron, measurement algorithms/panel, and element highlighting for the active solid are on the default branch. Solid selection across the five Platonic solids, unfolding, manufacturing exports, persistence, localization, and physical-device validation remain incomplete. The Android debug packaging workflow is available, but device installation and smoke testing are still outstanding. Pull requests are proposals until merged and verified.
