@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { PLATONIC_SOLIDS } from '../../src/core/polyhedra/platonicSolids.ts'
 import { generateGlueTabs } from '../../src/core/nets/glueTabs.ts'
@@ -66,6 +67,21 @@ describe('exportNetSvg', () => {
     const net = getValidNet()
     assert.equal(exportNetSvg(net, undefined, { scaleMmPerUnit: 0 }).status, 'unsupported')
     assert.equal(exportNetSvg(net, undefined, { marginMm: -1 }).status, 'unsupported')
+  })
+
+  it('includes a dimensioned sample tetrahedron template with separate cut and fold lines', () => {
+    const sample = readFileSync('samples/tetrahedron-net.svg', 'utf8')
+    assert.match(sample, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
+    assert.match(sample, /width="101\.650mm"/)
+    assert.match(sample, /height="94\.882mm"/)
+    assert.match(sample, /id="cut-lines"/)
+    assert.match(sample, /id="fold-lines"/)
+    assert.match(sample, /id="glue-tab-cut-lines"/)
+    assert.equal((sample.match(/data-kind="fold"/g) ?? []).length, 6)
+    assert.equal((sample.match(/data-kind="cut"/g) ?? []).length, 12)
+    assert.match(sample, /Print at 100%/)
+    assert.ok(!/NaN|Infinity|-Infinity/.test(sample))
+    assert.match(sample, /<\/svg>\s*$/)
   })
 
   it('escapes the SVG title', () => {
