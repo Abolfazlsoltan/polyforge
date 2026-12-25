@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { build } from 'esbuild'
 
 await build({
-  entryPoints: ['src/core/measurements/measurePolyhedron.test.ts'],
+  entryPoints: ['tests/core/measurePolyhedron.test.ts'],
   bundle: true,
   platform: 'node',
   format: 'esm',
