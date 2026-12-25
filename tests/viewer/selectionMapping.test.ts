@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { measurePolyhedron } from '../../src/core/measurements/measurePolyhedron.ts'
+import { PLATONIC_SOLIDS } from '../../src/core/polyhedra/platonicSolids.ts'
 import { createTriangleToFaceMap, createUniqueEdges } from '../../src/viewer/selectionMapping.ts'
 
 describe('viewer selection mapping', () => {
@@ -37,5 +39,26 @@ describe('viewer selection mapping', () => {
     assert.throws(() => createTriangleToFaceMap([[0, 1, 1]]), RangeError)
     assert.throws(() => createUniqueEdges([[0, -1, 2]]), RangeError)
     assert.throws(() => createUniqueEdges([[0, 1.5, 2]]), RangeError)
+  })
+})
+
+
+describe('selection mapping for canonical solids', () => {
+  it('keeps face triangles and unique edges aligned for all five Platonic solids', () => {
+    for (const solid of Object.values(PLATONIC_SOLIDS)) {
+      const triangleMap = createTriangleToFaceMap(solid.faces)
+      const edges = createUniqueEdges(solid.faces)
+      const expectedTriangleCount = solid.faces.reduce(
+        (total, face) => total + face.length - 2,
+        0,
+      )
+
+      assert.equal(triangleMap.length, expectedTriangleCount, solid.id + ' triangle count')
+      assert.equal(
+        edges.length,
+        measurePolyhedron(solid).edgeCount,
+        solid.id + ' edge count',
+      )
+    }
   })
 })
