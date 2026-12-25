@@ -1,0 +1,80 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - feat/android-apk-ci
+    paths-ignore:
+      - package-lock.json
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-debug-apk:
+    name: Build Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Resolve dependencies and create lockfile
+        run: npm install --no-audit --no-fund
+
+      - name: Save the resolved npm lockfile
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add lockfile for reproducible Android builds"
+            git push
+          fi
+
+      - name: Verify clean dependency installation
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Android SDK platforms
+        run: |
+          sdkmanager "platform-tools" "platforms;android-36"
+
+      - name: Build web assets and create Android project
+        run: |
+          npm run build
+          npx cap add android
+          npx cap sync android
+
+      - name: Assemble debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: polyforge-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

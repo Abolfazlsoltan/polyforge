@@ -8,14 +8,18 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "node scripts/run-core-tests.mjs && node scripts/run-viewer-geometry-tests.mjs && node scripts/run-viewer-tests.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "android:sync": "npm run build && cap sync android"
   },
   "dependencies": {
-    "three": "^0.170.0"
+    "three": "^0.170.0",
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
   },
   "devDependencies": {
     "@types/three": "^0.170.0",
     "typescript": "~5.6.2",
-    "vite": "^5.4.10"
+    "vite": "^5.4.10",
+    "@capacitor/cli": "9.2.1"
   }
 }

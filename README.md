@@ -34,8 +34,8 @@ The repository contains a Vite + TypeScript + Three.js foundation, a viewer that
 | Viewer integration with canonical data | Done | PR #5 merged; default tetrahedron uses indexed core data |
 | Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, tests-if-present, and production build run on pull requests |
-| Android debug build pipeline | In review | PR #12 is open; physical-device testing remains outstanding |
-| Dark application shell | In review | PR #20 is open |
+| Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
+| Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
 | Face, edge, and vertex selection | Done | PR #22 merged; selection currently targets the active default solid |
 | 2D unfolding and glue tabs | Planned | Phase 2 |
 | SVG / STL / 3MF export | Planned | Phase 3 |
@@ -48,7 +48,7 @@ A successful debug APK build proves that the current code can be packaged. It do
 - **3D viewer:** Three.js
 - **Language:** TypeScript
 - **Build/dev server:** Vite
-- **Android packaging:** Capacitor (proposed in PR #12)
+- **Android packaging:** Capacitor 9 (reproducible debug APK workflow merged in PR #12)
 - **Geometry algorithms:** renderer-independent modules under `src/core`
 - **Exports:** SVG, STL, and 3MF are planned; each format requires validation
 
@@ -79,7 +79,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, and viewer-selection mapping. Android packaging instructions will be added when that workflow is merged.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, and viewer-selection mapping. The Android debug workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. CI creates a debug APK artifact; installation and physical-device tests remain outstanding. Debug builds are for testing, not production release.
 
 ## Roadmap
 
@@ -103,7 +103,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Current Phase 1 work: the responsive application shell in [PR #20](https://github.com/Abolfazlsoltan/polyforge/pull/20), plus solid selection and multi-solid viewing. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Current Phase 1 work: solid selector and switching among the five canonical solids, then browser/device interaction checks. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
