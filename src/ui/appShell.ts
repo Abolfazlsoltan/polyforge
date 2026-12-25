@@ -210,6 +210,19 @@ function ensureStyles(): void {
       .pf-footer { padding-inline: 14px; }
     }
 
+    @media (max-height: 480px) and (orientation: landscape) {
+      .pf-shell { grid-template-rows: 48px minmax(0, 1fr) 24px; }
+      .pf-topbar { gap: 8px; }
+      .pf-brand__mark { width: 28px; height: 28px; flex-basis: 28px; }
+      .pf-workspace__hint { right: 10px; bottom: 8px; }
+      body .pf-measure {
+        top: calc(56px + env(safe-area-inset-top));
+        width: min(210px, calc(100vw - 24px));
+        padding: 10px 11px 5px;
+      }
+      .pf-footer { font-size: 9px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; }
     }
