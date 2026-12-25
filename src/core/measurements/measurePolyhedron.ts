@@ -16,6 +16,7 @@ export interface PolyhedronMeasurements {
   readonly vertexCount: number
   readonly edgeCount: number
   readonly faceCount: number
+  readonly eulerCharacteristic: number
   readonly surfaceArea: number
   readonly signedVolume: number
   readonly volume: number
@@ -158,6 +159,7 @@ export function measurePolyhedron(solid: PolyhedronDefinition): PolyhedronMeasur
     vertexCount: vertices.length,
     edgeCount: edgeIncidence.size,
     faceCount: faces.length,
+    eulerCharacteristic: vertices.length - edgeIncidence.size + faces.length,
     surfaceArea,
     signedVolume,
     volume: Math.abs(signedVolume),
