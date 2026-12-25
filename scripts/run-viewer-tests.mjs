@@ -1,3 +1,4 @@
+// Node 24 strips TypeScript types when invoked with --experimental-strip-types.
 import { spawnSync } from 'node:child_process'
 
 const result = spawnSync(
