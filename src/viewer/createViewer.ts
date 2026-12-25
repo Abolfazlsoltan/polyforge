@@ -1,9 +1,11 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { getPlatonicSolid } from '../core/polyhedra/platonicSolids'
+import { createPolyhedronGeometry } from './createPolyhedronGeometry'
 
 /**
  * Creates the initial 3D viewer.
- * This is intentionally minimal — Phase 1 will expand it.
+ * Geometry is sourced from the renderer-independent core definitions.
  */
 export function createViewer(container: HTMLElement): void {
   const width = container.clientWidth
@@ -28,8 +30,9 @@ export function createViewer(container: HTMLElement): void {
   key.position.set(5, 8, 5)
   scene.add(key)
 
-  // Placeholder geometry: regular tetrahedron
-  const geometry = new THREE.TetrahedronGeometry(1.2)
+  // Build the default solid from canonical core data, not a Three.js preset.
+  const tetrahedron = getPlatonicSolid('tetrahedron')
+  const geometry = createPolyhedronGeometry(tetrahedron)
   const material = new THREE.MeshStandardMaterial({
     color: 0x2dd4bf,
     metalness: 0.15,
