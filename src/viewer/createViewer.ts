@@ -291,24 +291,37 @@ export function createViewer(container: HTMLElement): void {
     )
     raycaster.setFromCamera(pointer, camera)
 
+    const candidates: { selection: ElementSelection; distance: number }[] = []
+
     const vertexHit = raycaster.intersectObjects(vertexPickers, false)[0]
     if (vertexHit) {
-      return { kind: 'vertex', index: vertexHit.object.userData.vertexIndex as number }
+      candidates.push({
+        selection: { kind: 'vertex', index: vertexHit.object.userData.vertexIndex as number },
+        distance: vertexHit.distance,
+      })
     }
 
     const edgeHit = raycaster.intersectObjects(edgePickers, false)[0]
     if (edgeHit) {
-      return { kind: 'edge', index: edgeHit.object.userData.edgeIndex as number }
+      candidates.push({
+        selection: { kind: 'edge', index: edgeHit.object.userData.edgeIndex as number },
+        distance: edgeHit.distance,
+      })
     }
 
     const faceHit = raycaster.intersectObject(mesh, false).find(
       (hit) => hit.faceIndex !== undefined && triangleToFace[hit.faceIndex] !== undefined,
     )
     if (faceHit && faceHit.faceIndex !== undefined) {
-      return { kind: 'face', index: triangleToFace[faceHit.faceIndex] }
+      candidates.push({
+        selection: { kind: 'face', index: triangleToFace[faceHit.faceIndex] },
+        distance: faceHit.distance,
+      })
     }
 
-    return null
+    // Prefer the closest visible surface so hidden back-side pickers cannot win.
+    candidates.sort((first, second) => first.distance - second.distance)
+    return candidates[0]?.selection ?? null
   }
 
   renderer.domElement.addEventListener('pointermove', (event) => {
