@@ -44,7 +44,7 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Measurements: V/E/F, surface area, volume, centroid where defined; live updates and core Euler characteristic (PR #11 and PR #24 merged)
 - [x] Responsive dark application shell with keyboard and touch support (PR #20 merged)
 - [ ] Clear empty/error states (WebGL startup fallback proposed in PR #34; pending review)
-- [ ] Short in-app help panel (implementation proposed in PR #35; pending review)
+- [ ] Short in-app help panel (implementation proposed in PR #36; pending review)
 
 ### Phase 2 — 2D unfolding
 **Exit gate:** supported convex solids can be unfolded into a connected, non-overlapping 2D net with a documented algorithm and test coverage.
