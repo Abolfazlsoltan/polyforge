@@ -321,7 +321,6 @@ function ensureStyles(): void {
       fill: rgba(45, 212, 191, 0.12);
       stroke: rgba(94, 234, 212, 0.38);
       stroke-width: 0.018;
-      vector-effect: non-scaling-stroke;
       cursor: pointer;
     }
 
@@ -343,7 +342,6 @@ function ensureStyles(): void {
       stroke: #e5edf5;
       stroke-width: 0.025;
       stroke-linecap: round;
-      vector-effect: non-scaling-stroke;
       pointer-events: none;
     }
 
@@ -354,7 +352,6 @@ function ensureStyles(): void {
       stroke-width: 0.026;
       stroke-dasharray: 0.12 0.08;
       stroke-linecap: round;
-      vector-effect: non-scaling-stroke;
       pointer-events: none;
     }
 
@@ -362,13 +359,12 @@ function ensureStyles(): void {
       fill: rgba(96, 165, 250, 0.16);
       stroke: #93c5fd;
       stroke-width: 0.022;
-      vector-effect: non-scaling-stroke;
       pointer-events: none;
     }
 
     .pf-net-face-label {
       fill: rgba(224, 242, 254, 0.72);
-      font: 0.18px/1 system-ui, sans-serif;
+      font-family: system-ui, sans-serif;
       pointer-events: none;
       user-select: none;
     }
@@ -487,6 +483,8 @@ function ensureStyles(): void {
       background: #5eead4;
       content: "";
     }
+
+    body[data-active-view="2d"] .pf-measure { display: none; }
 
     body .pf-measure {
       top: calc(84px + env(safe-area-inset-top));
@@ -637,6 +635,7 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
 
   const setActiveView = (view: '3d' | '2d'): void => {
     workspace.dataset.activeView = view
+    document.body.dataset.activeView = view
     view3dButton.setAttribute('aria-pressed', String(view === '3d'))
     view2dButton.setAttribute('aria-pressed', String(view === '2d'))
   }

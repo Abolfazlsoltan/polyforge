@@ -200,6 +200,7 @@ export function mountNetPreview(
       label.setAttribute('class', 'pf-net-face-label')
       label.setAttribute('text-anchor', 'middle')
       label.setAttribute('dominant-baseline', 'central')
+      label.setAttribute('font-size', '0.18')
       label.setAttribute('aria-hidden', 'true')
       label.textContent = 'F' + String(face.sourceFaceIndex + 1)
       group.appendChild(label)
@@ -257,7 +258,11 @@ export function mountNetPreview(
           'aria-label',
           'Glue tab for edge ' + tab.sourceEdge[0] + ' to ' + tab.sourceEdge[1],
         )
+        tabPolygon.setAttribute('stroke', 'none')
         tabGroup.appendChild(tabPolygon)
+        setLine(tabGroup, tab.outline[1], tab.outline[2], 'pf-net-cut-line')
+        setLine(tabGroup, tab.outline[2], tab.outline[3], 'pf-net-cut-line')
+        setLine(tabGroup, tab.outline[3], tab.outline[0], 'pf-net-cut-line')
         setLine(tabGroup, tab.outline[0], tab.outline[1], 'pf-net-tab-base')
       }
       svg.appendChild(tabGroup)
