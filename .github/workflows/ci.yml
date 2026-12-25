@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/ci-quality-gates
+    paths-ignore:
+      - package-lock.json
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  bootstrap-lockfile:
+    name: Bootstrap committed npm lockfile
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Generate lockfile without running package scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Commit lockfile when it is missing or stale
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add or update npm lockfile"
+            git push
+          fi
+
+  verify:
+    name: Type-check, test, and build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            echo "No committed lockfile is present yet; generating an ephemeral lock for this first validation run."
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run tests when a test script exists
+        run: npm test --if-present
+
+      - name: Production build
+        run: npm run build
+
+      - name: Upload npm diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-diagnostic-logs
+          path: ~/.npm/_logs/
+          if-no-files-found: ignore
+          retention-days: 7

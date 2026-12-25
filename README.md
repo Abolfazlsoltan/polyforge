@@ -44,12 +44,19 @@ Its unique value is the bridge between clean interactive geometry and real-world
 | Manufacturing export       | ❌ Not started | Key differentiator |
 | UI / UX                    | ❌ Not started | |
 
-### How to run locally
+### Development requirements and checks
+
+Use **Node.js 24** and npm. Install dependencies with the committed lockfile:
 
 ```bash
-npm install
+npm ci
+npm run typecheck
+npm test
+npm run build
 npm run dev
 ```
+
+The test command becomes active when the test suite is merged. CI runs type-checking, available tests, and a production build on pull requests to `main` and pushes to `main`. On the first trusted push, CI creates the missing lockfile and commits it; later installs use `npm ci`.
 
 ---
 
