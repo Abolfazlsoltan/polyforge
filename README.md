@@ -39,10 +39,10 @@ Its unique value is the bridge between clean interactive geometry and real-world
 | Tech stack decision        | ✅ Done   | Vite + TypeScript + Three.js |
 | Project skeleton           | ✅ Done   | Runnable structure created |
 | Basic 3D viewer            | ✅ Done   | Tetrahedron + orbit controls |
-| Core geometry engine       | 🟡 In progress | Platonic solids data implemented |
+| Core geometry engine       | 🟡 In progress | Platonic solids data + measurements |
 | Net generation             | ❌ Not started | Key differentiator |
 | Manufacturing export       | ❌ Not started | Key differentiator |
-| UI / UX                    | ❌ Not started | |
+| UI / UX                    | 🟡 In progress | Measurements panel |
 
 ### Development requirements and checks
 
@@ -109,7 +109,7 @@ Work is organized so that any contributor (human or AI) can see what remains.
 - [x] Proper Platonic solids data in `src/core/polyhedra`
 - [ ] Switch viewer to use core polyhedra data (not only Three.js built-in)
 - [ ] Face / edge / vertex highlighting
-- [ ] Basic measurements panel (volume, surface area, face count...)
+- [x] Basic measurements panel (volume, surface area, face count...)
 - [ ] Simple dark professional UI shell
 
 ### Phase 2 — Net Generation (Key Feature)
