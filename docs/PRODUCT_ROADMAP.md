@@ -32,16 +32,16 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Canonical indexed data for the five Platonic solids
 - [x] Automated type-check, build, and test workflow on pull requests (PR #19 merged)
 - [x] Lockfile and documented supported Node.js version on the default branch (PR #19 merged)
-- [ ] Contribution templates and a consistent definition of done
+- [x] Contribution templates and a consistent definition of done (included in this PR)
 - [ ] Android packaging workflow merged and repeatable (currently proposed in PR #12)
 - [ ] Install and smoke-test the debug APK on a physical Android device
 
 ### Phase 1 — Geometry explorer MVP
 **Exit gate:** a user can choose each supported Platonic solid, inspect its parts, and trust its basic measurements.
-- [ ] Render all five Platonic solids from canonical core data (PR #5 is open)
+- [ ] Render the default tetrahedron from canonical core data (PR #5 is open); solid picker and remaining solids follow separately
 - [ ] Solid selector and clear selected-solid state
 - [ ] Face, edge, and vertex hover/selection (implementation proposed in PR #22; depends on PR #5)
-- [ ] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 is open)
+- [x] Measurements: V/E/F, surface area, volume, centroid where defined (PR #11 merged)
 - [ ] Responsive dark application shell with keyboard and touch support (PR #20 is open)
 - [ ] Clear empty/error states and a short in-app help panel
 
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid data model exists. Viewer integration, measurement UI, app shell, selection, unfolding, manufacturing exports, persistence, localization, and physical-device validation are not all complete on the default branch. Pull requests are proposals until merged and verified.
+The repository is in **pre-alpha**. The five Platonic-solid data model, pure measurement algorithms, and compact measurement panel are on the default branch. Viewer integration, solid selection, app shell, element highlighting, unfolding, manufacturing exports, persistence, localization, and physical-device validation are not all complete. Pull requests are proposals until merged and verified.
