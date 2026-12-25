@@ -25,14 +25,14 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The repository contains a Vite + TypeScript + Three.js foundation, an initial tetrahedron viewer, and canonical indexed data for the five Platonic solids. This is not yet a complete geometry-to-fabrication product.
+The repository contains a Vite + TypeScript + Three.js foundation, an initial tetrahedron viewer, canonical indexed data for the five Platonic solids, and a tested measurements module and panel. This is not yet a complete geometry-to-fabrication product.
 
 | Area | Status | Notes |
 |---|---|---|
 | Project skeleton and initial viewer | Done | Vite, TypeScript, Three.js, orbit controls |
 | Canonical Platonic-solid data | Done | Five indexed solid definitions |
 | Viewer integration with canonical data | In review | PR #5 is open |
-| Measurements and compact panel | In review | PR #11 is open |
+| Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, tests-if-present, and production build run on pull requests |
 | Measurements and compact panel | In review | PR #11 is open |
 | Android debug build pipeline | In review | PR #12 is open; physical-device testing remains outstanding |
