@@ -108,11 +108,11 @@ jobs:
           (app_dir / "polyforge-release.keystore").write_bytes(keystore_bytes)
 
           def escape_property(value):
-              return (value.replace("\\\\", "\\\\\\\\")
-                           .replace("\\n", "\\\\n")
-                           .replace("\\r", "\\\\r")
-                           .replace("=", "\\\\=")
-                           .replace(":", "\\\\:"))
+              return (value.replace("\\", "\\\\")
+                           .replace("\n", "\\n")
+                           .replace("\r", "\\r")
+                           .replace("=", "\\=")
+                           .replace(":", "\\:"))
 
           properties = {
               "storeFile": "app/polyforge-release.keystore",
@@ -121,7 +121,7 @@ jobs:
               "keyPassword": key_password,
           }
           (android_dir / "keystore.properties").write_text(
-              "\\n".join(f"{key}={escape_property(value)}" for key, value in properties.items()) + "\\n",
+              "\n".join(f"{key}={escape_property(value)}" for key, value in properties.items()) + "\n",
               encoding="utf-8",
           )
 
