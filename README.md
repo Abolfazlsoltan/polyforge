@@ -36,7 +36,7 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
-| In-app help panel | In review | PR #36; concise guide to solid selection, navigation, and element inspection |
+| In-app help panel | In review | PR #36; header disclosure for choosing a solid, orbit/zoom, and part inspection; focused UI test; on narrow screens the open panel stays in the header instead of covering the viewer |
 | Face, edge, and vertex selection | Done | PR #22 and PR #24 merged; picking works across all five solids |
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
@@ -107,7 +107,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states (WebGL startup fallback proposed in PR #34), browser/WebGL interaction checks, and physical Android smoke testing. A concise in-app help panel is proposed in PR #36. Phase 2 now includes the unfolding core, glue tabs, and SVG output; an interactive 2D preview remains future work. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states (WebGL startup fallback proposed in PR #34), browser/WebGL interaction checks, and physical Android smoke testing. The short in-app help panel is implemented and covered by a UI test on PR #36; it is not on the default branch until that pull request merges. Phase 2 now includes the unfolding core, glue tabs, and SVG output; an interactive 2D preview remains future work. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
