@@ -53,14 +53,31 @@ describe('exportStl', () => {
   })
 
   it('rejects a mesh with a non-manifold edge', () => {
+    const faces = [...PLATONIC_SOLIDS.tetrahedron.faces]
+    faces[3] = faces[0]
     const broken = {
       ...PLATONIC_SOLIDS.tetrahedron,
-      faces: PLATONIC_SOLIDS.tetrahedron.faces.slice(0, 3),
+      faces,
     }
     const result = exportStl(broken)
     assert.equal(result.status, 'unsupported')
     if (result.status === 'unsupported') {
       assert.match(result.reason, /incident to/)
+    }
+  })
+
+  it('rejects a face wound so its normal points inward', () => {
+    const faces = PLATONIC_SOLIDS.tetrahedron.faces.map((face, index) =>
+      index === 0 ? ([face[0], face[2], face[1]] as const) : face,
+    )
+    const reversed = {
+      ...PLATONIC_SOLIDS.tetrahedron,
+      faces,
+    }
+    const result = exportStl(reversed)
+    assert.equal(result.status, 'unsupported')
+    if (result.status === 'unsupported') {
+      assert.match(result.reason, /points outward/)
     }
   })
 })

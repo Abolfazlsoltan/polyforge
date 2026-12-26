@@ -18,6 +18,23 @@ export type StlExportResult =
 const NORMAL_EPSILON = 1e-12
 const AREA_EPSILON = 1e-14
 
+function dot3(a: Vector3Tuple, b: Vector3Tuple): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+function centroid3(points: readonly Vector3Tuple[]): Vector3Tuple {
+  let x = 0
+  let y = 0
+  let z = 0
+  for (const point of points) {
+    x += point[0]
+    y += point[1]
+    z += point[2]
+  }
+  const count = points.length
+  return [x / count, y / count, z / count]
+}
+
 function subtract3(a: Vector3Tuple, b: Vector3Tuple): Vector3Tuple {
   return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
@@ -114,6 +131,7 @@ export function exportStl(
     }
 
     validateManifold(solid)
+    const solidCentroid = centroid3(solid.vertices)
 
     const facets: string[] = []
     let triangleCount = 0
@@ -142,6 +160,20 @@ export function exportStl(
         const area = length3(cross3(edge1, edge2)) * 0.5
         if (area <= AREA_EPSILON) {
           throw new Error(`Face ${faceIndex} produced a zero-area triangle`)
+        }
+
+        const triangleCentroid: Vector3Tuple = [
+          (scaledA[0] + scaledB[0] + scaledC[0]) / 3,
+          (scaledA[1] + scaledB[1] + scaledC[1]) / 3,
+          (scaledA[2] + scaledB[2] + scaledC[2]) / 3,
+        ]
+        const outward = subtract3(triangleCentroid, [
+          solidCentroid[0] * scale,
+          solidCentroid[1] * scale,
+          solidCentroid[2] * scale,
+        ])
+        if (length3(outward) > NORMAL_EPSILON && dot3(normal, outward) <= 0) {
+          throw new Error(`Face ${faceIndex} is not wound so its normal points outward`)
         }
 
         facets.push(
