@@ -3,7 +3,10 @@ name: Android APK
 on:
   push:
     branches:
+      - main
       - feat/android-apk-ci
+    tags:
+      - "v*"
     paths-ignore:
       - package-lock.json
   pull_request:
@@ -15,49 +18,33 @@ permissions:
   contents: write
 
 jobs:
-  build-debug-apk:
-    name: Build Android debug APK
+  build-android-apk:
+    name: Build PolyForge Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: "24"
+          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Resolve dependencies and create lockfile
-        run: npm install --no-audit --no-fund
-
-      - name: Save the resolved npm lockfile
-        if: github.event_name == 'push'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Add lockfile for reproducible Android builds"
-            git push
-          fi
-
-      - name: Verify clean dependency installation
+      - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Install Android SDK platforms
-        run: |
-          sdkmanager "platform-tools" "platforms;android-36"
+        run: sdkmanager "platform-tools" "platforms;android-36"
 
       - name: Build web assets and create Android project
         run: |
@@ -65,16 +52,164 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      # Release signing is intentionally limited to trusted main pushes,
+      # version tags, and manual runs against main. Pull requests never read secrets.
+      - name: Prepare release signing bundle
+        if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+        env:
+          POLYFORGE_ANDROID_SIGNING_BUNDLE: ${{ secrets.POLYFORGE_ANDROID_SIGNING_BUNDLE }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          from pathlib import Path
+
+          raw = os.environ.get("POLYFORGE_ANDROID_SIGNING_BUNDLE", "").strip()
+          if not raw:
+              raise SystemExit(
+                  "Missing repository secret POLYFORGE_ANDROID_SIGNING_BUNDLE. "
+                  "See the Android release signing instructions."
+              )
+
+          try:
+              bundle = json.loads(raw)
+          except json.JSONDecodeError:
+              try:
+                  decoded = base64.b64decode(raw, validate=True).decode("utf-8")
+                  bundle = json.loads(decoded)
+              except Exception as exc:
+                  raise SystemExit(
+                      "The signing secret must contain JSON or Base64-encoded JSON."
+                  ) from exc
+
+          def required(*names):
+              for name in names:
+                  value = bundle.get(name)
+                  if isinstance(value, str) and value:
+                      return value
+              raise SystemExit("Signing bundle is missing a required field: " + names[0])
+
+          keystore_b64 = required("keystoreBase64", "keystore_base64")
+          store_password = required("storePassword", "store_password")
+          key_alias = required("keyAlias", "key_alias")
+          key_password = required("keyPassword", "key_password")
+
+          try:
+              keystore_bytes = base64.b64decode(keystore_b64, validate=True)
+          except Exception as exc:
+              raise SystemExit("keystoreBase64 must be valid Base64 data.") from exc
+          if not keystore_bytes:
+              raise SystemExit("The decoded Android keystore is empty.")
+
+          android_dir = Path("android")
+          app_dir = android_dir / "app"
+          app_dir.mkdir(parents=True, exist_ok=True)
+          (app_dir / "polyforge-release.keystore").write_bytes(keystore_bytes)
+
+          def escape_property(value):
+              return (value.replace("\\", "\\\\")
+                           .replace("\n", "\\n")
+                           .replace("\r", "\\r")
+                           .replace("=", "\\=")
+                           .replace(":", "\\:"))
+
+          properties = {
+              "storeFile": "app/polyforge-release.keystore",
+              "storePassword": store_password,
+              "keyAlias": key_alias,
+              "keyPassword": key_password,
+          }
+          (android_dir / "keystore.properties").write_text(
+              "\n".join(f"{key}={escape_property(value)}" for key, value in properties.items()) + "\n",
+              encoding="utf-8",
+          )
+
+          for value in (store_password, key_password):
+              print(f"::add-mask::{value}")
+          PY
+
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          // PolyForge CI release signing. The properties/keystore files are created
+          // only on the GitHub runner from the protected signing bundle secret.
+          def polyforgeKeystorePropertiesFile = rootProject.file("keystore.properties")
+          def polyforgeKeystoreProperties = new Properties()
+          if (!polyforgeKeystorePropertiesFile.exists()) {
+              throw new GradleException("Missing CI keystore.properties for release signing.")
+          }
+          polyforgeKeystorePropertiesFile.withInputStream {
+              polyforgeKeystoreProperties.load(it)
+          }
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile rootProject.file(polyforgeKeystoreProperties.getProperty("storeFile"))
+                      storePassword polyforgeKeystoreProperties.getProperty("storePassword")
+                      keyAlias polyforgeKeystoreProperties.getProperty("keyAlias")
+                      keyPassword polyforgeKeystoreProperties.getProperty("keyPassword")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          GRADLE
+
       - name: Assemble debug APK
+        if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/feat/android-apk-ci') || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/v')) }}
         run: |
           chmod +x android/gradlew
           cd android
           ./gradlew --no-daemon assembleDebug
 
       - name: Upload debug APK
+        if: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/feat/android-apk-ci') || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/v')) }}
         uses: actions/upload-artifact@v4
         with:
           name: polyforge-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Assemble signed release APK
+        if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew --no-daemon assembleRelease
+          cd ..
+          APK_SIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$APK_SIGNER"
+          "$APK_SIGNER" verify --verbose android/app/build/outputs/apk/release/app-release.apk
+          mkdir -p release-assets
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            cp android/app/build/outputs/apk/release/app-release.apk "release-assets/PolyForge-${GITHUB_REF_NAME}.apk"
+          else
+            cp android/app/build/outputs/apk/release/app-release.apk "release-assets/PolyForge-main-${GITHUB_RUN_NUMBER}.apk"
+          fi
+
+      - name: Upload signed release APK artifact
+        if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: polyforge-signed-release-apk
+          path: release-assets/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish signed APK to GitHub Release
+        if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PolyForge ${{ github.ref_name }}
+          body: |
+            Pre-alpha Android release build of PolyForge.
+            This APK is signed with the repository's protected Android release key.
+            Device compatibility and physical-device smoke testing should be verified before treating this as a stable release.
+          prerelease: true
+          files: release-assets/PolyForge-${{ github.ref_name }}.apk

@@ -52,6 +52,7 @@ A successful debug APK build proves that the current code can be packaged. It do
 - **Language:** TypeScript
 - **Build/dev server:** Vite
 - **Android packaging:** Capacitor 9 (reproducible debug APK workflow merged in PR #12)
+- **Android release signing:** one-secret signed release APK workflow; see [Android APK builds and releases](docs/ANDROID_RELEASES.md)
 - **Geometry algorithms:** renderer-independent modules under `src/core`
 - **Exports:** SVG, STL, and 3MF are planned; each format requires validation
 
