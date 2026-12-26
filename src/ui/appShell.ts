@@ -1,4 +1,5 @@
 import { PLATONIC_SOLIDS } from '../core/polyhedra/platonicSolids'
+import { createHelpDisclosure } from './helpPanel'
 
 export interface AppShellElements {
   viewerHost: HTMLElement
@@ -123,6 +124,62 @@ function ensureStyles(): void {
       content: "";
     }
 
+    .pf-help {
+      position: relative;
+    }
+
+    .pf-help__trigger {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 9px;
+      color: #cbd5e1;
+      background: #111c27;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .pf-help__trigger::-webkit-details-marker { display: none; }
+
+    .pf-help__trigger:focus-visible {
+      outline: 2px solid #5eead4;
+      outline-offset: 2px;
+    }
+
+    .pf-help__panel {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 5;
+      width: min(320px, calc(100vw - 28px));
+      padding: 16px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      color: #dbe5ef;
+      background: #111c27;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .pf-help__title {
+      margin: 0 0 10px;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pf-help__list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .pf-help__list strong { color: #99f6e4; }
+
     .pf-header-actions {
       display: flex;
       align-items: center;
@@ -232,15 +289,38 @@ function ensureStyles(): void {
     }
 
     @media (max-width: 560px) {
-      .pf-shell { grid-template-rows: 60px minmax(0, 1fr) 30px; }
-      .pf-topbar { gap: 10px; padding-inline: 14px; }
+      .pf-shell { grid-template-rows: auto minmax(0, 1fr) 30px; }
+      .pf-topbar {
+        flex-wrap: wrap;
+        align-items: center;
+        height: auto;
+        min-height: 60px;
+        gap: 10px;
+        padding: 8px 14px;
+      }
       .pf-brand { gap: 9px; }
       .pf-brand__mark { width: 32px; height: 32px; flex-basis: 32px; }
       .pf-brand__tagline { display: none; }
-      .pf-header-actions { gap: 8px; }
+      .pf-header-actions {
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
       .pf-solid-control__label { display: none; }
       .pf-solid-select { max-width: 148px; height: 32px; padding-inline: 8px; font-size: 11px; }
       .pf-stage { display: none; }
+      .pf-help[open] { flex: 1 0 100%; }
+      .pf-help[open] .pf-help__panel {
+        position: static;
+        top: auto;
+        right: auto;
+        width: auto;
+        max-height: 34vh;
+        margin-top: 8px;
+        overflow: auto;
+        box-shadow: none;
+      }
       body .pf-measure {
         top: calc(72px + env(safe-area-inset-top));
         left: max(12px, env(safe-area-inset-left));
@@ -252,9 +332,21 @@ function ensureStyles(): void {
     }
 
     @media (max-height: 480px) and (orientation: landscape) {
-      .pf-shell { grid-template-rows: 48px minmax(0, 1fr) 24px; }
-      .pf-topbar { gap: 8px; }
+      .pf-shell { grid-template-rows: auto minmax(0, 1fr) 24px; }
+      .pf-topbar { flex-wrap: wrap; align-items: center; height: auto; gap: 8px; }
+      .pf-header-actions { flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; }
       .pf-brand__mark { width: 28px; height: 28px; flex-basis: 28px; }
+      .pf-help[open] { flex: 1 0 100%; }
+      .pf-help[open] .pf-help__panel {
+        position: static;
+        top: auto;
+        right: auto;
+        width: auto;
+        max-height: 28vh;
+        margin-top: 8px;
+        overflow: auto;
+        box-shadow: none;
+      }
       .pf-workspace__hint { right: 10px; bottom: 8px; }
       body .pf-measure {
         top: calc(56px + env(safe-area-inset-top));
@@ -333,7 +425,9 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   stage.textContent = '3D WORKSPACE'
   stage.setAttribute('aria-label', '3D workspace')
 
-  headerActions.append(solidControl, stage)
+  const help = createHelpDisclosure()
+
+  headerActions.append(solidControl, stage, help)
   header.append(brand, headerActions)
 
   const workspace = document.createElement('main')
