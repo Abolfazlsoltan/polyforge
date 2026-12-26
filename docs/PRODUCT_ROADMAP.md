@@ -56,7 +56,7 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 
 ### Phase 3 — Fabrication and physical feedback
 **Exit gate:** exported files are validated and can be opened by common downstream tools.
-- [ ] STL export for closed, valid meshes
+- [ ] STL export for closed, valid meshes (core ASCII serializer with manifold, finite-coordinate, and positive-area checks is implemented on `feat/core-stl-export`; UI integration, binary STL, and downstream tool validation remain open)
 - [ ] 3MF export after format validation and library selection
 - [ ] Optional wall thickness with explicit geometric limits
 - [ ] Units, dimensions, and scale controls
@@ -83,4 +83,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. Phase 1 empty/error states and in-app help, browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
+The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. A validated ASCII STL core serializer (manifold, finite coordinates, positive-area triangles) exists on the `feat/core-stl-export` branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. Phase 1 empty/error states and in-app help, browser/WebGL interaction testing, physical Android installation, full STL/3MF fabrication workflow (UI, binary formats, downstream validation), persistence, and localization remain open.
