@@ -30,7 +30,7 @@ try {
   viewer = createViewer(app.viewerHost)
 } catch (error) {
   console.error('PolyForge could not initialize its WebGL viewer.', error)
-  showViewerStartupError(app.viewerHost, app.solidSelector)
+  showViewerStartupError(app)
 }
 
 if (viewer) {
