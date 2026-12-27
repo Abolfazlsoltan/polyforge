@@ -19,11 +19,11 @@ export const helpGuide = {
     },
     {
       title: 'Move the view',
-      body: 'Drag to rotate the model and scroll to zoom.',
+      body: 'Drag to rotate the model. Scroll or pinch to zoom.',
     },
     {
       title: 'Inspect parts',
-      body: 'Hover or click a face, edge, or vertex to highlight it. Press Escape to clear the selection.',
+      body: 'Hover, click, or tap a face, edge, or vertex to highlight it. Press Escape to clear the selection.',
     },
   ],
 } as const satisfies {

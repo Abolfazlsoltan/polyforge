@@ -1,5 +1,6 @@
 import { PLATONIC_SOLIDS } from '../core/polyhedra/platonicSolids'
 import { createHelpDisclosure } from './helpPanel'
+import { measurementInsetTop } from './measurementInset'
 
 export interface AppShellElements {
   viewerHost: HTMLElement
@@ -7,6 +8,23 @@ export interface AppShellElements {
 }
 
 const STYLE_ID = 'polyforge-app-shell-styles'
+const HEADER_BOTTOM_VAR = '--pf-header-bottom'
+
+function bindMeasurementInset(header: HTMLElement): void {
+  const apply = () => {
+    document.documentElement.style.setProperty(
+      HEADER_BOTTOM_VAR,
+      measurementInsetTop(header.getBoundingClientRect().bottom),
+    )
+  }
+
+  apply()
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(apply)
+    observer.observe(header)
+  }
+  window.addEventListener('resize', apply)
+}
 
 function ensureStyles(): void {
   if (document.getElementById(STYLE_ID)) return
@@ -129,6 +147,8 @@ function ensureStyles(): void {
     }
 
     .pf-help__trigger {
+      display: inline-flex;
+      align-items: center;
       min-height: 34px;
       padding: 0 12px;
       border: 1px solid rgba(148, 163, 184, 0.2);
@@ -283,7 +303,7 @@ function ensureStyles(): void {
     }
 
     body .pf-measure {
-      top: calc(84px + env(safe-area-inset-top));
+      top: calc(var(--pf-header-bottom, 84px) + 12px);
       left: max(18px, env(safe-area-inset-left));
       width: min(248px, calc(100vw - 36px));
     }
@@ -322,7 +342,7 @@ function ensureStyles(): void {
         box-shadow: none;
       }
       body .pf-measure {
-        top: calc(72px + env(safe-area-inset-top));
+        top: calc(var(--pf-header-bottom, 72px) + 8px);
         left: max(12px, env(safe-area-inset-left));
         width: min(224px, calc(100vw - 24px));
         padding: 12px 12px 6px;
@@ -349,7 +369,7 @@ function ensureStyles(): void {
       }
       .pf-workspace__hint { right: 10px; bottom: 8px; }
       body .pf-measure {
-        top: calc(56px + env(safe-area-inset-top));
+        top: calc(var(--pf-header-bottom, 56px) + 8px);
         width: min(210px, calc(100vw - 24px));
         padding: 10px 11px 5px;
       }
@@ -458,6 +478,7 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   footer.append(footerLabel, status)
   shell.append(header, workspace, footer)
   root.replaceChildren(shell)
+  bindMeasurementInset(header)
 
   return { viewerHost, solidSelector }
 }

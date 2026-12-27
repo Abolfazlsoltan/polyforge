@@ -36,7 +36,7 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
-| In-app help panel | In review | PR #36; header disclosure for choosing a solid, orbit/zoom, and part inspection; focused UI test; on narrow screens the open panel stays in the header instead of covering the viewer |
+| In-app help panel | In review | PR #36; header disclosure for choosing a solid, orbit/zoom (including pinch), and part inspection; measurements stay below the open mobile header |
 | Face, edge, and vertex selection | Done | PR #22 and PR #24 merged; picking works across all five solids |
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |

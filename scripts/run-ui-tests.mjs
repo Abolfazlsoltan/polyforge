@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process'
 
 const result = spawnSync(
   process.execPath,
-  ['--experimental-strip-types', '--test', 'tests/ui/helpPanel.test.ts'],
+  ['--experimental-strip-types', '--test', 'tests/ui/helpPanel.test.ts', 'tests/ui/measurementInset.test.ts'],
   { stdio: 'inherit' },
 )
 

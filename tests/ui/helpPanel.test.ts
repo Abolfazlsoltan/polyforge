@@ -56,8 +56,9 @@ describe('in-app help panel', () => {
 
     assert.match(copy, /Platonic solids/)
     assert.match(copy, /Drag to rotate/)
-    assert.match(copy, /scroll to zoom/)
+    assert.match(copy, /Scroll or pinch to zoom/)
     assert.match(copy, /face, edge, or vertex/)
+    assert.match(copy, /tap/)
     assert.match(copy, /Escape to clear the selection/)
     assert.doesNotMatch(copy, /\b(net|SVG|STL|3MF|export|printing)\b/i)
   })
