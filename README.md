@@ -83,7 +83,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android debug workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. CI creates a debug APK artifact; installation and physical-device tests remain outstanding. Debug builds are for testing, not production release.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow creates unsigned debug APKs for pull requests and signed release APK artifacts for trusted `main` builds using the single `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret; pushing a `v*` tag also publishes a GitHub pre-release. See [Android APK builds and releases](docs/ANDROID_RELEASES.md). The workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Physical-device installation and smoke testing remain outstanding; debug builds are for testing, not production release.
 
 ## Roadmap
 
