@@ -113,11 +113,11 @@ jobs:
           (app_dir / "polyforge-release.keystore").write_bytes(keystore_bytes)
 
           def escape_property(value):
-              return (value.replace("\\\\", "\\\\\\\\")
-                           .replace("\\n", "\\\\n")
-                           .replace("\\r", "\\\\r")
-                           .replace("=", "\\\\=")
-                           .replace(":", "\\\\:"))
+              return (value.replace("\\", "\\\\")
+                           .replace("\n", "\\n")
+                           .replace("\r", "\\r")
+                           .replace("=", "\\=")
+                           .replace(":", "\\:"))
 
           properties = {
               "storeFile": "app/polyforge-release.keystore",
