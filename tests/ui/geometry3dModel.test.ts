@@ -50,6 +50,16 @@ describe('Geometry Studio 3D primitive model', () => {
     assert.equal(metrics.find(item => item.label === 'Dimensions')?.value, '2 × 3 × 4')
     assert.equal(metrics.find(item => item.label === 'Surface area')?.value, '52 square units')
     assert.equal(metrics.find(item => item.label === 'Volume')?.value, '24 cubic units')
+    assert.equal(object.parameters.primitive, 'box3')
+    assert.deepEqual(object.parameters.size, [2, 3, 4])
+    assert.doesNotThrow(() => createGeometry3DObject('b2', 'box3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      width: 2,
+      height: 3,
+      depth: 4,
+      radius: 0,
+      sides: 0,
+    }, '#60a5fa'))
   })
 
   it('creates cylinder and cone models with the requested vertical axis', () => {
@@ -102,6 +112,10 @@ describe('Geometry Studio 3D primitive model', () => {
     assert.equal(pyramidMetrics.find(item => item.label === 'Base sides')?.value, '4')
     assert.equal(pyramidMetrics.find(item => item.label === 'Circumradius')?.value, '2 units')
     assert.equal(pyramidMetrics.find(item => item.label === 'Height')?.value, '3 units')
+    assert.deepEqual(prism.parameters.center, [0, 0, 0])
+    assert.equal(prism.parameters.primitive, 'prism')
+    assert.equal(prism.parameters.sideCount, 5)
+    assert.equal(pyramid.parameters.sideCount, 4)
     assert.ok(Number(prismMetrics.find(item => item.label === 'Volume')?.value.split(' ')[0]) > 0)
     assert.ok(Number(pyramidMetrics.find(item => item.label === 'Volume')?.value.split(' ')[0]) > 0)
   })
