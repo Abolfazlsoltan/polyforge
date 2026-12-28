@@ -17,6 +17,7 @@ describe('Geometry Studio 3D primitive model', () => {
     assert.equal(object.geometry.kind, 'sphere3')
     assert.deepEqual(measureGeometry3DObject(object).map(item => item.label), [
       'Radius', 'Diameter', 'Surface area', 'Volume', 'Centroid',
+      'Translation', 'Rotation', 'Uniform scale',
     ])
     assert.equal(measureGeometry3DObject(object)[0].value, '3 units')
     assert.equal(measureGeometry3DObject(object)[1].value, '6 units')
