@@ -32,11 +32,7 @@ import {
 } from '../../core/geometry2d/measurements'
 import {
   DEFAULT_GEOMETRY_TOLERANCE,
-  type Angle2,
-  type Arc2,
   type Point2,
-  type Sector2,
-  type StarPolygon2,
 } from '../../core/geometry2d/types'
 import {
   canRedoHistory,
@@ -852,6 +848,9 @@ export function mountDrawing2DWorkspace(
                 : tool === 'pan'
                   ? 'Drag to move the drawing. Pinch with two fingers to zoom.'
                   : 'Drag from the start point to the end point.'
+    sidesLabel.hidden = tool !== 'regular-polygon' && tool !== 'star-polygon'
+    stepLabel.hidden = tool !== 'star-polygon'
+    directionLabel.hidden = tool !== 'arc' && tool !== 'sector'
     setStatus(message)
   }
 
@@ -1307,14 +1306,14 @@ export function mountDrawing2DWorkspace(
         pushEntity({
           id: nextId(),
           kind: 'arc',
-          geometry: createArc2(vertex, first, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
+          geometry: createArc2(first, vertex, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
           color: activeColor,
         })
       } else if (tool === 'sector') {
         pushEntity({
           id: nextId(),
           kind: 'sector',
-          geometry: createSector2(vertex, first, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
+          geometry: createSector2(first, vertex, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
           color: activeColor,
         })
       } else if (tool === 'angle-bisector') {
@@ -1636,22 +1635,25 @@ export function mountDrawing2DWorkspace(
         // Pan has already been applied during pointer movement.
       } else if (finished.tool === 'point') {
         if (!finished.moved) addPoint(finished.startWorld)
-      } else if (finished.tool === 'triangle') {
+      } else if (['triangle', 'angle', 'arc', 'sector', 'angle-bisector'].includes(finished.tool)) {
         if (!finished.moved) {
           pendingPoints.push(finished.startWorld)
           if (pendingPoints.length === 3) {
-            try {
-              const triangle = createTriangle2(pendingPoints[0], pendingPoints[1], pendingPoints[2])
-              pushEntity({ id: nextId(), kind: 'triangle', geometry: triangle, color: activeColor })
-              pendingPoints = []
-            } catch (error) {
-              pendingPoints = []
-              setStatus(error instanceof Error ? error.message : 'Triangle could not be created.', 'warning')
-            }
+            commitThreePointConstruction(finished.tool, pendingPoints)
           } else {
-            setStatus('Triangle vertex ' + (pendingPoints.length + 1) + ' of 3: tap the next point.')
+            const stepName = finished.tool === 'angle-bisector'
+              ? ['angle vertex', 'first ray point', 'second ray point'][pendingPoints.length - 1]
+              : finished.tool === 'arc' || finished.tool === 'sector'
+                ? ['center', 'start point', 'end point'][pendingPoints.length - 1]
+                : finished.tool === 'angle'
+                  ? ['first point', 'angle vertex', 'second point'][pendingPoints.length - 1]
+                  : ['first vertex', 'second vertex', 'third vertex'][pendingPoints.length - 1]
+            setStatus('Tap ' + stepName + ' (' + pendingPoints.length + ' of 3).')
           }
         }
+      } else if (['tangent', 'parallel', 'perpendicular', 'intersection'].includes(finished.tool)) {
+        if (!finished.moved) commitClickConstruction(finished.tool, finished.startWorld, finished.hitId)
+        else setStatus('Tap once to place the construction point or select the second object.')
       } else {
         commitDragShape(finished.tool, finished.startWorld, endpoint)
       }
@@ -1721,6 +1723,15 @@ export function mountDrawing2DWorkspace(
     else if (key === 'c') selectTool('circle')
     else if (key === 't') selectTool('triangle')
     else if (key === 'n') selectTool('regular-polygon')
+    else if (key === 'w') selectTool('star-polygon')
+    else if (key === 'a') selectTool('arc')
+    else if (key === 'e') selectTool('sector')
+    else if (key === 'm') selectTool('angle')
+    else if (key === 'b') selectTool('angle-bisector')
+    else if (key === 'j') selectTool('tangent')
+    else if (key === 'v') selectTool('parallel')
+    else if (key === 'd') selectTool('perpendicular')
+    else if (key === 'i') selectTool('intersection')
     else if (key === 'h') selectTool('pan')
   }
   window.addEventListener('keydown', onKeyDown)
@@ -1733,7 +1744,18 @@ export function mountDrawing2DWorkspace(
       return
     }
     sidesInput.removeAttribute('aria-invalid')
-    if (activeTool === 'regular-polygon') setStatus('Drag from the polygon center to set its circumradius.')
+    if (activeTool === 'regular-polygon' || activeTool === 'star-polygon') setStatus('Drag from the center to set the circumradius.')
+  })
+
+  stepInput.addEventListener('change', () => {
+    const value = readStarStep()
+    if (!value) {
+      stepInput.setAttribute('aria-invalid', 'true')
+      setStatus('Star skip step must be an integer of at least 2.', 'warning')
+      return
+    }
+    stepInput.removeAttribute('aria-invalid')
+    if (activeTool === 'star-polygon') setStatus('Drag from the star center to its circumradius.')
   })
 
   render()
