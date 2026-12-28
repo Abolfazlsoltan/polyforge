@@ -22,6 +22,21 @@ describe('Geometry Studio 3D primitive model', () => {
     assert.equal(measureGeometry3DObject(object)[1].value, '6 units')
   })
 
+  it('keeps tiny nonzero measurements visible and ignores unused fields', () => {
+    const object = createGeometry3DObject('tiny', 'sphere3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      radius: 0.0004,
+      width: 0,
+      height: 0,
+      depth: 0,
+      sides: 0,
+    }, '#5eead4')
+    const metrics = measureGeometry3DObject(object)
+    assert.equal(metrics.find(item => item.label === 'Radius')?.value, '4.000e-4 units')
+    assert.equal(metrics.find(item => item.label === 'Surface area')?.value, '2.011e-6 square units')
+    assert.equal(metrics.find(item => item.label === 'Volume')?.value, '2.681e-10 cubic units')
+  })
+
   it('creates a box and preserves independent width, height and depth', () => {
     const object = createGeometry3DObject('b1', 'box3', {
       ...DEFAULT_GEOMETRY3D_PARAMETERS,
@@ -79,8 +94,14 @@ describe('Geometry Studio 3D primitive model', () => {
     assert.equal(pyramid.geometry.kind, 'polyhedral-mesh3')
     const prismMetrics = measureGeometry3DObject(prism)
     const pyramidMetrics = measureGeometry3DObject(pyramid)
-    assert.match(prismMetrics[0].value, /10 \/ 15 \/ 7/)
-    assert.match(pyramidMetrics[0].value, /5 \/ 8 \/ 5/)
+    assert.match(prismMetrics.find(item => item.label === 'Vertices / edges / faces')?.value ?? '', /10 \/ 15 \/ 7/)
+    assert.match(pyramidMetrics.find(item => item.label === 'Vertices / edges / faces')?.value ?? '', /5 \/ 8 \/ 5/)
+    assert.equal(prismMetrics.find(item => item.label === 'Base sides')?.value, '5')
+    assert.equal(prismMetrics.find(item => item.label === 'Circumradius')?.value, '2 units')
+    assert.equal(prismMetrics.find(item => item.label === 'Height')?.value, '3 units')
+    assert.equal(pyramidMetrics.find(item => item.label === 'Base sides')?.value, '4')
+    assert.equal(pyramidMetrics.find(item => item.label === 'Circumradius')?.value, '2 units')
+    assert.equal(pyramidMetrics.find(item => item.label === 'Height')?.value, '3 units')
     assert.ok(Number(prismMetrics.find(item => item.label === 'Volume')?.value.split(' ')[0]) > 0)
     assert.ok(Number(pyramidMetrics.find(item => item.label === 'Volume')?.value.split(' ')[0]) > 0)
   })
@@ -93,5 +114,13 @@ describe('Geometry Studio 3D primitive model', () => {
       ...DEFAULT_GEOMETRY3D_PARAMETERS, sides: 2,
     }, '#fff'))
     assert.throws(() => createGeometry3DObject(' ', 'box3', DEFAULT_GEOMETRY3D_PARAMETERS, '#fff'))
+    assert.doesNotThrow(() => createGeometry3DObject('box-unused', 'box3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      width: 1,
+      height: 2,
+      depth: 3,
+      radius: 0,
+      sides: 0,
+    }, '#fff'))
   })
 })
