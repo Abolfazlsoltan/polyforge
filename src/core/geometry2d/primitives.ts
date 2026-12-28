@@ -182,11 +182,16 @@ export function createCircle2(
 }
 
 function signedArea(vertices: readonly Point2[]): number {
+  const origin = vertices[0]
   let twiceArea = 0
   for (let index = 0; index < vertices.length; index += 1) {
     const current = vertices[index]
     const next = vertices[(index + 1) % vertices.length]
-    twiceArea += current[0] * next[1] - next[0] * current[1]
+    const currentX = current[0] - origin[0]
+    const currentY = current[1] - origin[1]
+    const nextX = next[0] - origin[0]
+    const nextY = next[1] - origin[1]
+    twiceArea += currentX * nextY - nextX * currentY
   }
   return twiceArea / 2
 }
