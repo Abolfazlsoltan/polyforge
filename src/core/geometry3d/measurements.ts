@@ -45,16 +45,27 @@ function triangleArea(first: Point3, second: Point3, third: Point3): number {
   return Math.hypot(cross[0], cross[1], cross[2]) / 2
 }
 
+function assertFiniteMeasurements(result: SolidMeasurements3): SolidMeasurements3 {
+  if (
+    !Number.isFinite(result.surfaceArea) ||
+    !Number.isFinite(result.volume) ||
+    result.centroid.some((value) => !Number.isFinite(value))
+  ) {
+    throw new Geometry3DError('Solid measurement overflowed the numeric range')
+  }
+  return result
+}
+
 export function measureSphere3(sphere: Sphere3): SolidMeasurements3 {
   assertFinitePoint3(sphere.center, 'Sphere center')
   if (!Number.isFinite(sphere.radius) || sphere.radius <= 0) {
     throw new Geometry3DError('Sphere radius must be finite and positive')
   }
-  return {
+  return assertFiniteMeasurements({
     surfaceArea: 4 * Math.PI * sphere.radius ** 2,
     volume: (4 / 3) * Math.PI * sphere.radius ** 3,
     centroid: [...sphere.center] as Point3,
-  }
+  })
 }
 
 export function measureBox3(box: Box3): SolidMeasurements3 {
@@ -63,11 +74,11 @@ export function measureBox3(box: Box3): SolidMeasurements3 {
   if ([x, y, z].some((value) => !Number.isFinite(value) || value <= 0)) {
     throw new Geometry3DError('Box dimensions must be finite and positive')
   }
-  return {
+  return assertFiniteMeasurements({
     surfaceArea: 2 * (x * y + y * z + z * x),
     volume: x * y * z,
     centroid: [...box.center] as Point3,
-  }
+  })
 }
 
 export function measureCylinder3(cylinder: Cylinder3): SolidMeasurements3 {
@@ -76,7 +87,7 @@ export function measureCylinder3(cylinder: Cylinder3): SolidMeasurements3 {
   if (height <= 0 || !Number.isFinite(radius) || radius <= 0) {
     throw new Geometry3DError('Cylinder height and radius must be finite and positive')
   }
-  return {
+  return assertFiniteMeasurements({
     surfaceArea: 2 * Math.PI * radius * (height + radius),
     volume: Math.PI * radius ** 2 * height,
     centroid: [
@@ -84,7 +95,7 @@ export function measureCylinder3(cylinder: Cylinder3): SolidMeasurements3 {
       (cylinder.start[1] + cylinder.end[1]) / 2,
       (cylinder.start[2] + cylinder.end[2]) / 2,
     ],
-  }
+  })
 }
 
 export function measureCone3(cone: Cone3): SolidMeasurements3 {
@@ -100,7 +111,7 @@ export function measureCone3(cone: Cone3): SolidMeasurements3 {
     (cone.apex[1] - cone.baseCenter[1]) / height,
     (cone.apex[2] - cone.baseCenter[2]) / height,
   ]
-  return {
+  return assertFiniteMeasurements({
     surfaceArea: Math.PI * radius * (radius + slantHeight),
     volume: (Math.PI * radius ** 2 * height) / 3,
     centroid: [
@@ -108,7 +119,7 @@ export function measureCone3(cone: Cone3): SolidMeasurements3 {
       cone.baseCenter[1] + direction[1] * centroidFromBase,
       cone.baseCenter[2] + direction[2] * centroidFromBase,
     ],
-  }
+  })
 }
 
 /**
