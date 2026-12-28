@@ -93,6 +93,7 @@ export function measurePolygon2(
   const vertices = polygonVertices(polygon)
   if (vertices.length < 3) throw new Geometry2DError('A polygon needs at least three vertices')
 
+  const origin = vertices[0]
   let twiceArea = 0
   let perimeter = 0
   let centroidXTimesSixArea = 0
@@ -100,10 +101,12 @@ export function measurePolygon2(
   for (let index = 0; index < vertices.length; index += 1) {
     const current = vertices[index]
     const next = vertices[(index + 1) % vertices.length]
-    const determinant = cross(current, next)
+    const localCurrent: Point2 = [current[0] - origin[0], current[1] - origin[1]]
+    const localNext: Point2 = [next[0] - origin[0], next[1] - origin[1]]
+    const determinant = cross(localCurrent, localNext)
     twiceArea += determinant
-    centroidXTimesSixArea += (current[0] + next[0]) * determinant
-    centroidYTimesSixArea += (current[1] + next[1]) * determinant
+    centroidXTimesSixArea += (localCurrent[0] + localNext[0]) * determinant
+    centroidYTimesSixArea += (localCurrent[1] + localNext[1]) * determinant
     perimeter += distance(current, next)
   }
 
@@ -128,8 +131,8 @@ export function measurePolygon2(
     signedArea,
     area: Math.abs(signedArea),
     centroid: [
-      centroidXTimesSixArea / centroidDenominator,
-      centroidYTimesSixArea / centroidDenominator,
+      origin[0] + centroidXTimesSixArea / centroidDenominator,
+      origin[1] + centroidYTimesSixArea / centroidDenominator,
     ],
     interiorAnglesRadians,
     interiorAnglesDegrees: interiorAnglesRadians.map((angle) => (angle * 180) / Math.PI),
