@@ -58,4 +58,7 @@ export class Geometry2DError extends Error {
 
 export const DEFAULT_GEOMETRY_TOLERANCE = 1e-9
 
+/** Upper bound keeps O(n²) simple-polygon validation responsive on mobile. */
+export const MAX_POLYGON_VERTICES = 512
+
 export type Polygonal2 = Polygon2 | Triangle2
