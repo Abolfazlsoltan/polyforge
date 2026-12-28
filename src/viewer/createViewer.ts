@@ -17,6 +17,7 @@ interface ElementSelection {
 
 export interface PolyhedronViewerController {
   setSolid(solidId: PlatonicSolidId): void
+  setActive(active: boolean): void
 }
 
 function sameSelection(
@@ -422,7 +423,11 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
     }
   })
 
+  let active = true
+  let animationFrame = 0
+
   function onResize(): void {
+    if (!active) return
     const width = Math.max(container.clientWidth, 1)
     const height = Math.max(container.clientHeight, 1)
     camera.aspect = width / height
@@ -433,12 +438,26 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
   window.addEventListener('resize', onResize)
 
   function animate(): void {
-    requestAnimationFrame(animate)
+    if (!active) return
+    animationFrame = window.requestAnimationFrame(animate)
     controls.update()
     renderer.render(scene, camera)
   }
 
   animate()
 
-  return { setSolid }
+  return {
+    setSolid,
+    setActive(isActive: boolean): void {
+      if (active === isActive) return
+      active = isActive
+      controls.enabled = isActive
+      if (isActive) {
+        onResize()
+        animate()
+      } else {
+        window.cancelAnimationFrame(animationFrame)
+      }
+    },
+  }
 }
