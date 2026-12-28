@@ -346,6 +346,11 @@ function ensureStyles(): void {
     }
     .pf-g3d__note strong { color: #99f6e4; }
     .pf-g3d__error {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 5;
+      max-width: min(390px, calc(100% - 32px));
       margin-top: 12px;
       padding: 10px;
       border: 1px solid rgba(248, 113, 113, 0.25);
