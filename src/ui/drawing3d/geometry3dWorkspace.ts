@@ -613,7 +613,7 @@ export function mountGeometry3DWorkspace(
       return true
     } catch (error) {
       const message = error instanceof Error ? error.message : 'The project could not be saved.'
-      setStatus('Local save failed: ' + message)
+      if (showStatus) setStatus('Local save failed: ' + message)
       return false
     }
   }
@@ -780,20 +780,20 @@ export function mountGeometry3DWorkspace(
   function commit(next: readonly Geometry3DSceneObject[], nextSelection: string | null, message: string): void {
     objects = next.slice()
     history = pushHistory(history, { objects, sectionLoop })
-    persistProject()
+    const saved = persistProject()
     selectedId = nextSelection
     syncViewer()
     render()
-    setStatus(message)
+    setStatus(saved ? message : message + ' Local autosave failed; use Export JSON to keep a copy.')
   }
 
   function commitSection(nextSection: readonly Point3[] | null, message: string): void {
     sectionLoop = nextSection ? nextSection.map((point) => [...point] as Point3) : null
     history = pushHistory(history, { objects, sectionLoop })
-    persistProject()
+    const saved = persistProject()
     syncViewer()
     render()
-    setStatus(message)
+    setStatus(saved ? message : message + ' Local autosave failed; use Export JSON to keep a copy.')
   }
 
   function readParameters(): Geometry3DParameters {
@@ -924,11 +924,11 @@ export function mountGeometry3DWorkspace(
     const snapshot = currentHistoryValue(history)
     objects = snapshot.objects
     sectionLoop = snapshot.sectionLoop
-    persistProject()
+    const saved = persistProject()
     selectedId = null
     syncViewer()
     render()
-    setStatus('Undid the last 3D modeling change.')
+    setStatus(saved ? 'Undid the last 3D modeling change.' : 'Undo completed, but local autosave failed; export a JSON copy.')
   }
 
   function redo(): void {
@@ -937,11 +937,11 @@ export function mountGeometry3DWorkspace(
     const snapshot = currentHistoryValue(history)
     objects = snapshot.objects
     sectionLoop = snapshot.sectionLoop
-    persistProject()
+    const saved = persistProject()
     selectedId = null
     syncViewer()
     render()
-    setStatus('Restored the 3D modeling change.')
+    setStatus(saved ? 'Restored the 3D modeling change.' : 'Redo completed, but local autosave failed; export a JSON copy.')
   }
 
   for (const color of DRAWING_COLORS) {
@@ -991,8 +991,10 @@ export function mountGeometry3DWorkspace(
       const link = makeElement('a')
       link.href = url
       link.download = 'polyforge-geometry3d-project.json'
+      document.body.appendChild(link)
       link.click()
-      URL.revokeObjectURL(url)
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       setStatus('Project JSON exported.')
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Project export failed.')
@@ -1017,8 +1019,10 @@ export function mountGeometry3DWorkspace(
       }, 0)
       syncViewer()
       render()
-      persistProject()
-      setStatus('Project "' + document.name + '" opened successfully.')
+      const saved = persistProject()
+      setStatus(saved
+        ? 'Project "' + document.name + '" opened and saved on this device.'
+        : 'Project opened, but local autosave failed; export a JSON copy.')
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Project import failed.')
     }
