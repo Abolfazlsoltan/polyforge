@@ -1,38 +1,26 @@
-import type {
-  PolyhedronDefinition,
-  PolyhedronFace,
-  Vector3Tuple,
-} from '../polyhedra/platonicSolids'
+import type { PolyhedronDefinition, Vector3Tuple } from '../polyhedra/platonicSolids'
 
 export interface StlExportOptions {
-  /** Model units to millimetres. Defaults to 1 (model units are treated as millimetres). */
-  readonly scaleMmPerUnit?: number
-  /** Solid name written into the STL header. Defaults to the polyhedron name. */
-  readonly name?: string
+  readonly solidName?: string
+  /** Absolute tolerance used for degenerate triangle and normal checks. Defaults to a scale-aware value. */
+  readonly tolerance?: number
+}
+
+export interface StlDocument {
+  readonly stl: string
+  readonly triangleCount: number
+  readonly vertexCount: number
 }
 
 export type StlExportResult =
-  | { readonly status: 'success'; readonly stl: string; readonly triangleCount: number }
+  | { readonly status: 'success'; readonly document: StlDocument }
   | { readonly status: 'unsupported'; readonly reason: string }
 
-const NORMAL_EPSILON = 1e-12
-const AREA_EPSILON = 1e-14
-
-function dot3(a: Vector3Tuple, b: Vector3Tuple): number {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-}
-
-function centroid3(points: readonly Vector3Tuple[]): Vector3Tuple {
-  let x = 0
-  let y = 0
-  let z = 0
-  for (const point of points) {
-    x += point[0]
-    y += point[1]
-    z += point[2]
+export class PolyhedronStlError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'PolyhedronStlError'
   }
-  const count = points.length
-  return [x / count, y / count, z / count]
 }
 
 function subtract3(a: Vector3Tuple, b: Vector3Tuple): Vector3Tuple {
@@ -51,176 +39,143 @@ function length3(value: Vector3Tuple): number {
   return Math.hypot(value[0], value[1], value[2])
 }
 
-function normalize3(value: Vector3Tuple): Vector3Tuple | null {
+function normalize3(value: Vector3Tuple, tolerance: number): Vector3Tuple {
   const magnitude = length3(value)
-  if (magnitude <= NORMAL_EPSILON) return null
+  if (magnitude <= tolerance) {
+    throw new PolyhedronStlError('A triangle has a degenerate normal')
+  }
   return [value[0] / magnitude, value[1] / magnitude, value[2] / magnitude]
-}
-
-function edgeKey(first: number, second: number): string {
-  return first < second ? `${first}:${second}` : `${second}:${first}`
 }
 
 function formatNumber(value: number): string {
   if (!Number.isFinite(value)) {
-    throw new Error('STL coordinates must be finite numbers')
+    throw new PolyhedronStlError('STL coordinates and normals must be finite')
   }
-  const normalized = Math.abs(value) < 1e-9 ? 0 : value
-  return normalized.toFixed(6)
+  return Math.abs(value) < 1e-12 ? '0.000000' : value.toFixed(6)
 }
 
-function triangulateFace(face: PolyhedronFace): readonly [number, number, number][] {
-  if (face.length < 3) {
-    throw new Error('Face must have at least three vertices')
-  }
-  const triangles: [number, number, number][] = []
-  for (let index = 1; index < face.length - 1; index += 1) {
-    triangles.push([face[0], face[index], face[index + 1]])
-  }
-  return triangles
+function edgeKey(a: number, b: number): string {
+  return a < b ? a + ':' + b : b + ':' + a
 }
 
-function validateManifold(solid: PolyhedronDefinition): void {
-  const owners = new Map<string, number>()
+function deriveTolerance(solid: PolyhedronDefinition, requested?: number): number {
+  if (requested !== undefined && (!Number.isFinite(requested) || requested <= 0)) {
+    throw new PolyhedronStlError('Tolerance must be a finite positive number')
+  }
+  let maxCoordinate = 0
+  for (const vertex of solid.vertices) {
+    for (const coordinate of vertex) {
+      maxCoordinate = Math.max(maxCoordinate, Math.abs(coordinate))
+    }
+  }
+  return requested ?? Math.max(maxCoordinate * 1e-8, Number.EPSILON * 64)
+}
+
+function validateClosedManifold(solid: PolyhedronDefinition): void {
+  if (solid.vertices.length < 4 || solid.faces.length < 4) {
+    throw new PolyhedronStlError('A closed polyhedron needs at least four vertices and four faces')
+  }
+
+  const edgeCount = new Map<string, number>()
+  const directed = new Set<string>()
+
   for (const face of solid.faces) {
+    if (face.length < 3) {
+      throw new PolyhedronStlError('Every face needs at least three vertices')
+    }
     for (let index = 0; index < face.length; index += 1) {
       const start = face[index]
       const end = face[(index + 1) % face.length]
+      if (!Number.isInteger(start) || start < 0 || start >= solid.vertices.length) {
+        throw new PolyhedronStlError('Face references an invalid vertex index')
+      }
+      if (!Number.isInteger(end) || end < 0 || end >= solid.vertices.length) {
+        throw new PolyhedronStlError('Face references an invalid vertex index')
+      }
+      const directedKey = start + '->' + end
+      if (directed.has(directedKey)) {
+        throw new PolyhedronStlError('A directed edge appears more than once; winding is inconsistent')
+      }
+      directed.add(directedKey)
       const key = edgeKey(start, end)
-      owners.set(key, (owners.get(key) ?? 0) + 1)
+      edgeCount.set(key, (edgeCount.get(key) ?? 0) + 1)
     }
   }
-  for (const [key, count] of owners) {
+
+  for (const [key, count] of edgeCount) {
     if (count !== 2) {
-      throw new Error(`Edge ${key} is incident to ${count} faces; a closed manifold requires exactly two`)
+      throw new PolyhedronStlError('Edge ' + key + ' is shared by ' + count + ' faces; exactly two are required for a closed manifold')
     }
   }
 }
 
 /**
- * Export a closed, consistently oriented convex polyhedron as ASCII STL.
+ * Export a closed, consistently oriented polyhedron as ASCII STL.
  *
- * Faces are triangulated by a fan from the first vertex (valid for the
- * convex Platonic solids). Each triangle is checked for finite coordinates,
- * positive area, and a stable outward normal. The result is a standard
- * ASCII STL with one facet per triangle.
+ * Faces are triangulated by a fan from the first vertex. Normals are computed
+ * from the resulting triangles and point outward when the input faces are
+ * wound counter-clockwise when viewed from outside. The exporter validates
+ * that every edge is shared by exactly two faces with opposite orientation.
+ *
+ * This produces a watertight triangular mesh suitable for common slicers.
+ * It does not add wall thickness, support structures, or manufacturing validation.
  */
-export function exportStl(
+export function exportPolyhedronStl(
   solid: PolyhedronDefinition,
   options: StlExportOptions = {},
 ): StlExportResult {
   try {
-    const scale = options.scaleMmPerUnit ?? 1
-    if (!Number.isFinite(scale) || scale <= 0) {
-      throw new Error('Scale must be a finite positive number')
-    }
+    const tolerance = deriveTolerance(solid, options.tolerance)
+    validateClosedManifold(solid)
 
-    if (solid.vertices.length < 4 || solid.faces.length < 4) {
-      throw new Error('A closed polyhedron needs at least four vertices and four faces')
-    }
-
-    for (const [index, vertex] of solid.vertices.entries()) {
-      if (
-        vertex.length !== 3 ||
-        !Number.isFinite(vertex[0]) ||
-        !Number.isFinite(vertex[1]) ||
-        !Number.isFinite(vertex[2])
-      ) {
-        throw new Error(`Vertex ${index} has a non-finite coordinate`)
-      }
-    }
-
-    validateManifold(solid)
-    const solidCentroid = centroid3(solid.vertices)
-
-    const facets: string[] = []
+    const name = options.solidName ?? solid.name
+    const lines: string[] = ['solid ' + name]
     let triangleCount = 0
 
-    for (const [faceIndex, face] of solid.faces.entries()) {
-      const triangles = triangulateFace(face)
-      for (const [aIndex, bIndex, cIndex] of triangles) {
+    for (const face of solid.faces) {
+      if (face.length < 3) continue
+      const origin = face[0]
+      for (let index = 1; index < face.length - 1; index += 1) {
+        const aIndex = origin
+        const bIndex = face[index]
+        const cIndex = face[index + 1]
         const a = solid.vertices[aIndex]
         const b = solid.vertices[bIndex]
         const c = solid.vertices[cIndex]
         if (!a || !b || !c) {
-          throw new Error(`Face ${faceIndex} references a missing vertex`)
+          throw new PolyhedronStlError('A face references a missing vertex')
         }
 
-        const scaledA: Vector3Tuple = [a[0] * scale, a[1] * scale, a[2] * scale]
-        const scaledB: Vector3Tuple = [b[0] * scale, b[1] * scale, b[2] * scale]
-        const scaledC: Vector3Tuple = [c[0] * scale, c[1] * scale, c[2] * scale]
+        const ab = subtract3(b, a)
+        const ac = subtract3(c, a)
+        const normal = normalize3(cross3(ab, ac), tolerance)
 
-        const edge1 = subtract3(scaledB, scaledA)
-        const edge2 = subtract3(scaledC, scaledA)
-        const normal = normalize3(cross3(edge1, edge2))
-        if (!normal) {
-          throw new Error(`Face ${faceIndex} produced a degenerate triangle`)
-        }
-
-        const area = length3(cross3(edge1, edge2)) * 0.5
-        if (area <= AREA_EPSILON) {
-          throw new Error(`Face ${faceIndex} produced a zero-area triangle`)
-        }
-
-        const triangleCentroid: Vector3Tuple = [
-          (scaledA[0] + scaledB[0] + scaledC[0]) / 3,
-          (scaledA[1] + scaledB[1] + scaledC[1]) / 3,
-          (scaledA[2] + scaledB[2] + scaledC[2]) / 3,
-        ]
-        const outward = subtract3(triangleCentroid, [
-          solidCentroid[0] * scale,
-          solidCentroid[1] * scale,
-          solidCentroid[2] * scale,
-        ])
-        if (length3(outward) > NORMAL_EPSILON && dot3(normal, outward) <= 0) {
-          throw new Error(`Face ${faceIndex} is not wound so its normal points outward`)
-        }
-
-        facets.push(
-          '  facet normal ' +
-            formatNumber(normal[0]) +
-            ' ' +
-            formatNumber(normal[1]) +
-            ' ' +
-            formatNumber(normal[2]) +
-            '\n    outer loop\n' +
-            '      vertex ' +
-            formatNumber(scaledA[0]) +
-            ' ' +
-            formatNumber(scaledA[1]) +
-            ' ' +
-            formatNumber(scaledA[2]) +
-            '\n' +
-            '      vertex ' +
-            formatNumber(scaledB[0]) +
-            ' ' +
-            formatNumber(scaledB[1]) +
-            ' ' +
-            formatNumber(scaledB[2]) +
-            '\n' +
-            '      vertex ' +
-            formatNumber(scaledC[0]) +
-            ' ' +
-            formatNumber(scaledC[1]) +
-            ' ' +
-            formatNumber(scaledC[2]) +
-            '\n    endloop\n  endfacet',
+        lines.push(
+          '  facet normal ' + formatNumber(normal[0]) + ' ' + formatNumber(normal[1]) + ' ' + formatNumber(normal[2]),
         )
+        lines.push('    outer loop')
+        lines.push('      vertex ' + formatNumber(a[0]) + ' ' + formatNumber(a[1]) + ' ' + formatNumber(a[2]))
+        lines.push('      vertex ' + formatNumber(b[0]) + ' ' + formatNumber(b[1]) + ' ' + formatNumber(b[2]))
+        lines.push('      vertex ' + formatNumber(c[0]) + ' ' + formatNumber(c[1]) + ' ' + formatNumber(c[2]))
+        lines.push('    endloop')
+        lines.push('  endfacet')
         triangleCount += 1
       }
     }
 
     if (triangleCount === 0) {
-      throw new Error('No triangles were generated')
+      throw new PolyhedronStlError('No triangles were produced from the polyhedron')
     }
 
-    const name = (options.name ?? solid.name).replace(/[^A-Za-z0-9_ -]/g, '_')
-    const stl =
-      `solid ${name}\n` +
-      facets.join('\n') +
-      `\nendsolid ${name}\n`
-
-    return { status: 'success', stl, triangleCount }
+    lines.push('endsolid ' + name)
+    return {
+      status: 'success',
+      document: {
+        stl: lines.join('\n') + '\n',
+        triangleCount,
+        vertexCount: solid.vertices.length,
+      },
+    }
   } catch (error) {
     return {
       status: 'unsupported',
