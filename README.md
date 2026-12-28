@@ -1,23 +1,22 @@
 # PolyForge
 
-**Interactive geometry → physical fabrication tool**
+**Interactive mathematical geometry studio → physical fabrication**
 
-PolyForge is a focused workspace for exploring polyhedra, understanding their mathematics, unfolding them into 2D nets, and preparing files for physical construction or 3D printing.
+PolyForge is evolving into a touch-first geometry studio for 2D construction, 3D modeling, geometric measurement, and physical fabrication. The current application is a 3D explorer for regular polyhedra with a renderer-independent unfolding and SVG manufacturing core. The longer-term product joins precise construction tools and 3D geometry in one workspace while retaining polyhedra fabrication as a specialist workflow.
 
-It is not a general-purpose CAD replacement. Its purpose is to bridge reliable geometry with practical fabrication.
+It is not intended to replace full mechanical CAD systems. Its focus is mathematical construction, visual exploration, precise measurement, and accessible fabrication workflows.
 
 ## Product vision
 
-> Explore a solid. Understand its geometry. Unfold it. Make it real.
+> Construct in 2D. Explore in 3D. Measure precisely. Make it real.
 
 ### Product goals
-- Explore polyhedra in an interactive 3D viewer.
-- Inspect faces, edges, and vertices.
-- Calculate reliable geometric measurements.
-- Generate connected 2D nets with optional glue tabs.
-- Export SVG cutting/folding templates and validated 3D meshes.
-- Save and reopen projects.
-- Provide a clean, accessible desktop and Android experience with Persian/RTL and English/LTR support.
+- Draw and construct 2D geometry: points, lines, rays, segments, circles, triangles, angles, and regular/free polygons.
+- Build and inspect 3D geometry: points, vectors, planes, common solids, and polyhedra.
+- Measure lengths, angles, areas, perimeters, surface areas, and volumes with reliable calculations.
+- Provide intersections, perpendicular/parallel constructions, snapping, transformations, and reusable parameters.
+- Preserve unfolding, glue tabs, SVG templates, and validated 3D fabrication exports.
+- Provide a modern, touch-first workspace with responsive layouts, accessibility, Persian/RTL, and English/LTR.
 
 The detailed goals, staged delivery plan, release gates, and non-goals live in [Product Roadmap](docs/PRODUCT_ROADMAP.md). Module boundaries and engineering rules are in [Architecture](docs/ARCHITECTURE.md).
 
@@ -25,7 +24,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The repository contains a Vite + TypeScript + Three.js geometry explorer for all five Platonic solids, with face/edge/vertex selection and live measurements. Its renderer-independent core can unfold supported convex solids into 2D face layouts, generate glue tabs with collision reporting, and export dimensioned SVG templates. The interactive 2D preview remains unimplemented.
+The default branch currently contains a Vite + TypeScript + Three.js explorer for the five Platonic solids, face/edge/vertex selection, live measurements, and a tested unfolding/glue-tab/dimensioned-SVG core. The Geometry Studio expansion is tracked in [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md). A renderer-independent 2D mathematics kernel is proposed in PR #44; this does not yet include a 2D drawing canvas or general 3D primitive editor.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -43,7 +42,10 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
 | Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
-| Interactive 2D net preview | Planned | Phase 2 follow-up |
+| Interactive 2D net preview | Planned / under active development | Existing draft PR #31 and its newer continuation are being reconciled with current main; browser/touch testing remains |
+| General 2D geometry kernel | In review | PR #44 adds renderer-independent primitives, constructions, intersections, measurements, and test coverage |
+| General 2D drawing workspace | Planned | Touch-first canvas, snapping, selection, layers, and undo/redo |
+| General 3D geometry workspace | Planned | Common primitives, transforms, sections, and live measurements |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
 | Save/load, localization, and release polish | Planned | Phase 4 |
 
@@ -56,7 +58,7 @@ A successful debug APK build proves that the current code can be packaged. It do
 - **Build/dev server:** Vite
 - **Android packaging:** Capacitor 9 (reproducible debug APK workflow merged in PR #12)
 - **Android release signing:** persistent-key Release APKs with direct GitHub Release downloads; see [Android APK builds and releases](docs/ANDROID_RELEASES.md)
-- **Geometry algorithms:** renderer-independent modules under `src/core`
+- **Geometry algorithms:** renderer-independent modules under `src/core`, including the emerging `geometry2d` kernel
 - **Exports:** SVG, STL, and 3MF are planned; each format requires validation
 
 ## Architecture
@@ -97,8 +99,9 @@ The CI workflow runs type-checking, tests, and a production build on pull reques
 | 2 | 2D unfolding | Tested connected nets, overlap handling, glue tabs, SVG |
 | 3 | Fabrication | Validated STL/3MF, dimensions, basic printability feedback |
 | 4 | Projects and learning | Save/load, Persian/English, accessibility, mobile polish |
+| 5 | Geometry Studio | 2D construction, 3D primitives, precise tools, touch gestures, and reusable calculations |
 
-The full checklist is maintained in [docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md). Do not check an item off until its acceptance criteria are implemented and verified.
+The detailed feature direction is maintained in [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md), with engineering scope and release gates in [docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md). Do not mark a feature complete until its acceptance criteria are implemented and verified.
 
 ## Contributing
 
