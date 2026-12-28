@@ -2,10 +2,11 @@ import { PLATONIC_SOLIDS } from '../core/polyhedra/platonicSolids'
 import { createHelpDisclosure } from './helpPanel'
 import { measurementInsetTop } from './measurementInset'
 
-export type WorkspaceMode = '2d' | '3d'
+export type WorkspaceMode = '2d' | 'geometry3d' | 'polyhedra'
 
 export interface AppShellElements {
   viewerHost: HTMLElement
+  geometry3DHost: HTMLElement
   drawingHost: HTMLElement
   setWorkspace(mode: WorkspaceMode): void
   onWorkspaceChange(listener: (mode: WorkspaceMode) => void): void
@@ -259,6 +260,7 @@ function ensureStyles(): void {
 
     .pf-solid-control[hidden],
     .pf-drawing2d-host[hidden],
+    .pf-geometry3d-host[hidden],
     .pf-viewer[hidden] { display: none !important; }
 
     .pf-solid-control {
@@ -573,14 +575,21 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   twoDButton.setAttribute('aria-label', 'Open 2D Construction workspace')
   twoDButton.setAttribute('aria-pressed', 'false')
 
-  const threeDButton = document.createElement('button')
-  threeDButton.type = 'button'
-  threeDButton.className = 'pf-workspace-switcher__button'
-  threeDButton.textContent = '3D'
-  threeDButton.setAttribute('aria-label', 'Open 3D Polyhedra workspace')
-  threeDButton.setAttribute('aria-pressed', 'true')
+  const geometry3DButton = document.createElement('button')
+  geometry3DButton.type = 'button'
+  geometry3DButton.className = 'pf-workspace-switcher__button'
+  geometry3DButton.textContent = '3D'
+  geometry3DButton.setAttribute('aria-label', 'Open general 3D Geometry workspace')
+  geometry3DButton.setAttribute('aria-pressed', 'true')
 
-  workspaceSwitcher.append(twoDButton, threeDButton)
+  const polyhedraButton = document.createElement('button')
+  polyhedraButton.type = 'button'
+  polyhedraButton.className = 'pf-workspace-switcher__button'
+  polyhedraButton.textContent = 'Solids'
+  polyhedraButton.setAttribute('aria-label', 'Open Polyhedra and Fabrication workspace')
+  polyhedraButton.setAttribute('aria-pressed', 'false')
+
+  workspaceSwitcher.append(twoDButton, geometry3DButton, polyhedraButton)
 
   const help = createHelpDisclosure()
 
@@ -600,12 +609,17 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   drawingHost.hidden = true
   drawingHost.setAttribute('aria-label', 'Interactive 2D construction canvas')
 
+  const geometry3DHost = document.createElement('section')
+  geometry3DHost.className = 'pf-geometry3d-host'
+  geometry3DHost.setAttribute('aria-label', 'General 3D geometry modeling workspace')
+
   const hint = document.createElement('p')
   hint.className = 'pf-workspace__hint'
   hint.textContent = 'Drag to orbit · Scroll to zoom'
   hint.setAttribute('aria-hidden', 'true')
 
-  workspace.append(viewerHost, drawingHost, hint)
+  viewerHost.hidden = true
+  workspace.append(viewerHost, drawingHost, geometry3DHost, hint)
 
   const footer = document.createElement('footer')
   footer.className = 'pf-footer'
@@ -622,16 +636,18 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   root.replaceChildren(shell)
   bindMeasurementInset(header)
 
-  let currentWorkspace: WorkspaceMode = '3d'
+  let currentWorkspace: WorkspaceMode = 'geometry3d'
   const workspaceListeners = new Set<(mode: WorkspaceMode) => void>()
 
   function setWorkspace(mode: WorkspaceMode): void {
     currentWorkspace = mode
-    viewerHost.hidden = mode !== '3d'
+    viewerHost.hidden = mode !== 'polyhedra'
     drawingHost.hidden = mode !== '2d'
-    solidControl.hidden = mode !== '3d'
+    geometry3DHost.hidden = mode !== 'geometry3d'
+    solidControl.hidden = mode !== 'polyhedra'
     twoDButton.setAttribute('aria-pressed', mode === '2d' ? 'true' : 'false')
-    threeDButton.setAttribute('aria-pressed', mode === '3d' ? 'true' : 'false')
+    geometry3DButton.setAttribute('aria-pressed', mode === 'geometry3d' ? 'true' : 'false')
+    polyhedraButton.setAttribute('aria-pressed', mode === 'polyhedra' ? 'true' : 'false')
 
     if (mode === '2d') {
       stage.textContent = '2D CONSTRUCTION'
@@ -639,30 +655,38 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
       stage.dataset.state = 'ready'
       hint.hidden = true
       status.textContent = '2D Construction'
+    } else if (mode === 'geometry3d') {
+      stage.textContent = '3D GEOMETRY'
+      stage.setAttribute('aria-label', '3D Geometry workspace')
+      stage.dataset.state = 'ready'
+      hint.hidden = true
+      status.textContent = '3D Geometry'
     } else if (viewerHost.dataset.state === 'error') {
       stage.textContent = 'VIEWER UNAVAILABLE'
       stage.setAttribute('aria-label', '3D viewer unavailable')
       stage.dataset.state = 'error'
       hint.hidden = true
-      status.textContent = 'Viewer unavailable'
+      status.textContent = 'Polyhedra viewer unavailable'
     } else {
-      stage.textContent = '3D WORKSPACE'
-      stage.setAttribute('aria-label', '3D workspace')
+      stage.textContent = 'POLYHEDRA & FABRICATION'
+      stage.setAttribute('aria-label', 'Polyhedra and Fabrication workspace')
       stage.dataset.state = 'ready'
       hint.hidden = false
-      status.textContent = 'Interactive preview'
+      status.textContent = 'Interactive polyhedra preview'
     }
 
     for (const listener of workspaceListeners) listener(mode)
   }
 
   twoDButton.addEventListener('click', () => setWorkspace('2d'))
-  threeDButton.addEventListener('click', () => setWorkspace('3d'))
+  geometry3DButton.addEventListener('click', () => setWorkspace('geometry3d'))
+  polyhedraButton.addEventListener('click', () => setWorkspace('polyhedra'))
 
   setWorkspace(currentWorkspace)
 
   return {
     viewerHost,
+    geometry3DHost,
     drawingHost,
     solidSelector,
     stageBadge: stage,
