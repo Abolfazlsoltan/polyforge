@@ -178,8 +178,8 @@ export function createGeometry3DViewer(
   controls.enableDamping = true
   controls.dampingFactor = 0.075
   controls.screenSpacePanning = true
-  controls.minDistance = 0.35
-  controls.maxDistance = 1200
+  controls.minDistance = 1e-12
+  controls.maxDistance = 1e12
   controls.maxPolarAngle = Math.PI
   controls.touches.ONE = THREE.TOUCH.ROTATE
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN
@@ -245,13 +245,15 @@ export function createGeometry3DViewer(
     const bounds = new THREE.Box3().setFromObject(objectGroup)
     const size = bounds.getSize(new THREE.Vector3())
     const center = bounds.getCenter(new THREE.Vector3())
-    const maxDimension = Math.max(size.x, size.y, size.z, 1)
+    const maxDimension = Math.max(size.x, size.y, size.z, 1e-9)
     const distance = maxDimension / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.9
     controls.target.copy(center)
+    controls.minDistance = Math.max(maxDimension * 1e-4, 1e-12)
+    controls.maxDistance = Math.max(distance * 1000, maxDimension * 1000, controls.minDistance * 1000)
     const direction = new THREE.Vector3(1, 0.8, 1).normalize()
     camera.position.copy(center).addScaledVector(direction, distance)
-    camera.near = Math.max(0.001, distance / 3000)
-    camera.far = Math.max(2000, distance * 100)
+    camera.near = Math.max(maxDimension * 1e-6, 1e-12)
+    camera.far = Math.max(distance * 1000, maxDimension * 1000, camera.near * 1000)
     camera.updateProjectionMatrix()
     controls.update()
   }
