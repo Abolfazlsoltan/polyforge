@@ -1,12 +1,12 @@
 # PolyForge Product Roadmap
 
-**Product direction:** an interactive geometry-to-fabrication workspace for learning, exploring, measuring, unfolding, and physically producing polyhedra.
+**Product direction:** a touch-first mathematical geometry studio for 2D construction, 3D modeling, measurement, and physical fabrication.
 
-PolyForge connects mathematical correctness with a practical result: choose a solid, understand its geometry, unfold it into a usable 2D net, and export files for paper construction or 3D printing.
+PolyForge connects mathematical correctness with visual exploration and practical output: construct geometry in 2D, build and inspect solids in 3D, measure precisely, and prepare supported designs for physical construction or 3D printing.
 
 ## Product promise
 
-A focused tool for polyhedra — not a general-purpose CAD replacement.
+A focused geometry and mathematical construction environment with specialist fabrication workflows — not a full mechanical CAD replacement.
 
 ### Primary user journeys
 1. **Explore:** open a known solid, rotate and zoom it, inspect faces, edges, and vertices.
@@ -22,6 +22,27 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - The interface stays focused, responsive, accessible, and usable on desktop and Android.
 - Persian/RTL and English/LTR are first-class layout requirements.
 - Build in small, testable slices; do not mark a feature complete until its acceptance checks pass.
+
+## Geometry Studio expansion
+
+The long-term product is organized into three connected workspaces:
+
+- **2D Construction:** points, lines, rays, segments, circles, arcs, angles, triangles, regular/free polygons, intersections, geometric constructions, snapping, and constraints.
+- **3D Geometry:** points, vectors, lines, planes, boxes, prisms, pyramids, cylinders, cones, spheres, polyhedra, transforms, sections, and live measurements.
+- **Polyhedra & Fabrication:** preserve and extend the current Platonic-solid explorer, unfolding, overlap diagnostics, glue tabs, SVG templates, and validated mesh exports.
+
+The interface target is a compact command bar, grouped tool rail, central canvas, context inspector, and coordinate/measurement status strip. Layouts must adapt to desktop, tablet, and phone. No core geometry algorithm belongs in the presentation layer.
+
+#### Delivery track
+
+1. **2D mathematical kernel — in progress (Issue #44):** renderer-independent primitives, constructions, intersections, angle/area/perimeter measurements, and boundary tests.
+2. **2D workbench:** interactive drawing, object selection/editing, grid and snap, construction tools, angle/length labels, layers, style inspector, undo/redo, and multi-touch pan/zoom.
+3. **3D workbench:** general solid primitives, construction axes/planes, transforms, sections, selection, and a measurement inspector.
+4. **Parametric mathematics:** formulas, named dimensions, dependent constructions, units, and reusable templates.
+5. **Fabrication and project continuity:** preserve net generation and add validated mesh formats, printability feedback, project save/load, and shareable documents.
+6. **Product readiness:** Persian/RTL and English/LTR, accessibility, mobile performance, browser/Android interaction testing, and release automation.
+
+The 2D mathematics kernel does not constitute a drawing canvas. The 3D workbench is not complete merely because the existing Platonic-solid viewer works. Each workspace has separate acceptance criteria and must be validated end-to-end before being called complete.
 
 ## Delivery phases
 
@@ -84,4 +105,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing. The signed-release workflow is configured, but automated signing is not verified until the protected `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret is valid, a trusted main/tag run passes `apksigner verify`, and the resulting APK is attached to a GitHub Release. Physical-device installation and smoke testing remain separate release gates.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow and configured-but-not-yet-verified signed-release workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. The Phase 1 WebGL startup fallback (PR #34) and contextual in-app help panel (PR #39) are on the default branch and covered by focused UI tests. Browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
+The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow and configured-but-not-yet-verified signed-release workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The broader Geometry Studio direction is documented; Issue #44 and PR #44 introduce the first renderer-independent 2D mathematics layer but remain separate from the shipped app until merged. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. The Phase 1 WebGL startup fallback (PR #34) and contextual in-app help panel (PR #39) are on the default branch and covered by focused UI tests. Browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
