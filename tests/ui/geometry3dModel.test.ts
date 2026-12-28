@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import {
+  createGeometry3DObject,
+  DEFAULT_GEOMETRY3D_PARAMETERS,
+  measureGeometry3DObject,
+} from '../../src/ui/drawing3d/geometry3dModel'
+
+describe('Geometry Studio 3D primitive model', () => {
+  it('creates a sphere with exact radius, position and measurements', () => {
+    const object = createGeometry3DObject('s1', 'sphere3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      center: [2, -1, 4],
+      radius: 3,
+    }, '#5eead4')
+    assert.equal(object.name, 'Sphere')
+    assert.equal(object.geometry.kind, 'sphere3')
+    assert.deepEqual(measureGeometry3DObject(object).map(item => item.label), [
+      'Radius', 'Diameter', 'Surface area', 'Volume', 'Centroid',
+    ])
+    assert.equal(measureGeometry3DObject(object)[0].value, '3 units')
+    assert.equal(measureGeometry3DObject(object)[1].value, '6 units')
+  })
+
+  it('creates a box and preserves independent width, height and depth', () => {
+    const object = createGeometry3DObject('b1', 'box3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      center: [1, 2, 3],
+      width: 2,
+      height: 3,
+      depth: 4,
+    }, '#60a5fa')
+    assert.equal(object.geometry.kind, 'box3')
+    const metrics = measureGeometry3DObject(object)
+    assert.equal(metrics.find(item => item.label === 'Dimensions')?.value, '2 × 3 × 4')
+    assert.equal(metrics.find(item => item.label === 'Surface area')?.value, '52 square units')
+    assert.equal(metrics.find(item => item.label === 'Volume')?.value, '24 cubic units')
+  })
+
+  it('creates cylinder and cone models with the requested vertical axis', () => {
+    const cylinder = createGeometry3DObject('c1', 'cylinder3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      center: [0, 0, 5],
+      radius: 2,
+      height: 6,
+    }, '#fbbf24')
+    assert.equal(cylinder.geometry.kind, 'cylinder3')
+    if (cylinder.geometry.kind !== 'cylinder3') throw new Error('Expected cylinder')
+    assert.deepEqual(cylinder.geometry.start, [0, 0, 2])
+    assert.deepEqual(cylinder.geometry.end, [0, 0, 8])
+    assert.equal(measureGeometry3DObject(cylinder).find(item => item.label === 'Height')?.value, '6 units')
+
+    const cone = createGeometry3DObject('c1', 'cone3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      center: [1, 2, 3],
+      radius: 2,
+      height: 4,
+    }, '#c084fc')
+    assert.equal(cone.geometry.kind, 'cone3')
+    if (cone.geometry.kind !== 'cone3') throw new Error('Expected cone')
+    assert.deepEqual(cone.geometry.baseCenter, [1, 2, 1])
+    assert.deepEqual(cone.geometry.apex, [1, 2, 5])
+  })
+
+  it('creates closed regular prism and pyramid meshes', () => {
+    const prism = createGeometry3DObject('p1', 'prism', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      sides: 5,
+      radius: 2,
+      height: 3,
+    }, '#fb7185')
+    const pyramid = createGeometry3DObject('p2', 'pyramid', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      sides: 4,
+      radius: 2,
+      height: 3,
+    }, '#e2e8f0')
+    assert.equal(prism.geometry.kind, 'polyhedral-mesh3')
+    assert.equal(pyramid.geometry.kind, 'polyhedral-mesh3')
+    const prismMetrics = measureGeometry3DObject(prism)
+    const pyramidMetrics = measureGeometry3DObject(pyramid)
+    assert.match(prismMetrics[0].value, /10 \/ 15 \/ 7/)
+    assert.match(pyramidMetrics[0].value, /5 \/ 8 \/ 5/)
+    assert.ok(Number(prismMetrics.find(item => item.label === 'Volume')?.value.split(' ')[0]) > 0)
+    assert.ok(Number(pyramidMetrics.find(item => item.label === 'Volume')?.value.split(' ')[0]) > 0)
+  })
+
+  it('rejects invalid dimensions, side counts and empty ids', () => {
+    assert.throws(() => createGeometry3DObject('x', 'sphere3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS, radius: 0,
+    }, '#fff'))
+    assert.throws(() => createGeometry3DObject('x', 'prism', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS, sides: 2,
+    }, '#fff'))
+    assert.throws(() => createGeometry3DObject(' ', 'box3', DEFAULT_GEOMETRY3D_PARAMETERS, '#fff'))
+  })
+})
