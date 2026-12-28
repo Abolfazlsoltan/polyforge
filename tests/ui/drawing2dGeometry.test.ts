@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   fitViewToPoints2D,
+  matchViewAspect2D,
   panViewByPixels2D,
   pinchView2D,
   screenToWorld2D,
@@ -19,6 +20,15 @@ import {
 } from '../../src/ui/drawing2d/history'
 
 describe('2D drawing view transforms', () => {
+  it('expands the view rather than distorting geometry on narrow screens', () => {
+    const wide = matchViewAspect2D({ x: -5, y: -5, width: 10, height: 10 }, 300, 600)
+    assert.equal(wide.width, 10)
+    assert.equal(wide.height, 20)
+    const landscape = matchViewAspect2D({ x: -5, y: -5, width: 10, height: 10 }, 800, 400)
+    assert.equal(landscape.width, 20)
+    assert.equal(landscape.height, 10)
+  })
+
   it('converts screen coordinates to Cartesian world coordinates', () => {
     assert.deepEqual(
       screenToWorld2D({ x: 50, y: 25 }, { x: -10, y: -5, width: 20, height: 10 }, 100, 50),
