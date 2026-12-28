@@ -7,13 +7,36 @@ import {
   createTriangle2,
 } from '../../core/geometry2d/primitives'
 import {
+  angleBisectorRay2,
+  intersectCircles2,
+  intersectLineCircle2,
+  intersectLines2,
+  parallelLineThrough,
+  perpendicularLineThrough,
+} from '../../core/geometry2d/constructions'
+import {
+  createAngle2,
+  createArc2,
+  createRegularStarPolygon2,
+  createSector2,
+  measureAngle2,
+  measureArc2,
+  measureSector2,
+  measureStarPolygon2,
+  tangentLinesFromPoint2,
+} from '../../core/geometry2d/advancedConstructions'
+import {
   measureCircle2,
   measurePolygon2,
   measureTriangle2,
 } from '../../core/geometry2d/measurements'
 import {
   DEFAULT_GEOMETRY_TOLERANCE,
+  type Angle2,
+  type Arc2,
   type Point2,
+  type Sector2,
+  type StarPolygon2,
 } from '../../core/geometry2d/types'
 import {
   canRedoHistory,
@@ -500,9 +523,19 @@ export function mountDrawing2DWorkspace(
   sidesInput.max = '512'
   sidesInput.step = '1'
   sidesInput.value = '5'
-  sidesInput.setAttribute('aria-label', 'Number of sides for regular polygon')
+  sidesInput.setAttribute('aria-label', 'Number of sides for regular polygon or star')
   sidesLabel.appendChild(sidesInput)
-  snapGroup.append(snapLabel, sidesLabel)
+
+  const stepLabel = html('label', 'pf-draw2d__number-label', 'Skip')
+  const stepInput = html('input', 'pf-draw2d__number')
+  stepInput.type = 'number'
+  stepInput.min = '2'
+  stepInput.max = '255'
+  stepInput.step = '1'
+  stepInput.value = '2'
+  stepInput.setAttribute('aria-label', 'Star polygon vertex skip step')
+  stepLabel.appendChild(stepInput)
+  snapGroup.append(snapLabel, sidesLabel, stepLabel)
 
   const colorGroup = html('div', 'pf-draw2d__toolbar-group')
   colorGroup.setAttribute('role', 'group')
