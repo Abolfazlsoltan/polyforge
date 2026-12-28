@@ -35,7 +35,7 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
-| Signed Android release workflow | Implemented | Uses a persistent keystore from one protected secret; main builds and version tags publish signed pre-releases; first signed run must verify the secret |
+| Signed Android release workflow | Configured, awaiting verification | Requires the protected `POLYFORGE_ANDROID_SIGNING_BUNDLE` JSON secret; trusted workflow must pass `apksigner verify` before release automation is considered complete |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
 | In-app help panel | Done | PR #39 merged; keyboard-accessible guide covers navigation, selection, live measurements, and Escape dismissal |
 | WebGL startup error state | Done | PR #34 merged; accessible recovery panel, disabled solid controls, no measurements panel; focused UI test |
