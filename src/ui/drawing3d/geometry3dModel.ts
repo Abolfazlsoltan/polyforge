@@ -117,11 +117,11 @@ export function createGeometry3DObject(
       geometry = createRegularPyramidMesh3(
         id,
         'Regular ' + parameters.sides + '-sided pyramid',
-        [x, y, z - height / 2],
+        [x, y - height / 2, z],
         parameters.radius,
         parameters.sides,
         height,
-        [0, 0, 1],
+        [0, 1, 0],
       )
       name = 'Pyramid'
       break
