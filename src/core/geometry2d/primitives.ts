@@ -237,9 +237,12 @@ function validatePolygonVertices(
   }
 
   const area = signedArea(vertices)
+  const xs = vertices.map((point) => point[0])
+  const ys = vertices.map((point) => point[1])
   const coordinateScale = Math.max(
     1,
-    ...vertices.map((point) => Math.max(Math.abs(point[0]), Math.abs(point[1]))),
+    Math.max(...xs) - Math.min(...xs),
+    Math.max(...ys) - Math.min(...ys),
   )
   if (Math.abs(area) <= tolerance * coordinateScale) {
     throw new Geometry2DError('A polygon must enclose a non-zero area')
