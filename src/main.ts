@@ -7,6 +7,8 @@ import {
 import { mountAppShell } from './ui/appShell'
 import { mountMeasurementsPanel } from './ui/measurementsPanel'
 import { mountDrawing2DWorkspace } from './ui/drawing2d/drawing2dWorkspace'
+import { mountGeometry3DWorkspace } from './ui/drawing3d/geometry3dWorkspace'
+import { createGeometry3DViewer } from './viewer/createGeometry3DViewer'
 import { showViewerStartupError } from './ui/viewerStartupError'
 import { createViewer } from './viewer/createViewer'
 
@@ -31,6 +33,25 @@ const drawingWorkspace = mountDrawing2DWorkspace(
     app.footerStatus.textContent = message
   },
 )
+
+const geometry3DWorkspace = mountGeometry3DWorkspace(
+  app.geometry3DHost,
+  (message) => {
+    if (app.footerStatus) app.footerStatus.textContent = message
+  },
+)
+
+let geometry3DViewer: ReturnType<typeof createGeometry3DViewer> | null = null
+try {
+  geometry3DViewer = createGeometry3DViewer(
+    geometry3DWorkspace.sceneHost,
+    (objectId) => geometry3DWorkspace.select(objectId),
+  )
+  geometry3DWorkspace.connectViewer(geometry3DViewer)
+} catch (error) {
+  const detail = error instanceof Error ? error.message : 'WebGL initialization failed'
+  geometry3DWorkspace.showError('The 3D scene could not start: ' + detail)
+}
 
 let viewer: ReturnType<typeof createViewer> | null = null
 let measurementsPanel: ReturnType<typeof mountMeasurementsPanel> | null = null
@@ -64,6 +85,10 @@ if (viewer) {
 app.onWorkspaceChange((mode) => {
   const isDrawing2D = mode === '2d'
   drawingWorkspace.setActive(isDrawing2D)
-  measurementsPanel?.setVisible(!isDrawing2D)
+  geometry3DWorkspace.setActive(mode === 'geometry3d')
+  geometry3DViewer?.setActive(mode === 'geometry3d')
+  viewer?.setActive(mode === 'polyhedra')
+  measurementsPanel?.setVisible(mode === 'polyhedra')
   if (isDrawing2D) app.footerStatus.textContent = drawingWorkspace.getStatus()
+  else if (mode === 'geometry3d') app.footerStatus.textContent = geometry3DWorkspace.getStatus()
 })
