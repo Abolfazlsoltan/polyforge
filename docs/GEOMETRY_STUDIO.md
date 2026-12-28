@@ -52,7 +52,7 @@ The current `src/core/geometry2d` implementation provides validated points, vect
 
 ## 2D workspace implementation status
 
-The renderer-independent 2D mathematical kernel is merged on `main`. The first interactive drawing workspace is proposed in [PR #47](https://github.com/Abolfazlsoltan/polyforge/pull/47); it is not part of the default branch until merged.
+The renderer-independent 2D mathematical kernel and first interactive drawing workspace are merged on `main` in [PR #47](https://github.com/Abolfazlsoltan/polyforge/pull/47).
 
 The merged workspace includes:
 - 2D/3D workspace switching without removing the current polyhedron viewer.
@@ -108,14 +108,14 @@ The merged kernel is renderer-independent and unit-neutral. Sphere/cylinder/cone
 
 ## 3D transforms, section analysis and local projects
 
-The next 3D continuity slice is tracked in [Issue #58](https://github.com/Abolfazlsoltan/polyforge/issues/58). The current implementation branch adds:
+The 3D continuity slice was merged in [PR #59](https://github.com/Abolfazlsoltan/polyforge/pull/59), closing [Issue #58](https://github.com/Abolfazlsoltan/polyforge/issues/58). It adds:
 - Pivoted per-object translation, rotation around X/Y/Z, and positive uniform scaling, with transform-aware surface area, volume, centroid and dimension readouts.
 - Renderer-independent plane section calculation for validated closed polygon meshes, returning an ordered section loop or explicit tangent/no-section states.
 - A section overlay in the 3D viewer with an axis-normal and offset control; section changes participate in Undo/Redo.
 - A versioned local JSON project format with bounded file size and object/mesh/transform validation.
 - Local autosave, explicit Save, JSON export, and Open/import controls; no server or cloud storage is required.
 
-The first section slice targets boxes, prisms and pyramids. It is not a general Boolean solid engine and does not automatically repair self-intersecting meshes. Browser/device testing and cross-version project migration remain release gates.
+The first section slice targets validated closed polygon meshes such as boxes, prisms and pyramids. It is not a general Boolean solid engine and does not automatically repair self-intersecting meshes. Browser/device testing and cross-version project migration remain release gates. Boolean union/intersection/difference and parametric geometric constraints are tracked separately in [Issue #60](https://github.com/Abolfazlsoltan/polyforge/issues/60).
 
 ## Delivery sequence
 
