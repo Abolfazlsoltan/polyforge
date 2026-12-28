@@ -34,6 +34,7 @@ import {
   measureCylinder3,
   measurePolyhedralMesh3,
   measureSphere3,
+  sectionPolyhedralMesh3,
 } from '../../src/core/geometry3d/measurements'
 import {
   composeTransforms3,
@@ -276,6 +277,43 @@ describe('3D solid measurements', () => {
     assert.throws(() => measurePolyhedralMesh3(nonFinite), /finite coordinates/)
     const nonManifold = { ...box, faces: [...box.faces, box.faces[0]] }
     assert.throws(() => measurePolyhedralMesh3(nonManifold), /non-manifold/)
+  })
+})
+
+describe('3D mesh plane sections', () => {
+  const box = createBoxMesh3('section-box', 'Section box', createBox3([0, 0, 0], [2, 2, 2]))
+
+  it('returns an ordered four-point loop through the middle of a box', () => {
+    const section = sectionPolyhedralMesh3(box, createPlane3([0, 0, 0], [0, 1, 0]))
+    assert.equal(section.kind, 'loop')
+    if (section.kind !== 'loop') throw new Error('Expected a section loop')
+    assert.equal(section.points.length, 4)
+    for (const point of section.points) assert.ok(Math.abs(point[1]) < 1e-10)
+  })
+
+  it('retains a face-coincident boundary loop', () => {
+    const section = sectionPolyhedralMesh3(box, createPlane3([0, 1, 0], [0, 1, 0]))
+    assert.equal(section.kind, 'loop')
+    if (section.kind !== 'loop') throw new Error('Expected a face loop')
+    assert.equal(section.points.length, 4)
+    for (const point of section.points) assert.ok(Math.abs(point[1] - 1) < 1e-10)
+  })
+
+  it('distinguishes an outside plane and a vertex tangent', () => {
+    assert.deepEqual(
+      sectionPolyhedralMesh3(box, createPlane3([0, 2, 0], [0, 1, 0])),
+      { kind: 'none', points: [] },
+    )
+    const tangent = sectionPolyhedralMesh3(box, createPlane3([1, 1, 1], [1, 1, 1]))
+    assert.equal(tangent.kind, 'tangent')
+    if (tangent.kind !== 'tangent') throw new Error('Expected a tangent contact')
+    assert.equal(tangent.points.length, 1)
+    assert.deepEqual(tangent.points[0], [1, 1, 1])
+  })
+
+  it('rejects open or invalid meshes before section construction', () => {
+    const open = { ...box, faces: box.faces.slice(1) }
+    assert.throws(() => sectionPolyhedralMesh3(open, createPlane3([0, 0, 0], [0, 1, 0])), /not closed/)
   })
 })
 
