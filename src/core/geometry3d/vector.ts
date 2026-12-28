@@ -114,6 +114,9 @@ export function angleBetweenVectors3(
 ): Angle3 {
   const a = normalizeVector3(first, tolerance)
   const b = normalizeVector3(second, tolerance)
-  const radians = Math.acos(Math.max(-1, Math.min(1, dotProduct3(a, b))))
+  const radians = Math.atan2(
+    vectorLength3(crossProduct3(a, b)),
+    dotProduct3(a, b),
+  )
   return { radians, degrees: (radians * 180) / Math.PI }
 }
