@@ -888,6 +888,33 @@ export function mountDrawing2DWorkspace(
     setView(zoomViewAt2D(view, anchor, factor))
   }
 
+  function pointOnArc(center: Point2, radius: number, angle: number): Point2 {
+    return [
+      center[0] + radius * Math.cos(angle),
+      center[1] + radius * Math.sin(angle),
+    ]
+  }
+
+  function arcPathData(
+    center: Point2,
+    radius: number,
+    startAngle: number,
+    sweepRadians: number,
+    closeToCenter = false,
+  ): string {
+    const start = pointOnArc(center, radius, startAngle)
+    const end = pointOnArc(center, radius, startAngle + sweepRadians)
+    const largeArc = Math.abs(sweepRadians) > Math.PI ? 1 : 0
+    const sweepFlag = sweepRadians > 0 ? 0 : 1
+    const prefix = closeToCenter
+      ? 'M ' + center[0] + ' ' + -center[1] + ' L ' + start[0] + ' ' + -start[1]
+      : 'M ' + start[0] + ' ' + -start[1]
+    return prefix +
+      ' A ' + radius + ' ' + radius + ' 0 ' + largeArc + ' ' + sweepFlag +
+      ' ' + end[0] + ' ' + -end[1] +
+      (closeToCenter ? ' Z' : '')
+  }
+
   function makeShape(entity: DrawingEntity, worldScale: number): SVGGElement {
     const group = svg('g', {
       'data-object-id': entity.id,
@@ -971,16 +998,82 @@ export function mountDrawing2DWorkspace(
         break
       }
       case 'polygon':
-      case 'triangle': {
+      case 'triangle':
+      case 'star-polygon': {
         const points = entity.geometry.vertices.map((point) => point[0] + ',' + -point[1]).join(' ')
         const polygon = svg('polygon', {
           ...common,
           points,
           fill: entity.color,
           'fill-opacity': selected ? '0.19' : '0.09',
+          'fill-rule': entity.kind === 'star-polygon' ? 'evenodd' : 'nonzero',
           'pointer-events': 'visiblePainted',
         })
         group.appendChild(polygon)
+        break
+      }
+      case 'arc': {
+        group.appendChild(svg('path', {
+          ...common,
+          d: arcPathData(
+            entity.geometry.center,
+            entity.geometry.radius,
+            entity.geometry.startAngleRadians,
+            entity.geometry.sweepRadians,
+          ),
+          fill: 'none',
+        }))
+        break
+      }
+      case 'sector': {
+        group.appendChild(svg('path', {
+          ...common,
+          d: arcPathData(
+            entity.geometry.center,
+            entity.geometry.radius,
+            entity.geometry.startAngleRadians,
+            entity.geometry.sweepRadians,
+            true,
+          ),
+          fill: entity.color,
+          'fill-opacity': selected ? '0.2' : '0.1',
+        }))
+        break
+      }
+      case 'angle': {
+        const { firstPoint, vertex, secondPoint } = entity.geometry
+        const firstAngle = Math.atan2(firstPoint[1] - vertex[1], firstPoint[0] - vertex[0])
+        const secondAngle = Math.atan2(secondPoint[1] - vertex[1], secondPoint[0] - vertex[0])
+        let sweep = ((secondAngle - firstAngle + Math.PI * 2) % (Math.PI * 2))
+        if (sweep > Math.PI) sweep -= Math.PI * 2
+        const radius = Math.max(0.2, Math.min(distance(vertex, firstPoint), distance(vertex, secondPoint)) * 0.24)
+        const angleMetrics = measureAngle2(firstPoint, vertex, secondPoint)
+        group.appendChild(svg('line', {
+          ...common,
+          x1: String(vertex[0]), y1: String(-vertex[1]),
+          x2: String(firstPoint[0]), y2: String(-firstPoint[1]),
+        }))
+        group.appendChild(svg('line', {
+          ...common,
+          x1: String(vertex[0]), y1: String(-vertex[1]),
+          x2: String(secondPoint[0]), y2: String(-secondPoint[1]),
+        }))
+        group.appendChild(svg('path', {
+          ...common,
+          d: arcPathData(vertex, radius, firstAngle, sweep),
+        }))
+        const middle = pointOnArc(vertex, radius * 1.35, firstAngle + sweep / 2)
+        const label = svg('text', {
+          x: String(middle[0]),
+          y: String(middle[1]),
+          fill: stroke,
+          'font-size': '0.32',
+          'text-anchor': 'middle',
+          transform: 'scale(1 -1)',
+          'pointer-events': 'none',
+        })
+        label.textContent = format(angleMetrics.degrees) + '°'
+        group.appendChild(label)
         break
       }
     }
