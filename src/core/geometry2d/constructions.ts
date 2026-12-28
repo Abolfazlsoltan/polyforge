@@ -6,10 +6,13 @@ import {
   type Point2,
   type Segment2,
   type Vector2,
+  type Ray2,
 } from './types'
 import {
   createLine2,
   createPoint2,
+  createRay2,
+  normalizeVector2,
   vectorBetween,
 } from './primitives'
 
@@ -53,6 +56,26 @@ function validateTolerance(tolerance: number): void {
   if (!Number.isFinite(tolerance) || tolerance <= 0) {
     throw new Geometry2DError('Tolerance must be a finite positive number')
   }
+}
+
+/** Construct the internal bisector of the smaller angle between two rays. */
+export function angleBisectorRay2(
+  vertex: Point2,
+  firstRayPoint: Point2,
+  secondRayPoint: Point2,
+  tolerance = DEFAULT_GEOMETRY_TOLERANCE,
+): Ray2 {
+  validateTolerance(tolerance)
+  const firstDirection = normalizeVector2(vectorBetween(vertex, firstRayPoint), tolerance)
+  const secondDirection = normalizeVector2(vectorBetween(vertex, secondRayPoint), tolerance)
+  const bisector: Vector2 = [
+    firstDirection[0] + secondDirection[0],
+    firstDirection[1] + secondDirection[1],
+  ]
+  if (Math.hypot(bisector[0], bisector[1]) <= tolerance) {
+    throw new Geometry2DError('Opposite rays do not define a unique smaller-angle bisector')
+  }
+  return createRay2(vertex, bisector, tolerance)
 }
 
 export function midpoint(first: Point2, second: Point2): Point2 {
@@ -153,11 +176,11 @@ export function intersectLineCircle2(
   const offset = distance(closest, circle.center)
   if (offset > circle.radius + tolerance) return { kind: 'none' }
 
-  const halfChordSquared = circle.radius * circle.radius - offset * offset
-  if (halfChordSquared <= tolerance * Math.max(1, circle.radius)) {
+  if (Math.abs(circle.radius - offset) <= tolerance) {
     return { kind: 'tangent', point: closest }
   }
 
+  const halfChordSquared = (circle.radius - offset) * (circle.radius + offset)
   const halfChord = Math.sqrt(Math.max(0, halfChordSquared))
   return {
     kind: 'two-points',
@@ -197,11 +220,8 @@ export function intersectCircles2(
   const heightSquared = first.radius * first.radius - along * along
   const unit: Vector2 = [between[0] / centerDistance, between[1] / centerDistance]
   const base = addScaled(first.center, unit, along)
-  if (heightSquared <= tolerance * Math.max(1, first.radius)) {
-    return { kind: 'tangent', point: base }
-  }
-
   const height = Math.sqrt(Math.max(0, heightSquared))
+  if (height <= tolerance) return { kind: 'tangent', point: base }
   const perpendicular: Vector2 = [-unit[1], unit[0]]
   return {
     kind: 'two-points',
