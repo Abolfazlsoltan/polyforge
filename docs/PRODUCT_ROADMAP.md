@@ -37,13 +37,14 @@ The interface target is a compact command bar, grouped tool rail, central canvas
 
 1. **2D mathematical kernel — merged (PR #45, Issue #44 closed):** renderer-independent primitives, constructions, intersections, angle/area/perimeter measurements, and boundary tests.
 2. **2D workbench — merged in PR #47:** interactive drawing, object selection, grid/snap, construction tools, a measurement inspector, undo/redo, and multi-touch pan/zoom; browser/device smoke testing remains.
-3. **3D mathematical kernel — merged in PR #49 (Issue #48 closed):** 3D vectors, analytic primitives, indexed meshes, intersections, transformations, and measurements.
-4. **3D workbench:** general solid primitives, construction axes/planes, transforms, sections, selection, and a measurement inspector.
-5. **Parametric mathematics:** formulas, named dimensions, dependent constructions, units, and reusable templates.
-6. **Fabrication and project continuity:** preserve net generation and add validated mesh formats, printability feedback, project save/load, and shareable documents.
-7. **Product readiness:** Persian/RTL and English/LTR, accessibility, mobile performance, browser/Android interaction testing, and release automation.
+3. **Advanced 2D constructions — Issue #54:** arcs, sectors, angle marks, star polygons, tangents, perpendicular/parallel construction, angle bisectors, and intersection tools.
+4. **3D mathematical kernel — merged in PR #49 (Issue #48 closed):** 3D vectors, analytic primitives, indexed meshes, intersections, transformations, and measurements.
+5. **3D workbench:** general solid primitives, construction axes/planes, transforms, sections, selection, and a measurement inspector.
+6. **Parametric mathematics:** formulas, named dimensions, dependent constructions, units, and reusable templates.
+7. **Fabrication and project continuity:** preserve net generation and add validated mesh formats, printability feedback, project save/load, and shareable documents.
+8. **Product readiness:** Persian/RTL and English/LTR, accessibility, mobile performance, browser/Android interaction testing, and release automation.
 
-The 2D mathematics kernel and first touch-first drawing canvas (PR #47) are merged. The renderer-independent 3D mathematics kernel (PR #49) is also merged. Browser/device touch testing remains outstanding. The general 3D workbench is not complete merely because the existing Platonic-solid viewer works. Each workspace has separate acceptance criteria and must be validated end-to-end before being called complete.
+The 2D mathematics kernel and first touch-first drawing canvas (PR #47) are merged. Advanced construction tools are being implemented under Issue #54. The renderer-independent 3D mathematics kernel (PR #49) is also merged. Browser/device touch testing remains outstanding. The general 3D workbench is not complete merely because the existing Platonic-solid viewer works. Each workspace has separate acceptance criteria and must be validated end-to-end before being called complete.
 
 ## Delivery phases
 
