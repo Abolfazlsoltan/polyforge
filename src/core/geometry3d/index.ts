@@ -4,3 +4,5 @@ export * from './primitives'
 export * from './intersections'
 export * from './transformations'
 export * from './measurements'
+
+export * from './sections'

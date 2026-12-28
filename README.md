@@ -24,7 +24,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The default branch contains a Vite + TypeScript + Three.js geometry application with a five-solid polyhedron explorer, a responsive touch-first 2D Construction workspace, a renderer-independent 2D math kernel, and a general 3D Geometry Studio for creating/editing spheres, boxes, cylinders, cones, prisms, and pyramids (PRs #45, #47, #49, and #52). The original Platonic-solid explorer remains a separate Polyhedra & Fabrication workspace. Advanced 2D constructions (arcs, sectors, angles, stars, tangents, and intersections) are being added under Issue #54. Browser and physical-device gesture testing remain outstanding. See [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md) for the product direction and current limitations.
+The default branch contains a Vite + TypeScript + Three.js geometry application with a five-solid polyhedron explorer, a responsive touch-first 2D Construction workspace, a renderer-independent 2D math kernel, and a general 3D Geometry Studio for creating/editing spheres, boxes, cylinders, cones, prisms, and pyramids (PRs #45, #47, #49, and #52). The original Platonic-solid explorer remains a separate Polyhedra & Fabrication workspace. Advanced 2D constructions (arcs, sectors, angles, stars, tangents, and intersections) are merged in PR #57. Object transforms, mesh cross-sections, and local project documents are being added under Issue #58. Browser and physical-device gesture testing remain outstanding. See [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md) for the product direction and current limitations.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -47,8 +47,8 @@ The default branch contains a Vite + TypeScript + Three.js geometry application 
 | General 3D geometry kernel | Done | PR #49 merged; 3D vectors, primitives, indexed meshes, intersections, transformations, and measurements |
 | General 3D modeling workspace | Done | PR #52 merged; separate Three.js scene for sphere, box, cylinder, cone, prism and pyramid creation/editing, inspector and touch orbit controls |
 | General 2D drawing workspace | Done | PR #47 merged; responsive SVG canvas, construction tools, snapping, inspector, undo/redo, and pointer-based pinch/pan; browser/device smoke testing remains |
-| Advanced 2D constructions | In review | Issue #54 adds arcs, sectors, angles, star polygons, tangents, angle bisectors, parallel/perpendicular construction and intersections |
-| General 3D geometry workspace | Planned | Common primitives, transforms, sections, and live measurements |
+| Advanced 2D constructions | Done | PR #57 merged; arcs, sectors, angles, star polygons, tangents, angle bisectors, parallel/perpendicular construction and intersections |
+| 3D transforms, sections and local projects | In development | Issue #58 adds object translation/rotation/uniform scaling, mesh sections, local save/load and JSON import/export |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
 | Save/load, localization, and release polish | Planned | Phase 4 |
 

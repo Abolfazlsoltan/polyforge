@@ -92,6 +92,40 @@ export function rotationAxisMatrix4(axis: Vector3, angleRadians: number): Matrix
   ]
 }
 
+/**
+ * Build an editable object transform about its geometric pivot.
+ * Rotation components are radians; scale is strictly positive and uniform.
+ */
+export function objectTransformMatrix4(
+  pivot: Point3,
+  translation: Vector3,
+  rotationRadians: Vector3,
+  uniformScale: number,
+): Matrix4Tuple {
+  if (!Number.isFinite(uniformScale) || uniformScale <= 0) {
+    throw new Geometry3DError('Uniform scale must be finite and positive')
+  }
+  if ([...pivot, ...translation, ...rotationRadians].some((value) => !Number.isFinite(value))) {
+    throw new Geometry3DError('Object transform values must be finite')
+  }
+
+  const rotateX = rotationAxisMatrix4([1, 0, 0], rotationRadians[0])
+  const rotateY = rotationAxisMatrix4([0, 1, 0], rotationRadians[1])
+  const rotateZ = rotationAxisMatrix4([0, 0, 1], rotationRadians[2])
+  return composeTransforms3(
+    translationMatrix4([-pivot[0], -pivot[1], -pivot[2]]),
+    scaleMatrix4([uniformScale, uniformScale, uniformScale]),
+    rotateX,
+    rotateY,
+    rotateZ,
+    translationMatrix4([
+      pivot[0] + translation[0],
+      pivot[1] + translation[1],
+      pivot[2] + translation[2],
+    ]),
+  )
+}
+
 /** Build a transform that rotates points around an axis passing through pivot. */
 export function rotationAroundAxisMatrix4(
   pivot: Point3,

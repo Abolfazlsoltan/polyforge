@@ -66,7 +66,7 @@ The workspace includes automated tests for view transforms, responsive aspect ra
 
 ## Advanced 2D construction implementation status
 
-The next 2D construction slice is tracked in [Issue #54](https://github.com/Abolfazlsoltan/polyforge/issues/54) and proposed in [PR #57](https://github.com/Abolfazlsoltan/polyforge/pull/57). It extends the merged basic canvas with:
+The advanced 2D construction slice was merged in [PR #57](https://github.com/Abolfazlsoltan/polyforge/pull/57) and closed [Issue #54](https://github.com/Abolfazlsoltan/polyforge/issues/54). It extends the merged basic canvas with:
 - Arc and sector construction from center, start, and end points, with clockwise/counter-clockwise sweep.
 - Angle construction and smaller/reflex angle readouts in degrees and radians.
 - Regular star polygons with side count and vertex-skip controls.
@@ -105,6 +105,17 @@ The merged implementation includes:
 - Tests for exact reference cases, large translations, invalid inputs, mesh closure/winding, and transformations.
 
 The merged kernel is renderer-independent and unit-neutral. Sphere/cylinder/cone remain analytic primitives; the box/prism/pyramid builders return indexed polygonal meshes suitable for future viewer/export adapters. The general 3D canvas, selection/editing UI, touch orbit controls, and interactive measurement inspector remain separate work.
+
+## 3D transforms, section analysis and local projects
+
+The next 3D continuity slice is tracked in [Issue #58](https://github.com/Abolfazlsoltan/polyforge/issues/58). The current implementation branch adds:
+- Pivoted per-object translation, rotation around X/Y/Z, and positive uniform scaling, with transform-aware surface area, volume, centroid and dimension readouts.
+- Renderer-independent plane section calculation for validated closed polygon meshes, returning an ordered section loop or explicit tangent/no-section states.
+- A section overlay in the 3D viewer with an axis-normal and offset control; section changes participate in Undo/Redo.
+- A versioned local JSON project format with bounded file size and object/mesh/transform validation.
+- Local autosave, explicit Save, JSON export, and Open/import controls; no server or cloud storage is required.
+
+The first section slice targets boxes, prisms and pyramids. It is not a general Boolean solid engine and does not automatically repair self-intersecting meshes. Browser/device testing and cross-version project migration remain release gates.
 
 ## Delivery sequence
 

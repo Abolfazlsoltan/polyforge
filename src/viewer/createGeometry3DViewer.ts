@@ -7,10 +7,19 @@ import type {
   PolyhedralMesh3,
   Sphere3,
 } from '../core/geometry3d/types'
+import {
+  measureBox3,
+  measureCone3,
+  measureCylinder3,
+  measurePolyhedralMesh3,
+  measureSphere3,
+  objectTransformMatrix4,
+} from '../core/geometry3d'
 import type { Geometry3DSceneObject } from '../shared/geometry3dScene'
 
 export interface Geometry3DViewerController {
   setObjects(objects: readonly Geometry3DSceneObject[]): void
+  setSectionLoop(points: readonly import('../core/geometry3d/types').Point3[] | null): void
   setSelected(id: string | null): void
   fitToView(): void
   setActive(active: boolean): void
@@ -21,7 +30,7 @@ function disposeObjectResources(object: THREE.Object3D): void {
   const geometries = new Set<THREE.BufferGeometry>()
   const materials = new Set<THREE.Material>()
   object.traverse((child) => {
-    if (!(child instanceof THREE.Mesh) && !(child instanceof THREE.Line)) return
+    if (!(child instanceof THREE.Mesh) && !(child instanceof THREE.Line) && !(child instanceof THREE.Points)) return
     geometries.add(child.geometry)
     const assigned = Array.isArray(child.material) ? child.material : [child.material]
     assigned.forEach((material) => materials.add(material))
@@ -119,6 +128,23 @@ function createMesh(object: Geometry3DSceneObject): THREE.Mesh {
   const mesh = new THREE.Mesh(built.geometry, material)
   mesh.position.copy(built.position)
   mesh.quaternion.copy(built.quaternion)
+
+  const pivot = (() => {
+    switch (object.geometry.kind) {
+      case 'sphere3': return measureSphere3(object.geometry).centroid
+      case 'box3': return measureBox3(object.geometry).centroid
+      case 'cylinder3': return measureCylinder3(object.geometry).centroid
+      case 'cone3': return measureCone3(object.geometry).centroid
+      case 'polyhedral-mesh3': return measurePolyhedralMesh3(object.geometry).centroid
+    }
+  })()
+  const transform = objectTransformMatrix4(
+    pivot,
+    object.transform.translation,
+    object.transform.rotationRadians,
+    object.transform.uniformScale,
+  )
+  mesh.applyMatrix4(new THREE.Matrix4().fromArray(Array.from(transform)))
   mesh.name = object.name
   mesh.userData.geometryObjectId = object.id
   mesh.castShadow = true
@@ -173,6 +199,10 @@ export function createGeometry3DViewer(
   const objectGroup = new THREE.Group()
   objectGroup.name = 'geometry-objects'
   scene.add(objectGroup)
+  const sectionGroup = new THREE.Group()
+  sectionGroup.name = 'geometry-section-overlay'
+  sectionGroup.renderOrder = 10
+  scene.add(sectionGroup)
 
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
@@ -233,6 +263,35 @@ export function createGeometry3DViewer(
     if (selectedId && !meshes.has(selectedId)) selectedId = null
     setSelectedVisual()
     if (objects.length > 0 && controls.target.length() === 0) fitToView()
+  }
+
+  function setSectionLoop(points: readonly import('../core/geometry3d/types').Point3[] | null): void {
+    while (sectionGroup.children.length > 0) {
+      const child = sectionGroup.children[0]
+      sectionGroup.remove(child)
+      disposeObjectResources(child)
+    }
+    if (!points || points.length === 0) return
+
+    const geometry = new THREE.BufferGeometry().setFromPoints(
+      points.map((point) => new THREE.Vector3(...point)),
+    )
+    if (points.length === 1) {
+      sectionGroup.add(new THREE.Points(
+        geometry,
+        new THREE.PointsMaterial({ color: 0xfbbf24, size: 0.16, sizeAttenuation: true }),
+      ))
+    } else if (points.length === 2) {
+      sectionGroup.add(new THREE.Line(
+        geometry,
+        new THREE.LineBasicMaterial({ color: 0xfbbf24, linewidth: 2 }),
+      ))
+    } else {
+      sectionGroup.add(new THREE.LineLoop(
+        geometry,
+        new THREE.LineBasicMaterial({ color: 0xfb7185, linewidth: 2 }),
+      ))
+    }
   }
 
   function fitToView(): void {
@@ -306,6 +365,7 @@ export function createGeometry3DViewer(
 
   return {
     setObjects,
+    setSectionLoop,
     setSelected(id: string | null): void {
       selectedId = id && meshes.has(id) ? id : null
       setSelectedVisual()
@@ -323,6 +383,7 @@ export function createGeometry3DViewer(
       window.removeEventListener('resize', onResize)
       controls.dispose()
       disposeObjectResources(objectGroup)
+      disposeObjectResources(sectionGroup)
       renderer.dispose()
       container.replaceChildren()
     },

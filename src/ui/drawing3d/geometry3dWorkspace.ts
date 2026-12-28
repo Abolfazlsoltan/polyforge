@@ -16,9 +16,17 @@ import {
   type Geometry3DTool,
 } from './geometry3dModel'
 import type { Geometry3DSceneObject } from '../../shared/geometry3dScene'
+import { createPlane3, measurePolyhedralMesh3, objectTransformMatrix4, sectionPolyhedralMesh3, transformPoint3 } from '../../core/geometry3d'
+import type { Point3, PolyhedralMesh3 } from '../../core/geometry3d/types'
+import {
+  parseGeometry3DProject,
+  serializeGeometry3DProject,
+  type Geometry3DProjectDocument,
+} from './geometry3dProject'
 import type { Geometry3DViewerController } from '../../viewer/createGeometry3DViewer'
 
 const STYLE_ID = 'polyforge-geometry3d-workspace-styles'
+const PROJECT_STORAGE_KEY = 'polyforge.geometry3d.project.v1'
 
 const TOOL_DEFINITIONS: readonly { tool: Geometry3DTool; label: string; symbol: string; hint: string }[] = [
   { tool: 'sphere3', label: 'Sphere', symbol: '◉', hint: 'Create a sphere from its center and radius.' },
@@ -38,6 +46,11 @@ interface ParameterInputs {
   readonly height: HTMLInputElement
   readonly depth: HTMLInputElement
   readonly sides: HTMLInputElement
+}
+
+interface Geometry3DWorkspaceSnapshot {
+  readonly objects: readonly Geometry3DSceneObject[]
+  readonly sectionLoop: readonly Point3[] | null
 }
 
 export interface Geometry3DWorkspaceController {
@@ -163,6 +176,7 @@ function ensureStyles(): void {
       border-right: 1px solid rgba(148, 163, 184, 0.13);
     }
     .pf-g3d__group:last-child { border-right: 0; }
+    .pf-g3d__project-file { display: none !important; }
     .pf-g3d__button {
       display: inline-flex;
       min-width: 34px;
@@ -317,6 +331,31 @@ function ensureStyles(): void {
       line-height: 1.65;
     }
     .pf-g3d__metrics { margin: 0; }
+    .pf-g3d__transform-panel {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .pf-g3d__transform-title {
+      margin: 0;
+      color: #cbd9e7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pf-g3d__transform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .pf-g3d__transform-grid .pf-g3d__param {
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .pf-g3d__transform-grid .pf-g3d__input {
+      width: 64px;
+    }
     .pf-g3d__metric {
       display: flex;
       justify-content: space-between;
@@ -386,6 +425,7 @@ function ensureStyles(): void {
       }
       .pf-g3d__title { margin-bottom: 5px; font-size: 13px; }
       .pf-g3d__metric { padding: 5px 0; font-size: 9px; }
+      .pf-g3d__transform-grid .pf-g3d__input { width: 54px; }
       .pf-g3d__note { display: none; }
       .pf-g3d__toolbar { gap: 5px; padding: 6px; }
       .pf-g3d__group { gap: 4px; padding-right: 5px; }
@@ -490,7 +530,16 @@ export function mountGeometry3DWorkspace(
 
   const createButton = makeButton('＋ Create', 'Create the selected 3D primitive', 'pf-g3d__button--primary')
   const updateButton = makeButton('Apply', 'Apply dimension changes to the selected 3D object')
-  toolbar.append(historyGroup, centerGroup, dimensionGroup, colorGroup, viewGroup, createButton, updateButton)
+  const projectGroup = makeElement('div', 'pf-g3d__group')
+  const saveProjectButton = makeButton('Save', 'Save the current 3D project on this device')
+  const exportProjectButton = makeButton('Export JSON', 'Download the current 3D project as a JSON file')
+  const openProjectButton = makeButton('Open', 'Open a saved Geometry Studio project file')
+  const projectFileInput = makeElement('input', 'pf-g3d__project-file')
+  projectFileInput.type = 'file'
+  projectFileInput.accept = 'application/json,.json'
+  projectFileInput.setAttribute('aria-label', 'Choose a Geometry Studio project file')
+  projectGroup.append(saveProjectButton, exportProjectButton, openProjectButton, projectFileInput)
+  toolbar.append(historyGroup, centerGroup, dimensionGroup, colorGroup, viewGroup, projectGroup, createButton, updateButton)
 
   const sceneWrap = makeElement('div', 'pf-g3d__scene-wrap')
   const sceneHost = makeElement('div', 'pf-g3d__scene')
@@ -532,9 +581,21 @@ export function mountGeometry3DWorkspace(
   let activeTool: Geometry3DTool = 'sphere3'
   let activeColor: WorkspaceColor = DRAWING_COLORS[0]
   let selectedId: string | null = null
-  let objects: readonly Geometry3DSceneObject[] = []
-  let history = createHistory<readonly Geometry3DSceneObject[]>(objects)
-  let sequence = 0
+  let initialProject: Geometry3DProjectDocument | null = null
+  let projectLoadWarning: string | null = null
+  try {
+    const saved = window.localStorage.getItem(PROJECT_STORAGE_KEY)
+    if (saved) initialProject = parseGeometry3DProject(saved)
+  } catch (error) {
+    projectLoadWarning = error instanceof Error ? error.message : 'A saved project could not be loaded.'
+  }
+  let objects: readonly Geometry3DSceneObject[] = initialProject?.objects ?? []
+  let sectionLoop: readonly Point3[] | null = initialProject?.sectionLoop ?? null
+  let history = createHistory<Geometry3DWorkspaceSnapshot>({ objects, sectionLoop })
+  let sequence = objects.reduce((maximum, object) => {
+    const match = /^solid-(\\d+)$/.exec(object.id)
+    return match ? Math.max(maximum, Number(match[1])) : maximum
+  }, 0)
   let active = true
   const toolButtons = new Map<Geometry3DTool, HTMLButtonElement>()
   const colorButtons = new Map<WorkspaceColor, HTMLButtonElement>()
@@ -542,6 +603,19 @@ export function mountGeometry3DWorkspace(
   function setStatus(message: string): void {
     statusText.textContent = message
     onStatusChange(message)
+  }
+
+  function persistProject(showStatus = false): boolean {
+    try {
+      const serialized = serializeGeometry3DProject(objects, sectionLoop)
+      window.localStorage.setItem(PROJECT_STORAGE_KEY, serialized)
+      if (showStatus) setStatus('Project saved on this device.')
+      return true
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'The project could not be saved.'
+      if (showStatus) setStatus('Local save failed: ' + message)
+      return false
+    }
   }
 
   function updateButtons(): void {
@@ -577,6 +651,11 @@ export function mountGeometry3DWorkspace(
         makeElement('p', 'pf-g3d__empty-copy', 'Create a solid and tap it in the scene to inspect its exact dimensions, surface area, volume and centroid.'),
         makeElement('p', 'pf-g3d__note', 'Coordinates are unit-neutral. All measurements use the geometric model, not the rendered pixels.'),
       )
+      if (sectionLoop) {
+        const clearSection = makeButton('Clear section', 'Remove the current section overlay')
+        clearSection.addEventListener('click', () => commitSection(null, 'Section overlay removed. Undo is available.'))
+        inspector.appendChild(clearSection)
+      }
       return
     }
 
@@ -588,7 +667,110 @@ export function mountGeometry3DWorkspace(
     }
     const centerNote = makeElement('p', 'pf-g3d__note')
     centerNote.textContent = 'Object id: ' + selected.id + '. Select a swatch to change its display color.'
-    inspector.append(metrics, centerNote)
+
+    const transformPanel = makeElement('section', 'pf-g3d__transform-panel')
+    transformPanel.appendChild(makeElement('h3', 'pf-g3d__transform-title', 'Position · Rotation · Scale'))
+    const transformGrid = makeElement('div', 'pf-g3d__transform-grid')
+    const transformInputs = [
+      createNumberInput('Move X', selected.transform.translation[0]),
+      createNumberInput('Move Y', selected.transform.translation[1]),
+      createNumberInput('Move Z', selected.transform.translation[2]),
+      createNumberInput('Rotate X°', selected.transform.rotationRadians[0] * 180 / Math.PI),
+      createNumberInput('Rotate Y°', selected.transform.rotationRadians[1] * 180 / Math.PI),
+      createNumberInput('Rotate Z°', selected.transform.rotationRadians[2] * 180 / Math.PI),
+      createNumberInput('Scale ×', selected.transform.uniformScale),
+    ]
+    for (const field of transformInputs) transformGrid.appendChild(field.wrapper)
+    const applyTransformButton = makeButton('Apply transform', 'Apply position, rotation and uniform scale to the selected object', 'pf-g3d__button--primary')
+    applyTransformButton.addEventListener('click', () => {
+      try {
+        const values = transformInputs.map((field) => Number(field.input.value))
+        if (values.some((value) => !Number.isFinite(value))) {
+          throw new RangeError('All transform values must be finite numbers.')
+        }
+        if (values[6] <= 0) throw new RangeError('Uniform scale must be greater than zero.')
+        const updated: Geometry3DSceneObject = {
+          ...selected,
+          transform: {
+            translation: [values[0], values[1], values[2]],
+            rotationRadians: [values[3], values[4], values[5]].map((value) => value * Math.PI / 180) as [number, number, number],
+            uniformScale: values[6],
+          },
+        }
+        const next = objects.map((object) => object.id === selected.id ? updated : object)
+        if (selected.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
+        commit(next, selected.id, '3D transform applied. Undo is available.')
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : 'The 3D transform could not be applied.')
+      }
+    })
+    transformPanel.append(transformGrid, applyTransformButton)
+
+    if (selected.geometry.kind === 'polyhedral-mesh3') {
+      const selectedMesh = selected.geometry
+      const sectionPanel = makeElement('section', 'pf-g3d__transform-panel')
+      sectionPanel.appendChild(makeElement('h3', 'pf-g3d__transform-title', 'Plane section'))
+      const sectionControls = makeElement('div', 'pf-g3d__transform-grid')
+      const axisLabel = makeElement('label', 'pf-g3d__param')
+      axisLabel.appendChild(makeElement('span', undefined, 'Normal'))
+      const axisSelect = makeElement('select', 'pf-g3d__input')
+      for (const axis of ['X', 'Y', 'Z']) {
+        const option = makeElement('option', undefined, axis)
+        option.value = axis.toLowerCase()
+        axisSelect.appendChild(option)
+      }
+      axisSelect.value = 'y'
+      axisLabel.appendChild(axisSelect)
+      const offsetField = createNumberInput('Offset', 0)
+      sectionControls.append(axisLabel, offsetField.wrapper)
+      const createSectionButton = makeButton('Create section', 'Calculate the selected mesh section', 'pf-g3d__button--primary')
+      const clearSectionButton = makeButton('Clear section', 'Remove the current section overlay')
+      clearSectionButton.disabled = sectionLoop === null
+      createSectionButton.addEventListener('click', () => {
+        const offset = Number(offsetField.input.value)
+        if (!Number.isFinite(offset)) {
+          setStatus('Section offset must be a finite number.')
+          return
+        }
+        try {
+          const mesh = selectedMesh
+          const pivot = measurePolyhedralMesh3(mesh).centroid
+          const matrix = objectTransformMatrix4(
+            pivot,
+            selected.transform.translation,
+            selected.transform.rotationRadians,
+            selected.transform.uniformScale,
+          )
+          const worldMesh: PolyhedralMesh3 = {
+            ...mesh,
+            vertices: mesh.vertices.map((point: Point3) => transformPoint3(point, matrix)),
+          }
+          const axis = axisSelect.value
+          const plane = axis === 'x'
+            ? createPlane3([offset, 0, 0], [1, 0, 0])
+            : axis === 'z'
+              ? createPlane3([0, 0, offset], [0, 0, 1])
+              : createPlane3([0, offset, 0], [0, 1, 0])
+          const result = sectionPolyhedralMesh3(worldMesh, plane)
+          if (result.kind === 'none') {
+            setStatus('The selected plane does not intersect this object.')
+            return
+          }
+          commitSection(result.points, result.kind === 'loop'
+            ? 'Closed section loop created (' + result.points.length + ' vertices). Undo is available.'
+            : 'Tangent section contact created. Undo is available.')
+        } catch (error) {
+          setStatus(error instanceof Error ? error.message : 'The section could not be calculated.')
+        }
+      })
+      clearSectionButton.addEventListener('click', () => {
+        if (sectionLoop) commitSection(null, 'Section overlay removed. Undo is available.')
+      })
+      sectionPanel.append(sectionControls, createSectionButton, clearSectionButton)
+      inspector.append(sectionPanel)
+    }
+
+    inspector.append(metrics, centerNote, transformPanel)
   }
 
   function render(): void {
@@ -599,15 +781,26 @@ export function mountGeometry3DWorkspace(
   function syncViewer(): void {
     viewer?.setObjects(objects)
     viewer?.setSelected(selectedId)
+    viewer?.setSectionLoop(sectionLoop)
   }
 
   function commit(next: readonly Geometry3DSceneObject[], nextSelection: string | null, message: string): void {
     objects = next.slice()
-    history = pushHistory(history, objects)
+    history = pushHistory(history, { objects, sectionLoop })
+    const saved = persistProject()
     selectedId = nextSelection
     syncViewer()
     render()
-    setStatus(message)
+    setStatus(saved ? message : message + ' Local autosave failed; use Export JSON to keep a copy.')
+  }
+
+  function commitSection(nextSection: readonly Point3[] | null, message: string): void {
+    sectionLoop = nextSection ? nextSection.map((point) => [...point] as Point3) : null
+    history = pushHistory(history, { objects, sectionLoop })
+    const saved = persistProject()
+    syncViewer()
+    render()
+    setStatus(saved ? message : message + ' Local autosave failed; use Export JSON to keep a copy.')
   }
 
   function readParameters(): Geometry3DParameters {
@@ -672,13 +865,17 @@ export function mountGeometry3DWorkspace(
     const selected = findSelected()
     if (!selected) return
     try {
-      const replacement = createGeometry3DObject(
-        selected.id,
-        activeTool,
-        readParameters(),
-        activeColor,
-      )
+      const replacement = {
+        ...createGeometry3DObject(
+          selected.id,
+          activeTool,
+          readParameters(),
+          activeColor,
+        ),
+        transform: selected.transform,
+      }
       const next = objects.map((object) => object.id === selected.id ? replacement : object)
+      if (selected.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
       commit(next, replacement.id, replacement.name + ' updated.')
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'The selected 3D object could not be updated.')
@@ -724,29 +921,37 @@ export function mountGeometry3DWorkspace(
 
   function deleteSelected(): void {
     if (!selectedId) return
+    const selected = findSelected()
     const next = objects.filter((object) => object.id !== selectedId)
     if (next.length === objects.length) return
+    if (selected?.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
     commit(next, null, 'Selected object deleted. Undo is available.')
   }
 
   function undo(): void {
     if (!canUndoHistory(history)) return
     history = undoHistory(history)
-    objects = currentHistoryValue(history)
+    const snapshot = currentHistoryValue(history)
+    objects = snapshot.objects
+    sectionLoop = snapshot.sectionLoop
+    const saved = persistProject()
     selectedId = null
     syncViewer()
     render()
-    setStatus('Undid the last 3D modeling change.')
+    setStatus(saved ? 'Undid the last 3D modeling change.' : 'Undo completed, but local autosave failed; export a JSON copy.')
   }
 
   function redo(): void {
     if (!canRedoHistory(history)) return
     history = redoHistory(history)
-    objects = currentHistoryValue(history)
+    const snapshot = currentHistoryValue(history)
+    objects = snapshot.objects
+    sectionLoop = snapshot.sectionLoop
+    const saved = persistProject()
     selectedId = null
     syncViewer()
     render()
-    setStatus('Restored the 3D modeling change.')
+    setStatus(saved ? 'Restored the 3D modeling change.' : 'Redo completed, but local autosave failed; export a JSON copy.')
   }
 
   for (const color of DRAWING_COLORS) {
@@ -784,6 +989,55 @@ export function mountGeometry3DWorkspace(
   createButton.addEventListener('click', createObject)
   updateButton.addEventListener('click', updateSelectedObject)
 
+  saveProjectButton.addEventListener('click', () => {
+    persistProject(true)
+  })
+
+  exportProjectButton.addEventListener('click', () => {
+    try {
+      const serialized = serializeGeometry3DProject(objects, sectionLoop)
+      const blob = new Blob([serialized], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = makeElement('a')
+      link.href = url
+      link.download = 'polyforge-geometry3d-project.json'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setStatus('Project JSON exported.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Project export failed.')
+    }
+  })
+
+  openProjectButton.addEventListener('click', () => projectFileInput.click())
+  projectFileInput.addEventListener('change', async () => {
+    const file = projectFileInput.files?.[0]
+    projectFileInput.value = ''
+    if (!file) return
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Project file exceeds the 5 MiB size limit.')
+      const document = parseGeometry3DProject(await file.text())
+      objects = document.objects
+      sectionLoop = document.sectionLoop
+      selectedId = null
+      history = createHistory<Geometry3DWorkspaceSnapshot>({ objects, sectionLoop })
+      sequence = objects.reduce((maximum, object) => {
+        const match = /^solid-(\\d+)$/.exec(object.id)
+        return match ? Math.max(maximum, Number(match[1])) : maximum
+      }, 0)
+      syncViewer()
+      render()
+      const saved = persistProject()
+      setStatus(saved
+        ? 'Project "' + document.name + '" opened and saved on this device.'
+        : 'Project opened, but local autosave failed; export a JSON copy.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Project import failed.')
+    }
+  })
+
   function onKeyDown(event: KeyboardEvent): void {
     if (!active) return
     const target = event.target
@@ -820,6 +1074,8 @@ export function mountGeometry3DWorkspace(
 
   render()
   selectTool(activeTool)
+  if (projectLoadWarning) setStatus('Saved project was ignored: ' + projectLoadWarning)
+  else if (objects.length > 0) setStatus('Restored ' + objects.length + ' object(s) from this device.')
 
   return {
     sceneHost,
@@ -828,6 +1084,7 @@ export function mountGeometry3DWorkspace(
       sceneError.hidden = true
       viewer.setObjects(objects)
       viewer.setSelected(selectedId)
+      viewer.setSectionLoop(sectionLoop)
       viewer.setActive(active)
     },
     select,

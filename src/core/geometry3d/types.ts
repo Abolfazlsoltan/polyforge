@@ -7,6 +7,19 @@
  */
 export type Point3 = readonly [x: number, y: number, z: number]
 export type Vector3 = readonly [x: number, y: number, z: number]
+
+/** Editable object transform, expressed in world translation, radians, and uniform positive scale. */
+export interface Geometry3DTransform {
+  readonly translation: Vector3
+  readonly rotationRadians: Vector3
+  readonly uniformScale: number
+}
+
+export const IDENTITY_GEOMETRY3D_TRANSFORM: Geometry3DTransform = {
+  translation: [0, 0, 0],
+  rotationRadians: [0, 0, 0],
+  uniformScale: 1,
+}
 export type Matrix4Tuple = readonly [
   number, number, number, number,
   number, number, number, number,
