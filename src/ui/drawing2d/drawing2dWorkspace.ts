@@ -26,6 +26,7 @@ import {
 } from './history'
 import {
   fitViewToPoints2D,
+  matchViewAspect2D,
   panViewByPixels2D,
   pinchView2D,
   screenToWorld2D,
@@ -44,10 +45,6 @@ import {
 const STYLE_ID = 'polyforge-drawing2d-styles'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const INITIAL_VIEW: ViewBox2D = { x: -12, y: -9, width: 24, height: 18 }
-
-interface PointerSample extends ScreenPoint2D {
-  readonly pointerId: number
-}
 
 interface ActiveDrag {
   readonly pointerId: number
@@ -561,8 +558,6 @@ export function mountDrawing2DWorkspace(
   let pinch: PinchGesture | null = null
   let suppressAfterPinch = false
   let pendingTriangle: Point2[] = []
-  let pointerPosition: Point2 = [0, 0]
-  let statusTone: 'normal' | 'warning' | 'error' = 'normal'
   let entitySequence = 0
   let isActive = false
 
@@ -571,7 +566,6 @@ export function mountDrawing2DWorkspace(
   function setStatus(message: string, tone: 'normal' | 'warning' | 'error' = 'normal'): void {
     statusText.textContent = message
     statusText.dataset.tone = tone
-    statusTone = tone
     statusBar.dataset.tone = tone
     onStatusChange(message)
   }
@@ -971,7 +965,9 @@ export function mountDrawing2DWorkspace(
       }))
     } else if (activeTool === 'regular-polygon') {
       try {
-        const polygon = createRegularPolygon2(start, length, readSides())
+        const sideCount = readSides()
+        if (!sideCount) return
+        const polygon = createRegularPolygon2(start, length, sideCount)
         const points = polygon.vertices.map((point) => point[0] + ',' + -point[1]).join(' ')
         world.appendChild(svg('polygon', { ...previewStyle, points }))
       } catch {
@@ -982,6 +978,9 @@ export function mountDrawing2DWorkspace(
 
   function renderCanvas(): void {
     const bounds = canvas.getBoundingClientRect()
+    if (bounds.width > 0 && bounds.height > 0) {
+      view = matchViewAspect2D(view, bounds.width, bounds.height)
+    }
     const worldScale = bounds.width > 0 ? bounds.width / view.width : 20
     const viewY = -(view.y + view.height)
     canvas.setAttribute('viewBox', [view.x, viewY, view.width, view.height].join(' '))
@@ -1009,7 +1008,7 @@ export function mountDrawing2DWorkspace(
       height: String(view.height),
       fill: '#0b1520',
     })
-    if (snapInput.checked) background.setAttribute('fill', 'url(#pf-draw2d-grid-pattern)')
+    background.setAttribute('fill', 'url(#pf-draw2d-grid-pattern)')
 
     const world = svg('g', { transform: 'scale(1 -1)' })
     addAxes(world)
@@ -1051,7 +1050,7 @@ export function mountDrawing2DWorkspace(
 
   function readSides(): number {
     const value = Number(sidesInput.value)
-    return Number.isInteger(value) && value >= 3 && value <= 512 ? value : 5
+    return Number.isInteger(value) && value >= 3 && value <= 512 ? value : 0
   }
 
   function addPoint(point: Point2): void {
@@ -1076,7 +1075,12 @@ export function mountDrawing2DWorkspace(
       } else if (tool === 'circle') {
         pushEntity({ id: nextId(), kind: 'circle', geometry: createCircle2(start, distance(start, end)), color: activeColor })
       } else if (tool === 'regular-polygon') {
-        pushEntity({ id: nextId(), kind: 'polygon', geometry: createRegularPolygon2(start, distance(start, end), readSides()), color: activeColor })
+        const sideCount = readSides()
+        if (!sideCount) {
+          setStatus('A regular polygon needs between 3 and 512 sides.', 'warning')
+          return
+        }
+        pushEntity({ id: nextId(), kind: 'polygon', geometry: createRegularPolygon2(start, distance(start, end), sideCount), color: activeColor })
       }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Geometry could not be created.', 'warning')
@@ -1158,7 +1162,6 @@ export function mountDrawing2DWorkspace(
 
     const screen = svgScreenPoint(event)
     const world = snap(currentWorldPoint(screen))
-    pointerPosition = world
     const target = event.target instanceof Element
       ? event.target.closest('[data-object-id]')
       : null
@@ -1199,7 +1202,6 @@ export function mountDrawing2DWorkspace(
     if (!drag || drag.pointerId !== event.pointerId) {
       if (activeTool !== 'select' && activeTool !== 'pan') {
         const world = snap(currentWorldPoint(screen))
-        pointerPosition = world
         coordinatesText.textContent = 'x: ' + format(world[0]) + ' · y: ' + format(world[1])
         if (activeTool === 'triangle' && pendingTriangle.length > 0) {
           drag = {
@@ -1315,6 +1317,7 @@ export function mountDrawing2DWorkspace(
   }, { passive: false })
 
   function onKeyDown(event: KeyboardEvent): void {
+    if (!isActive) return
     const target = event.target
     if (
       target instanceof HTMLInputElement ||
@@ -1367,17 +1370,42 @@ export function mountDrawing2DWorkspace(
 
   render()
   selectTool('select')
+  const resizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(() => renderCanvas())
+    : null
+  resizeObserver?.observe(canvas)
+  window.addEventListener('resize', renderCanvas)
+
+  canvas.addEventListener('keydown', (event) => {
+    const target = event.target
+    if (!(target instanceof Element) || !target.closest('[data-object-id]')) return
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      const object = target.closest('[data-object-id]')
+      updateSelection(object?.getAttribute('data-object-id') ?? null)
+    }
+  })
+
+  snapInput.addEventListener('change', () => {
+    setStatus(snapInput.checked ? 'Grid snapping enabled at one-unit intervals.' : 'Grid snapping disabled.')
+  })
 
   return {
     setActive(active: boolean): void {
       isActive = active
+      if (!active) {
+        drag = null
+        pinch = null
+        pointers.clear()
+        pendingTriangle = []
+      }
       if (active) {
         setStatus('2D Construction · ' + entities.length + ' object(s) · ' + activeTool + ' tool')
         renderCanvas()
       }
     },
     getStatus(): string {
-      return statusText.textContent ?? (statusTone === 'normal' ? '2D Construction' : 'Geometry warning')
+      return statusText.textContent ?? '2D Construction'
     },
   }
 }
