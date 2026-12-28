@@ -20,6 +20,20 @@ describe('Geometry Studio 3D primitive model', () => {
     ])
     assert.equal(measureGeometry3DObject(object)[0].value, '3 units')
     assert.equal(measureGeometry3DObject(object)[1].value, '6 units')
+
+    const transformed = {
+      ...object,
+      transform: {
+        translation: [5, 0, 0] as const,
+        rotationRadians: [0, 0, Math.PI / 2] as const,
+        uniformScale: 2,
+      },
+    }
+    const transformedMetrics = measureGeometry3DObject(transformed)
+    assert.equal(transformedMetrics.find(item => item.label === 'Radius')?.value, '6 units')
+    assert.equal(transformedMetrics.find(item => item.label === 'Surface area')?.value, '452.389 square units')
+    assert.equal(transformedMetrics.find(item => item.label === 'Volume')?.value, '904.779 cubic units')
+    assert.equal(transformedMetrics.find(item => item.label === 'Centroid')?.value, '(7, -1, 4)')
   })
 
   it('keeps tiny nonzero measurements visible and ignores unused fields', () => {
