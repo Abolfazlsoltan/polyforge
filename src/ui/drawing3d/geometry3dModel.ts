@@ -11,6 +11,8 @@ import {
   measurePolyhedralMesh3,
   measureSphere3,
   IDENTITY_GEOMETRY3D_TRANSFORM,
+  objectTransformMatrix4,
+  transformPoint3,
   type Point3,
   type SolidPrimitive3,
 } from '../../core/geometry3d'
@@ -192,56 +194,76 @@ function centroidMetrics(centroid: Point3): Geometry3DMetric {
 export function measureGeometry3DObject(object: Geometry3DSceneObject): Geometry3DMetric[] {
   const metrics: Geometry3DMetric[] = []
   const geometry = object.geometry
+  const scale = object.transform.uniformScale
+  const areaScale = scale * scale
+  const volumeScale = areaScale * scale
+
+  const baseCentroid = (() => {
+    switch (geometry.kind) {
+      case 'sphere3': return measureSphere3(geometry).centroid
+      case 'box3': return measureBox3(geometry).centroid
+      case 'cylinder3': return measureCylinder3(geometry).centroid
+      case 'cone3': return measureCone3(geometry).centroid
+      case 'polyhedral-mesh3': return measurePolyhedralMesh3(geometry).centroid
+    }
+  })()
+  const transformMatrix = objectTransformMatrix4(
+    baseCentroid,
+    object.transform.translation,
+    object.transform.rotationRadians,
+    scale,
+  )
+  const transformedCentroid = transformPoint3(baseCentroid, transformMatrix)
 
   switch (geometry.kind) {
     case 'sphere3': {
       const result = measureSphere3(geometry)
       metrics.push(
-        { label: 'Radius', value: formatNumber(geometry.radius) + ' units' },
-        { label: 'Diameter', value: formatNumber(geometry.radius * 2) + ' units' },
-        { label: 'Surface area', value: formatNumber(result.surfaceArea) + ' square units' },
-        { label: 'Volume', value: formatNumber(result.volume) + ' cubic units' },
-        centroidMetrics(result.centroid),
+        { label: 'Radius', value: formatNumber(geometry.radius * scale) + ' units' },
+        { label: 'Diameter', value: formatNumber(geometry.radius * 2 * scale) + ' units' },
+        { label: 'Surface area', value: formatNumber(result.surfaceArea * areaScale) + ' square units' },
+        { label: 'Volume', value: formatNumber(result.volume * volumeScale) + ' cubic units' },
+        centroidMetrics(transformedCentroid),
       )
       break
     }
     case 'box3': {
       const result = measureBox3(geometry)
       metrics.push(
-        { label: 'Dimensions', value: geometry.size.map(formatNumber).join(' × ') },
-        { label: 'Surface area', value: formatNumber(result.surfaceArea) + ' square units' },
-        { label: 'Volume', value: formatNumber(result.volume) + ' cubic units' },
-        centroidMetrics(result.centroid),
+        { label: 'Dimensions', value: geometry.size.map((dimension) => formatNumber(dimension * scale)).join(' × ') },
+        { label: 'Surface area', value: formatNumber(result.surfaceArea * areaScale) + ' square units' },
+        { label: 'Volume', value: formatNumber(result.volume * volumeScale) + ' cubic units' },
+        centroidMetrics(transformedCentroid),
       )
       break
     }
     case 'cylinder3': {
       const result = measureCylinder3(geometry)
       metrics.push(
-        { label: 'Radius', value: formatNumber(geometry.radius) + ' units' },
+        { label: 'Radius', value: formatNumber(geometry.radius * scale) + ' units' },
         { label: 'Height', value: formatNumber(Math.hypot(
           geometry.end[0] - geometry.start[0],
           geometry.end[1] - geometry.start[1],
           geometry.end[2] - geometry.start[2],
-        )) + ' units' },
-        { label: 'Surface area', value: formatNumber(result.surfaceArea) + ' square units' },
-        { label: 'Volume', value: formatNumber(result.volume) + ' cubic units' },
-        centroidMetrics(result.centroid),
+        ) * scale) + ' units' },
+        { label: 'Surface area', value: formatNumber(result.surfaceArea * areaScale) + ' square units' },
+        { label: 'Volume', value: formatNumber(result.volume * volumeScale) + ' cubic units' },
+        centroidMetrics(transformedCentroid),
       )
       break
     }
     case 'cone3': {
       const result = measureCone3(geometry)
       metrics.push(
-        { label: 'Base radius', value: formatNumber(geometry.baseRadius) + ' units' },
+        { label: 'Base radius', value: formatNumber(geometry.baseRadius * scale) + ' units' },
         { label: 'Height', value: formatNumber(Math.hypot(
           geometry.apex[0] - geometry.baseCenter[0],
           geometry.apex[1] - geometry.baseCenter[1],
           geometry.apex[2] - geometry.baseCenter[2],
-        )) + ' units' },
-        { label: 'Surface area', value: formatNumber(result.surfaceArea) + ' square units' },
-        { label: 'Volume', value: formatNumber(result.volume) + ' cubic units' },
-        centroidMetrics(result.centroid),
+        ) * scale) + ' units' },
+        { label: 'Surface area', value: formatNumber(result.surfaceArea * areaScale) + ' square units' },
+        { label: 'Volume', value: formatNumber(result.volume * volumeScale) + ' cubic units' },
+        centroidMetrics(transformedCentroid),
       )
       break
     }
@@ -250,19 +272,24 @@ export function measureGeometry3DObject(object: Geometry3DSceneObject): Geometry
       if (object.parameters.primitive === 'prism' || object.parameters.primitive === 'pyramid') {
         metrics.push(
           { label: 'Base sides', value: String(object.parameters.sideCount ?? '—') },
-          { label: 'Circumradius', value: formatNumber(object.parameters.radius ?? Number.NaN) + ' units' },
-          { label: 'Height', value: formatNumber(object.parameters.height ?? Number.NaN) + ' units' },
+          { label: 'Circumradius', value: formatNumber((object.parameters.radius ?? Number.NaN) * scale) + ' units' },
+          { label: 'Height', value: formatNumber((object.parameters.height ?? Number.NaN) * scale) + ' units' },
         )
       }
       metrics.push(
         { label: 'Vertices / edges / faces', value: result.vertexCount + ' / ' + result.edgeCount + ' / ' + result.faceCount },
-        { label: 'Surface area', value: formatNumber(result.surfaceArea) + ' square units' },
-        { label: 'Volume', value: formatNumber(result.volume) + ' cubic units' },
-        centroidMetrics(result.centroid),
+        { label: 'Surface area', value: formatNumber(result.surfaceArea * areaScale) + ' square units' },
+        { label: 'Volume', value: formatNumber(result.volume * volumeScale) + ' cubic units' },
+        centroidMetrics(transformedCentroid),
       )
       break
     }
   }
 
+  metrics.push(
+    { label: 'Translation', value: object.transform.translation.map(formatNumber).join(', ') },
+    { label: 'Rotation', value: object.transform.rotationRadians.map((angle) => formatNumber(angle * 180 / Math.PI) + '°').join(', ') },
+    { label: 'Uniform scale', value: formatNumber(scale) + '×' },
+  )
   return metrics
 }
