@@ -1,6 +1,7 @@
 import {
   DEFAULT_GEOMETRY_TOLERANCE,
   Geometry2DError,
+  MAX_POLYGON_VERTICES,
   type Circle2,
   type Line2,
   type Point2,
@@ -10,8 +11,6 @@ import {
   type Triangle2,
   type Vector2,
 } from './types'
-
-export const MAX_POLYGON_VERTICES = 512
 
 function assertTolerance(tolerance: number): void {
   if (!Number.isFinite(tolerance) || tolerance <= 0) {
@@ -47,7 +46,7 @@ function orientation(a: Point2, b: Point2, c: Point2): number {
 }
 
 function onSegment(point: Point2, start: Point2, end: Point2, tolerance: number): boolean {
-  const scale = Math.max(1, distance(start, end))
+  const scale = Math.max(tolerance, distance(start, end))
   if (Math.abs(orientation(start, end, point)) > tolerance * scale) return false
   return (
     point[0] >= Math.min(start[0], end[0]) - tolerance &&
@@ -64,7 +63,7 @@ function segmentsIntersect(
   d: Point2,
   tolerance: number,
 ): boolean {
-  const scale = Math.max(1, distance(a, b), distance(c, d))
+  const scale = Math.max(tolerance, distance(a, b), distance(c, d))
   const epsilon = tolerance * scale
   const o1 = orientation(a, b, c)
   const o2 = orientation(a, b, d)
@@ -250,7 +249,7 @@ function validatePolygonVertices(
   const xs = vertices.map((point) => point[0])
   const ys = vertices.map((point) => point[1])
   const coordinateScale = Math.max(
-    1,
+    tolerance,
     Math.max(...xs) - Math.min(...xs),
     Math.max(...ys) - Math.min(...ys),
   )
@@ -299,7 +298,7 @@ export function createRegularPolygon2(
     throw new Geometry2DError('Circumradius must be finite and greater than tolerance')
   }
   if (!Number.isInteger(vertexCount) || vertexCount < 3 || vertexCount > MAX_POLYGON_VERTICES) {
-    throw new Geometry2DError('A regular polygon needs an integer vertex count from 3 to ' + MAX_POLYGON_VERTICES + '')
+    throw new Geometry2DError('A regular polygon needs an integer vertex count from 3 to ' + MAX_POLYGON_VERTICES)
   }
   if (!Number.isFinite(rotationRadians)) {
     throw new Geometry2DError('Polygon rotation must be finite')
