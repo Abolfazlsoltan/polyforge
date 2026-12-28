@@ -16,6 +16,8 @@ import {
   type Geometry3DTool,
 } from './geometry3dModel'
 import type { Geometry3DSceneObject } from '../../shared/geometry3dScene'
+import { createPlane3, measurePolyhedralMesh3, objectTransformMatrix4, sectionPolyhedralMesh3, transformPoint3 } from '../../core/geometry3d'
+import type { Point3 } from '../../core/geometry3d/types'
 import type { Geometry3DViewerController } from '../../viewer/createGeometry3DViewer'
 
 const STYLE_ID = 'polyforge-geometry3d-workspace-styles'
@@ -38,6 +40,11 @@ interface ParameterInputs {
   readonly height: HTMLInputElement
   readonly depth: HTMLInputElement
   readonly sides: HTMLInputElement
+}
+
+interface Geometry3DWorkspaceSnapshot {
+  readonly objects: readonly Geometry3DSceneObject[]
+  readonly sectionLoop: readonly Point3[] | null
 }
 
 export interface Geometry3DWorkspaceController {
@@ -559,7 +566,8 @@ export function mountGeometry3DWorkspace(
   let activeColor: WorkspaceColor = DRAWING_COLORS[0]
   let selectedId: string | null = null
   let objects: readonly Geometry3DSceneObject[] = []
-  let history = createHistory<readonly Geometry3DSceneObject[]>(objects)
+  let sectionLoop: readonly Point3[] | null = null
+  let history = createHistory<Geometry3DWorkspaceSnapshot>({ objects, sectionLoop })
   let sequence = 0
   let active = true
   const toolButtons = new Map<Geometry3DTool, HTMLButtonElement>()
@@ -662,11 +670,12 @@ export function mountGeometry3DWorkspace(
   function syncViewer(): void {
     viewer?.setObjects(objects)
     viewer?.setSelected(selectedId)
+    viewer?.setSectionLoop(sectionLoop)
   }
 
   function commit(next: readonly Geometry3DSceneObject[], nextSelection: string | null, message: string): void {
     objects = next.slice()
-    history = pushHistory(history, objects)
+    history = pushHistory(history, { objects, sectionLoop })
     selectedId = nextSelection
     syncViewer()
     render()
@@ -795,7 +804,9 @@ export function mountGeometry3DWorkspace(
   function undo(): void {
     if (!canUndoHistory(history)) return
     history = undoHistory(history)
-    objects = currentHistoryValue(history)
+    const snapshot = currentHistoryValue(history)
+    objects = snapshot.objects
+    sectionLoop = snapshot.sectionLoop
     selectedId = null
     syncViewer()
     render()
@@ -891,6 +902,7 @@ export function mountGeometry3DWorkspace(
       sceneError.hidden = true
       viewer.setObjects(objects)
       viewer.setSelected(selectedId)
+      viewer.setSectionLoop(sectionLoop)
       viewer.setActive(active)
     },
     select,
