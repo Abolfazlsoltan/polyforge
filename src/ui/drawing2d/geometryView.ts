@@ -27,6 +27,31 @@ function assertView(view: ViewBox2D): void {
   }
 }
 
+/** Expand the shorter world dimension to match the actual viewport aspect ratio. */
+export function matchViewAspect2D(
+  view: ViewBox2D,
+  viewportWidth: number,
+  viewportHeight: number,
+): ViewBox2D {
+  assertView(view)
+  if (
+    !Number.isFinite(viewportWidth) ||
+    !Number.isFinite(viewportHeight) ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0
+  ) {
+    throw new RangeError('Viewport dimensions must be finite and positive')
+  }
+
+  const aspect = viewportWidth / viewportHeight
+  const viewAspect = view.width / view.height
+  const centerX = view.x + view.width / 2
+  const centerY = view.y + view.height / 2
+  const width = viewAspect > aspect ? view.width : view.height * aspect
+  const height = viewAspect > aspect ? view.width / aspect : view.height
+  return { x: centerX - width / 2, y: centerY - height / 2, width, height }
+}
+
 export function screenToWorld2D(
   screen: ScreenPoint2D,
   view: ViewBox2D,
