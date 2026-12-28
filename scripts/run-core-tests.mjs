@@ -11,6 +11,7 @@ await build({
   format: 'esm',
   outdir: 'dist-tests/core',
   entryNames: '[name]',
+  outExtension: { '.js': '.mjs' },
   external: ['node:test', 'node:assert', 'node:assert/strict'],
   sourcemap: 'inline',
 })
