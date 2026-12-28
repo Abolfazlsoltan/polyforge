@@ -49,6 +49,43 @@ export interface Triangle2 {
   readonly vertices: readonly [Point2, Point2, Point2]
 }
 
+export interface Arc2 {
+  readonly kind: 'arc'
+  readonly center: Point2
+  readonly radius: number
+  readonly startAngleRadians: number
+  /** Signed sweep; positive is counter-clockwise and negative is clockwise. */
+  readonly sweepRadians: number
+}
+
+export interface Sector2 {
+  readonly kind: 'sector'
+  readonly center: Point2
+  readonly radius: number
+  readonly startAngleRadians: number
+  /** Signed sweep; positive is counter-clockwise and negative is clockwise. */
+  readonly sweepRadians: number
+}
+
+export interface StarPolygon2 {
+  readonly kind: 'star-polygon'
+  readonly center: Point2
+  readonly circumradius: number
+  readonly sideCount: number
+  readonly step: number
+  /** Vertices in traversal order; the path is intentionally self-intersecting. */
+  readonly vertices: readonly Point2[]
+}
+
+export interface Angle2 {
+  readonly kind: 'angle'
+  readonly firstPoint: Point2
+  readonly vertex: Point2
+  readonly secondPoint: Point2
+  /** Smaller unsigned angle between the two rays, in radians. */
+  readonly radians: number
+}
+
 export class Geometry2DError extends Error {
   constructor(message: string) {
     super(message)
