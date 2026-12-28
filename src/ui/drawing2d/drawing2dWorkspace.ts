@@ -722,6 +722,46 @@ export function mountDrawing2DWorkspace(
         row('Interior angle', format(metrics.interiorAnglesDegrees[0]) + '° at vertex 1')
         break
       }
+      case 'arc': {
+        const metrics = measureArc2(selected.geometry)
+        pointRow('Center', selected.geometry.center)
+        row('Radius', format(metrics.radius) + ' units')
+        row('Sweep', format(metrics.sweepDegrees) + '°')
+        row('Arc length', format(metrics.length) + ' units')
+        break
+      }
+      case 'sector': {
+        const metrics = measureSector2(selected.geometry)
+        pointRow('Center', selected.geometry.center)
+        row('Radius', format(metrics.radius) + ' units')
+        row('Sweep', format(metrics.sweepDegrees) + '°')
+        row('Arc length', format(metrics.length) + ' units')
+        row('Chord', format(metrics.chordLength) + ' units')
+        row('Area', format(metrics.area) + ' square units')
+        break
+      }
+      case 'star-polygon': {
+        const metrics = measureStarPolygon2(selected.geometry)
+        pointRow('Center', selected.geometry.center)
+        row('Vertices', String(metrics.vertexCount))
+        row('Skip step', String(metrics.step))
+        row('Circumradius', format(selected.geometry.circumradius) + ' units')
+        row('Perimeter', format(metrics.perimeter) + ' units')
+        row('Algebraic area', format(metrics.algebraicArea) + ' square units')
+        break
+      }
+      case 'angle': {
+        const metrics = measureAngle2(
+          selected.geometry.firstPoint,
+          selected.geometry.vertex,
+          selected.geometry.secondPoint,
+        )
+        pointRow('Vertex', selected.geometry.vertex)
+        row('Smaller angle', format(metrics.degrees) + '°')
+        row('Radians', format(metrics.radians) + ' rad')
+        row('Reflex angle', format(metrics.reflexDegrees) + '°')
+        break
+      }
     }
 
     inspector.appendChild(list)
@@ -818,6 +858,20 @@ export function mountDrawing2DWorkspace(
       ]
       case 'polygon': return [...entity.geometry.vertices]
       case 'triangle': return [...entity.geometry.vertices]
+      case 'star-polygon': return [...entity.geometry.vertices]
+      case 'arc':
+      case 'sector': {
+        const { center, radius } = entity.geometry
+        return [
+          [center[0] - radius, center[1] - radius],
+          [center[0] + radius, center[1] + radius],
+        ]
+      }
+      case 'angle': return [
+        entity.geometry.firstPoint,
+        entity.geometry.vertex,
+        entity.geometry.secondPoint,
+      ]
     }
   }
 
