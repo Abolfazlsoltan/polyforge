@@ -6,26 +6,23 @@ PolyForge builds an unsigned debug APK for pull requests. Trusted pushes to `mai
 
 Create one repository Actions secret with this exact name:
 
-`POLYFORGE_ANDROID_SIGNING_BUNDLE`
+`POLYFORGE_ANDROID_SIGNING_BUNDLE_B64`
 
-Its value must be a JSON object (plain JSON or Base64-encoded JSON) with these four fields:
+Its value is **one Base64 string**. It is a Base64-encoded ZIP archive containing exactly two files:
 
-```json
-{
-  "keystoreBase64": "BASE64_ENCODED_KEYSTORE_FILE",
-  "storePassword": "YOUR_KEYSTORE_PASSWORD",
-  "keyAlias": "YOUR_KEY_ALIAS",
-  "keyPassword": "YOUR_KEY_PASSWORD"
-}
+```text
+keystore.properties
+app/polyforge-release.keystore
 ```
 
-- `keystoreBase64` is the Base64-encoded content of the persistent `.jks` or `.keystore` file.
-- `storePassword` and `keyPassword` are the passwords used when that keystore and key were created.
-- `keyAlias` is the exact alias stored inside the keystore.
+The properties file inside the archive contains the keystore path, password, key alias, and key password. They are generated together and stored inside the same protected secret value. The GitHub workflow validates the archive, extracts it only on a trusted runner, masks the passwords, and never uploads the ZIP or temporary signing files.
 
-Keep the keystore and all passwords private. Do not commit the keystore, the JSON bundle, or a generated `keystore.properties` file to the repository. The workflow writes temporary signing files only on the GitHub runner and does not upload them; only the resulting APK is published.
+Download the generated [single-secret signing value](../POLYFORGE_ANDROID_SIGNING_BUNDLE_B64.txt) from the maintainer handoff, then paste the **entire one-line Base64 value** into the repository Actions secret named above. Do not add quotes, JSON braces, or line breaks.
 
-The secret must be configured before the first trusted `main` push or version-tag build. If the secret is missing or malformed, the release job fails clearly instead of producing an unsigned Release APK. Never paste the secret value into an issue, pull request, chat, or workflow log.
+This replaces the old four-field JSON payload. The former `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret is no longer read and can be removed after the new secret is saved.
+
+Keep an offline, private backup of the generated Base64 file. It contains the permanent Android signing private key. Do not commit it, upload it as an artifact, share it, or regenerate it once the APK has been distributed.
+
 
 ## When builds run
 
