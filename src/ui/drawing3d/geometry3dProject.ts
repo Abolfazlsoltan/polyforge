@@ -6,6 +6,7 @@ import {
   measurePolyhedralMesh3,
   type Geometry3DTransform,
   type Point3,
+  type PolyhedralMesh3,
 } from '../../core/geometry3d'
 import type { Geometry3DSceneObject } from '../../shared/geometry3dScene'
 
@@ -91,22 +92,37 @@ function validateObject(value: unknown): asserts value is Geometry3DSceneObject 
       if (typeof geometry.id !== 'string' || typeof geometry.name !== 'string') {
         throw new Error('Mesh metadata is invalid')
       }
-      if (!Array.isArray(geometry.vertices) || geometry.vertices.length < 4 || geometry.vertices.length > 10000) {
+      const rawVertices = geometry.vertices
+      const rawFaces = geometry.faces
+      if (!Array.isArray(rawVertices) || rawVertices.length < 4 || rawVertices.length > 10000) {
         throw new Error('Mesh vertex count is outside the supported range')
       }
-      if (!Array.isArray(geometry.faces) || geometry.faces.length < 4 || geometry.faces.length > 20000) {
+      if (!Array.isArray(rawFaces) || rawFaces.length < 4 || rawFaces.length > 20000) {
         throw new Error('Mesh face count is outside the supported range')
       }
-      for (const vertex of geometry.vertices) finiteTriple(vertex, 'Mesh vertex')
-      for (const face of geometry.faces) {
-        if (!Array.isArray(face) || face.length < 3 || face.length > geometry.vertices.length) {
+      const vertices: Point3[] = []
+      for (const vertex of rawVertices) {
+        finiteTriple(vertex, 'Mesh vertex')
+        vertices.push(vertex)
+      }
+      const faces: number[][] = []
+      for (const face of rawFaces) {
+        if (!Array.isArray(face) || face.length < 3 || face.length > vertices.length) {
           throw new Error('Mesh face is invalid')
         }
-        if (face.some((index) => !Number.isInteger(index) || index < 0 || index >= geometry.vertices.length)) {
+        if (face.some((index) => !Number.isInteger(index) || index < 0 || index >= vertices.length)) {
           throw new Error('Mesh face contains an invalid vertex index')
         }
+        faces.push(face as number[])
       }
-      measurePolyhedralMesh3(geometry as unknown as Parameters<typeof measurePolyhedralMesh3>[0])
+      const validatedMesh: PolyhedralMesh3 = {
+        kind: 'polyhedral-mesh3',
+        id: geometry.id,
+        name: geometry.name,
+        vertices,
+        faces,
+      }
+      measurePolyhedralMesh3(validatedMesh)
       break
     default:
       throw new Error('Unsupported 3D geometry kind')
