@@ -43,7 +43,8 @@ Do not create empty folders just to match this diagram. Add a module when its fi
 
 ## Dependency rules
 - `core` must not import Three.js, browser globals, DOM APIs, or UI packages.
-- `core/geometry2d` owns coordinate math, primitives, intersections, constructions, and measurements; renderers adapt these contracts without changing their meaning.\n- The 2D drawing workspace is a presentation adapter: SVG rendering, pointer gestures, view transforms, and tool state belong under `src/ui/drawing2d`; exact geometry must call `src/core/geometry2d`.
+- `core/geometry2d` owns coordinate math, primitives, intersections, constructions, and measurements; renderers adapt these contracts without changing their meaning.
+- The 2D drawing workspace is a presentation adapter: SVG rendering, pointer gestures, view transforms, and tool state belong under `src/ui/drawing2d`; exact geometry must call `src/core/geometry2d`.
 - Keep 2D world coordinates Cartesian (+X right, +Y up) and internal angles in radians; invert screen Y only in the rendering adapter.
 - Geometry is unit-neutral until a document/unit layer is introduced. Tolerances must be explicit and calculations must not silently round values.
 - `viewer` may depend on `core` and Three.js; it owns all geometry conversion and rendering.
