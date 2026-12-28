@@ -455,7 +455,7 @@ const TOOL_DEFINITIONS: readonly { tool: DrawingTool; label: string; symbol: str
   { tool: 'circle', label: 'Circle', symbol: '○', shortcut: 'C' },
   { tool: 'triangle', label: 'Triangle', symbol: '△', shortcut: 'T' },
   { tool: 'regular-polygon', label: 'Polygon', symbol: '⬡', shortcut: 'N' },
-  { tool: 'pan', label: 'Pan', symbol: '✥', shortcut: 'Space' },
+  { tool: 'pan', label: 'Pan', symbol: '✥', shortcut: 'H' },
 ]
 
 export function mountDrawing2DWorkspace(
@@ -1268,7 +1268,7 @@ export function mountDrawing2DWorkspace(
       } else if (finished.tool === 'pan') {
         // Pan has already been applied during pointer movement.
       } else if (finished.tool === 'point') {
-        addPoint(finished.startWorld)
+        if (!finished.moved) addPoint(finished.startWorld)
       } else if (finished.tool === 'triangle') {
         if (!finished.moved) {
           pendingTriangle.push(finished.startWorld)
@@ -1354,6 +1354,7 @@ export function mountDrawing2DWorkspace(
     else if (key === 'c') selectTool('circle')
     else if (key === 't') selectTool('triangle')
     else if (key === 'n') selectTool('regular-polygon')
+    else if (key === 'h') selectTool('pan')
   }
   window.addEventListener('keydown', onKeyDown)
 
