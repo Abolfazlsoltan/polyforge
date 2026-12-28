@@ -979,6 +979,51 @@ export function mountGeometry3DWorkspace(
   createButton.addEventListener('click', createObject)
   updateButton.addEventListener('click', updateSelectedObject)
 
+  saveProjectButton.addEventListener('click', () => {
+    persistProject(true)
+  })
+
+  exportProjectButton.addEventListener('click', () => {
+    try {
+      const serialized = serializeGeometry3DProject(objects, sectionLoop)
+      const blob = new Blob([serialized], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = makeElement('a')
+      link.href = url
+      link.download = 'polyforge-geometry3d-project.json'
+      link.click()
+      URL.revokeObjectURL(url)
+      setStatus('Project JSON exported.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Project export failed.')
+    }
+  })
+
+  openProjectButton.addEventListener('click', () => projectFileInput.click())
+  projectFileInput.addEventListener('change', async () => {
+    const file = projectFileInput.files?.[0]
+    projectFileInput.value = ''
+    if (!file) return
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Project file exceeds the 5 MiB size limit.')
+      const document = parseGeometry3DProject(await file.text())
+      objects = document.objects
+      sectionLoop = document.sectionLoop
+      selectedId = null
+      history = createHistory<Geometry3DWorkspaceSnapshot>({ objects, sectionLoop })
+      sequence = objects.reduce((maximum, object) => {
+        const match = /^solid-(\\d+)$/.exec(object.id)
+        return match ? Math.max(maximum, Number(match[1])) : maximum
+      }, 0)
+      syncViewer()
+      render()
+      persistProject()
+      setStatus('Project "' + document.name + '" opened successfully.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Project import failed.')
+    }
+  })
+
   function onKeyDown(event: KeyboardEvent): void {
     if (!active) return
     const target = event.target
@@ -1015,6 +1060,8 @@ export function mountGeometry3DWorkspace(
 
   render()
   selectTool(activeTool)
+  if (projectLoadWarning) setStatus('Saved project was ignored: ' + projectLoadWarning)
+  else if (objects.length > 0) setStatus('Restored ' + objects.length + ' object(s) from this device.')
 
   return {
     sceneHost,
