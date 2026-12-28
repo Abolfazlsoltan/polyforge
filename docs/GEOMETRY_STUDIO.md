@@ -64,6 +64,33 @@ The merged workspace includes:
 
 The workspace includes automated tests for view transforms, responsive aspect ratio, snapping, pinch math, fit-to-view, and undo/redo. Browser interaction, physical Android gestures, accessibility with assistive technology, and visual review on a range of screen sizes remain external smoke-test gates. The 2D workspace does not yet provide freehand paths, arcs, layer management, constraints, drag-to-edit existing geometry, or a full parametric construction history.
 
+## Advanced 2D construction implementation status
+
+The next 2D construction slice is tracked in [Issue #54](https://github.com/Abolfazlsoltan/polyforge/issues/54) and proposed in [PR #57](https://github.com/Abolfazlsoltan/polyforge/pull/57). It extends the merged basic canvas with:
+- Arc and sector construction from center, start, and end points, with clockwise/counter-clockwise sweep.
+- Angle construction and smaller/reflex angle readouts in degrees and radians.
+- Regular star polygons with side count and vertex-skip controls.
+- Tangent lines from an external/on-circle point.
+- Parallel and perpendicular lines through a selected point, and angle-bisector rays.
+- Line-line, line-circle, and circle-circle intersection construction with explicit tangent, parallel, coincident, and no-intersection states.
+
+Algorithms remain in the renderer-independent `src/core/geometry2d/advancedConstructions.ts`; the drawing workspace contains only interaction and SVG presentation. Browser/Android visual and gesture smoke tests remain outstanding.
+
+## General 3D modeling workspace
+
+The first general 3D modeling workspace is merged in [PR #52](https://github.com/Abolfazlsoltan/polyforge/pull/52). It is separate from the original Platonic-solid and fabrication workspace.
+
+The merged workspace includes:
+- A dedicated general 3D route beside 2D Construction and Polyhedra & Fabrication.
+- Three.js adapter for the renderer-independent `geometry3d` core.
+- Sphere, box/cuboid, cylinder, cone, regular prism, and regular pyramid creation.
+- Numeric center/dimension editing with an Apply action; selection restores the object's actual source parameters.
+- Live inspector for dimensions, topology counts, surface area, volume, and centroid.
+- Recoloring, selection, deletion, undo/redo, camera fit/reset, scene grid/axes, lighting, and selection highlights.
+- One-finger orbit and two-finger dolly/pan controls.
+
+The first slice is not a full CAD editor. Direct drag-to-transform handles, boolean union/subtract/intersect, cross-section tools, mesh repair, constraints/assemblies, STL/3MF export from this workspace, and project persistence remain future work. Browser/WebGL and physical Android gesture smoke tests are still separate release gates.
+
 ## 3D mathematics kernel implementation status
 
 The first renderer-independent 3D kernel was merged in [PR #49](https://github.com/Abolfazlsoltan/polyforge/pull/49).

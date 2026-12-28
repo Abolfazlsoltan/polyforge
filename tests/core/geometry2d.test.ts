@@ -29,6 +29,18 @@ import {
   measureTriangle2,
 } from '../../src/core/geometry2d/measurements'
 import { Geometry2DError } from '../../src/core/geometry2d/types'
+import {
+  createAngle2,
+  createArc2,
+  createRegularStarPolygon2,
+  createSector2,
+  measureAngle2,
+  measureArc2,
+  measureSector2,
+  measureStarPolygon2,
+  tangentLineAtPoint2,
+  tangentLinesFromPoint2,
+} from '../../src/core/geometry2d/advancedConstructions'
 
 describe('2D primitive construction', () => {
   it('creates a normalized line through two points', () => {
@@ -204,5 +216,71 @@ describe('2D measurements', () => {
     assert.ok(Math.abs(measured.inradius - Math.sqrt(3) / 2) < 1e-12)
     assert.ok(Math.abs(measured.interiorAngleDegrees - 120) < 1e-10)
     assert.ok(Math.abs(measured.exteriorAngleDegrees - 60) < 1e-10)
+  })
+})
+
+
+describe('Advanced 2D constructions', () => {
+  it('constructs arcs and sectors with explicit sweep direction', () => {
+    const arc = createArc2([0, 0], [2, 0], [0, 2])
+    const measuredArc = measureArc2(arc)
+    assert.ok(Math.abs(measuredArc.sweepDegrees - 90) < 1e-10)
+    assert.ok(Math.abs(measuredArc.length - Math.PI) < 1e-10)
+
+    const clockwise = createArc2([0, 0], [2, 0], [0, -2], 'clockwise')
+    assert.ok(Math.abs(measureArc2(clockwise).sweepDegrees + 90) < 1e-10)
+
+    const sector = createSector2([0, 0], [2, 0], [0, 2])
+    const measuredSector = measureSector2(sector)
+    assert.ok(Math.abs(measuredSector.area - Math.PI) < 1e-10)
+    assert.ok(Math.abs(measuredSector.chordLength - 2 * Math.SQRT2) < 1e-10)
+    assert.throws(() => createArc2([0, 0], [2, 0], [3, 0]), /same circle/)
+    assert.throws(() => createArc2([0, 0], [2, 0], [2, 0]), /non-zero angular sweep/)
+    assert.throws(() => createSector2([0, 0], [0, 0], [1, 0]), /radius/)
+  })
+
+  it('constructs and measures reflex and acute angles', () => {
+    const right = createAngle2([1, 0], [0, 0], [0, 1])
+    const metrics = measureAngle2(right.firstPoint, right.vertex, right.secondPoint)
+    assert.ok(Math.abs(metrics.degrees - 90) < 1e-10)
+    assert.ok(Math.abs(metrics.reflexDegrees - 270) < 1e-10)
+    const acute = measureAngle2([1, 0], [0, 0], [1, 1])
+    assert.ok(Math.abs(acute.degrees - 45) < 1e-10)
+    assert.throws(() => createAngle2([0, 0], [0, 0], [1, 0]), Geometry2DError)
+  })
+
+  it('constructs and measures a regular five-point star', () => {
+    const star = createRegularStarPolygon2([1, -2], 3, 5, 2)
+    assert.equal(star.vertices.length, 5)
+    assert.equal(star.step, 2)
+    const metrics = measureStarPolygon2(star)
+    assert.equal(metrics.vertexCount, 5)
+    assert.equal(metrics.step, 2)
+    assert.ok(Math.abs(metrics.perimeter - 30 * Math.sin(2 * Math.PI / 5)) < 1e-10)
+    assert.ok(Number.isFinite(metrics.algebraicArea))
+    assert.throws(() => createRegularStarPolygon2([0, 0], 1, 6, 2), /coprime/)
+    assert.throws(() => createRegularStarPolygon2([0, 0], 1, 5, 1), /step/)
+  })
+
+  it('constructs tangent lines from outside, on, and inside a circle', () => {
+    const circle = createCircle2([0, 0], 1)
+    assert.deepEqual(tangentLinesFromPoint2(circle, [0, 0]), { kind: 'none' })
+    const tangent = tangentLinesFromPoint2(circle, [1, 0])
+    assert.equal(tangent.kind, 'one')
+    if (tangent.kind === 'one') {
+      assert.ok(Math.abs(tangent.lines[0].direction[0]) < 1e-10)
+      assert.ok(Math.abs(Math.abs(tangent.lines[0].direction[1]) - 1) < 1e-10)
+    }
+    const pair = tangentLinesFromPoint2(circle, [2, 0])
+    assert.equal(pair.kind, 'two')
+    if (pair.kind === 'two') {
+      assert.equal(pair.lines.length, 2)
+      assert.ok(Math.abs(Math.abs(pair.points[0][1]) - Math.sqrt(3) / 2) < 1e-10)
+      assert.ok(Math.abs(pair.points[0][0] - 0.5) < 1e-10)
+    }
+    assert.throws(() => tangentLineAtPoint2(circle, [0, 0]), /lie on the circle/)
+    const onCircleTangent = tangentLineAtPoint2(circle, [0, 1])
+    assert.ok(Math.abs(Math.abs(onCircleTangent.direction[0]) - 1) < 1e-10)
+    assert.ok(Math.abs(onCircleTangent.direction[1]) < 1e-10)
   })
 })

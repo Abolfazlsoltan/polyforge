@@ -7,6 +7,25 @@ import {
   createTriangle2,
 } from '../../core/geometry2d/primitives'
 import {
+  angleBisectorRay2,
+  intersectCircles2,
+  intersectLineCircle2,
+  intersectLines2,
+  parallelLineThrough,
+  perpendicularLineThrough,
+} from '../../core/geometry2d/constructions'
+import {
+  createAngle2,
+  createArc2,
+  createRegularStarPolygon2,
+  createSector2,
+  measureAngle2,
+  measureArc2,
+  measureSector2,
+  measureStarPolygon2,
+  tangentLinesFromPoint2,
+} from '../../core/geometry2d/advancedConstructions'
+import {
   measureCircle2,
   measurePolygon2,
   measureTriangle2,
@@ -455,6 +474,15 @@ const TOOL_DEFINITIONS: readonly { tool: DrawingTool; label: string; symbol: str
   { tool: 'circle', label: 'Circle', symbol: '○', shortcut: 'C' },
   { tool: 'triangle', label: 'Triangle', symbol: '△', shortcut: 'T' },
   { tool: 'regular-polygon', label: 'Polygon', symbol: '⬡', shortcut: 'N' },
+  { tool: 'star-polygon', label: 'Star', symbol: '☆', shortcut: 'W' },
+  { tool: 'arc', label: 'Arc', symbol: '⌒', shortcut: 'A' },
+  { tool: 'sector', label: 'Sector', symbol: '◔', shortcut: 'E' },
+  { tool: 'angle', label: 'Angle', symbol: '∠', shortcut: 'M' },
+  { tool: 'angle-bisector', label: 'Bisector', symbol: '∠̇', shortcut: 'B' },
+  { tool: 'tangent', label: 'Tangent', symbol: '⊥', shortcut: 'J' },
+  { tool: 'parallel', label: 'Parallel', symbol: '∥', shortcut: 'V' },
+  { tool: 'perpendicular', label: 'Perpendicular', symbol: '⊥', shortcut: 'D' },
+  { tool: 'intersection', label: 'Intersect', symbol: '×', shortcut: 'I' },
   { tool: 'pan', label: 'Pan', symbol: '✥', shortcut: 'H' },
 ]
 
@@ -500,9 +528,29 @@ export function mountDrawing2DWorkspace(
   sidesInput.max = '512'
   sidesInput.step = '1'
   sidesInput.value = '5'
-  sidesInput.setAttribute('aria-label', 'Number of sides for regular polygon')
+  sidesInput.setAttribute('aria-label', 'Number of sides for regular polygon or star')
   sidesLabel.appendChild(sidesInput)
-  snapGroup.append(snapLabel, sidesLabel)
+
+  const stepLabel = html('label', 'pf-draw2d__number-label', 'Skip')
+  const stepInput = html('input', 'pf-draw2d__number')
+  stepInput.type = 'number'
+  stepInput.min = '2'
+  stepInput.max = '255'
+  stepInput.step = '1'
+  stepInput.value = '2'
+  stepInput.setAttribute('aria-label', 'Star polygon vertex skip step')
+  stepLabel.appendChild(stepInput)
+
+  const directionLabel = html('label', 'pf-draw2d__number-label', 'Sweep')
+  const directionSelect = html('select', 'pf-draw2d__number')
+  directionSelect.setAttribute('aria-label', 'Arc and sector sweep direction')
+  const ccwOption = html('option', undefined, 'CCW')
+  ccwOption.value = 'counterclockwise'
+  const cwOption = html('option', undefined, 'CW')
+  cwOption.value = 'clockwise'
+  directionSelect.append(ccwOption, cwOption)
+  directionLabel.appendChild(directionSelect)
+  snapGroup.append(snapLabel, sidesLabel, stepLabel, directionLabel)
 
   const colorGroup = html('div', 'pf-draw2d__toolbar-group')
   colorGroup.setAttribute('role', 'group')
@@ -557,7 +605,7 @@ export function mountDrawing2DWorkspace(
   let drag: ActiveDrag | null = null
   let pinch: PinchGesture | null = null
   let suppressAfterPinch = false
-  let pendingTriangle: Point2[] = []
+  let pendingPoints: Point2[] = []
   let entitySequence = 0
   let isActive = false
 
@@ -680,6 +728,46 @@ export function mountDrawing2DWorkspace(
         row('Interior angle', format(metrics.interiorAnglesDegrees[0]) + '° at vertex 1')
         break
       }
+      case 'arc': {
+        const metrics = measureArc2(selected.geometry)
+        pointRow('Center', selected.geometry.center)
+        row('Radius', format(metrics.radius) + ' units')
+        row('Sweep', format(metrics.sweepDegrees) + '°')
+        row('Arc length', format(metrics.length) + ' units')
+        break
+      }
+      case 'sector': {
+        const metrics = measureSector2(selected.geometry)
+        pointRow('Center', selected.geometry.center)
+        row('Radius', format(metrics.radius) + ' units')
+        row('Sweep', format(metrics.sweepDegrees) + '°')
+        row('Arc length', format(metrics.length) + ' units')
+        row('Chord', format(metrics.chordLength) + ' units')
+        row('Area', format(metrics.area) + ' square units')
+        break
+      }
+      case 'star-polygon': {
+        const metrics = measureStarPolygon2(selected.geometry)
+        pointRow('Center', selected.geometry.center)
+        row('Vertices', String(metrics.vertexCount))
+        row('Skip step', String(metrics.step))
+        row('Circumradius', format(selected.geometry.circumradius) + ' units')
+        row('Perimeter', format(metrics.perimeter) + ' units')
+        row('Algebraic area', format(metrics.algebraicArea) + ' square units')
+        break
+      }
+      case 'angle': {
+        const metrics = measureAngle2(
+          selected.geometry.firstPoint,
+          selected.geometry.vertex,
+          selected.geometry.secondPoint,
+        )
+        pointRow('Vertex', selected.geometry.vertex)
+        row('Smaller angle', format(metrics.degrees) + '°')
+        row('Radians', format(metrics.radians) + ' rad')
+        row('Reflex angle', format(metrics.reflexDegrees) + '°')
+        break
+      }
     }
 
     inspector.appendChild(list)
@@ -733,23 +821,36 @@ export function mountDrawing2DWorkspace(
 
   function selectTool(tool: DrawingTool): void {
     activeTool = tool
-    pendingTriangle = []
+    pendingPoints = []
     drag = null
     canvas.dataset.tool = tool
     for (const [entry, button] of toolButtons) {
       button.setAttribute('aria-pressed', entry === tool ? 'true' : 'false')
     }
-    const message = tool === 'triangle'
-      ? 'Tap three vertices to create a triangle.'
-      : tool === 'regular-polygon'
-        ? 'Drag from the polygon center to its circumradius.'
-        : tool === 'point'
-          ? 'Tap the canvas to place a point.'
-          : tool === 'select'
-            ? 'Tap an object to inspect it; Delete removes the selection.'
-            : tool === 'pan'
-              ? 'Drag to move the drawing. Pinch with two fingers to zoom.'
-              : 'Drag from the start point to the end point.'
+    const message = ['triangle', 'angle', 'arc', 'sector', 'angle-bisector'].includes(tool)
+      ? tool === 'triangle'
+        ? 'Tap three vertices: first, second, third.'
+        : tool === 'angle'
+          ? 'Tap the first point, angle vertex, then the second point.'
+          : tool === 'angle-bisector'
+            ? 'Tap the angle vertex first, then one point on each ray.'
+            : 'Tap the circle center, a start point, then an end point.'
+      : tool === 'regular-polygon' || tool === 'star-polygon'
+        ? 'Drag from the center to the circumradius; configure sides and star skip above.'
+        : ['tangent', 'parallel', 'perpendicular'].includes(tool)
+          ? 'Select a circle or line first, then tap the construction point.'
+          : tool === 'intersection'
+            ? 'Select the first line or circle, then tap a second supported object.'
+            : tool === 'point'
+              ? 'Tap the canvas to place a point.'
+              : tool === 'select'
+                ? 'Tap an object to inspect it; Delete removes the selection.'
+                : tool === 'pan'
+                  ? 'Drag to move the drawing. Pinch with two fingers to zoom.'
+                  : 'Drag from the start point to the end point.'
+    sidesLabel.hidden = tool !== 'regular-polygon' && tool !== 'star-polygon'
+    stepLabel.hidden = tool !== 'star-polygon'
+    directionLabel.hidden = tool !== 'arc' && tool !== 'sector'
     setStatus(message)
   }
 
@@ -776,6 +877,20 @@ export function mountDrawing2DWorkspace(
       ]
       case 'polygon': return [...entity.geometry.vertices]
       case 'triangle': return [...entity.geometry.vertices]
+      case 'star-polygon': return [...entity.geometry.vertices]
+      case 'arc':
+      case 'sector': {
+        const { center, radius } = entity.geometry
+        return [
+          [center[0] - radius, center[1] - radius],
+          [center[0] + radius, center[1] + radius],
+        ]
+      }
+      case 'angle': return [
+        entity.geometry.firstPoint,
+        entity.geometry.vertex,
+        entity.geometry.secondPoint,
+      ]
     }
   }
 
@@ -790,6 +905,33 @@ export function mountDrawing2DWorkspace(
     const bounds = canvas.getBoundingClientRect()
     const anchor = currentWorldPoint({ x: bounds.width / 2, y: bounds.height / 2 })
     setView(zoomViewAt2D(view, anchor, factor))
+  }
+
+  function pointOnArc(center: Point2, radius: number, angle: number): Point2 {
+    return [
+      center[0] + radius * Math.cos(angle),
+      center[1] + radius * Math.sin(angle),
+    ]
+  }
+
+  function arcPathData(
+    center: Point2,
+    radius: number,
+    startAngle: number,
+    sweepRadians: number,
+    closeToCenter = false,
+  ): string {
+    const start = pointOnArc(center, radius, startAngle)
+    const end = pointOnArc(center, radius, startAngle + sweepRadians)
+    const largeArc = Math.abs(sweepRadians) > Math.PI ? 1 : 0
+    const sweepFlag = sweepRadians > 0 ? 0 : 1
+    const prefix = closeToCenter
+      ? 'M ' + center[0] + ' ' + -center[1] + ' L ' + start[0] + ' ' + -start[1]
+      : 'M ' + start[0] + ' ' + -start[1]
+    return prefix +
+      ' A ' + radius + ' ' + radius + ' 0 ' + largeArc + ' ' + sweepFlag +
+      ' ' + end[0] + ' ' + -end[1] +
+      (closeToCenter ? ' Z' : '')
   }
 
   function makeShape(entity: DrawingEntity, worldScale: number): SVGGElement {
@@ -875,16 +1017,82 @@ export function mountDrawing2DWorkspace(
         break
       }
       case 'polygon':
-      case 'triangle': {
+      case 'triangle':
+      case 'star-polygon': {
         const points = entity.geometry.vertices.map((point) => point[0] + ',' + -point[1]).join(' ')
         const polygon = svg('polygon', {
           ...common,
           points,
           fill: entity.color,
           'fill-opacity': selected ? '0.19' : '0.09',
+          'fill-rule': entity.kind === 'star-polygon' ? 'evenodd' : 'nonzero',
           'pointer-events': 'visiblePainted',
         })
         group.appendChild(polygon)
+        break
+      }
+      case 'arc': {
+        group.appendChild(svg('path', {
+          ...common,
+          d: arcPathData(
+            entity.geometry.center,
+            entity.geometry.radius,
+            entity.geometry.startAngleRadians,
+            entity.geometry.sweepRadians,
+          ),
+          fill: 'none',
+        }))
+        break
+      }
+      case 'sector': {
+        group.appendChild(svg('path', {
+          ...common,
+          d: arcPathData(
+            entity.geometry.center,
+            entity.geometry.radius,
+            entity.geometry.startAngleRadians,
+            entity.geometry.sweepRadians,
+            true,
+          ),
+          fill: entity.color,
+          'fill-opacity': selected ? '0.2' : '0.1',
+        }))
+        break
+      }
+      case 'angle': {
+        const { firstPoint, vertex, secondPoint } = entity.geometry
+        const firstAngle = Math.atan2(firstPoint[1] - vertex[1], firstPoint[0] - vertex[0])
+        const secondAngle = Math.atan2(secondPoint[1] - vertex[1], secondPoint[0] - vertex[0])
+        let sweep = ((secondAngle - firstAngle + Math.PI * 2) % (Math.PI * 2))
+        if (sweep > Math.PI) sweep -= Math.PI * 2
+        const radius = Math.max(0.2, Math.min(distance(vertex, firstPoint), distance(vertex, secondPoint)) * 0.24)
+        const angleMetrics = measureAngle2(firstPoint, vertex, secondPoint)
+        group.appendChild(svg('line', {
+          ...common,
+          x1: String(vertex[0]), y1: String(-vertex[1]),
+          x2: String(firstPoint[0]), y2: String(-firstPoint[1]),
+        }))
+        group.appendChild(svg('line', {
+          ...common,
+          x1: String(vertex[0]), y1: String(-vertex[1]),
+          x2: String(secondPoint[0]), y2: String(-secondPoint[1]),
+        }))
+        group.appendChild(svg('path', {
+          ...common,
+          d: arcPathData(vertex, radius, firstAngle, sweep),
+        }))
+        const middle = pointOnArc(vertex, radius * 1.35, firstAngle + sweep / 2)
+        const label = svg('text', {
+          x: String(middle[0]),
+          y: String(middle[1]),
+          fill: stroke,
+          'font-size': '0.32',
+          'text-anchor': 'middle',
+          transform: 'scale(1 -1)',
+          'pointer-events': 'none',
+        })
+        label.textContent = format(angleMetrics.degrees) + '°'
+        group.appendChild(label)
         break
       }
     }
@@ -925,14 +1133,45 @@ export function mountDrawing2DWorkspace(
       'pointer-events': 'none',
     }
 
-    if (activeTool === 'triangle' && pendingTriangle.length > 0) {
-      const points = [...pendingTriangle, ...(drag ? [drag.endWorld] : [])]
+    const threePointTools = ['triangle', 'angle', 'arc', 'sector', 'angle-bisector']
+    if (threePointTools.includes(activeTool) && pendingPoints.length > 0) {
+      const points = [...pendingPoints, ...(drag ? [drag.endWorld] : [])]
+      if ((activeTool === 'arc' || activeTool === 'sector') && points.length >= 3) {
+        try {
+          const geometry = activeTool === 'arc'
+            ? createArc2(points[0], points[1], points[2], directionSelect.value as 'counterclockwise' | 'clockwise')
+            : createSector2(points[0], points[1], points[2], directionSelect.value as 'counterclockwise' | 'clockwise')
+          world.appendChild(svg('path', {
+            ...previewStyle,
+            d: arcPathData(geometry.center, geometry.radius, geometry.startAngleRadians, geometry.sweepRadians, activeTool === 'sector'),
+          }))
+        } catch {
+          // Invalid preview geometry is ignored until the user supplies a valid point.
+        }
+        return
+      }
+      if (activeTool === 'angle-bisector' && points.length >= 3) {
+        try {
+          const ray = angleBisectorRay2(points[0], points[1], points[2])
+          const reach = Math.max(view.width, view.height) * 2
+          world.appendChild(svg('line', {
+            ...previewStyle,
+            x1: String(ray.origin[0]),
+            y1: String(-ray.origin[1]),
+            x2: String(ray.origin[0] + ray.direction[0] * reach),
+            y2: String(-(ray.origin[1] + ray.direction[1] * reach)),
+          }))
+        } catch {
+          // Invalid angle preview is ignored until a valid third point arrives.
+        }
+        return
+      }
       const pathData = points.map((point, index) => (index === 0 ? 'M ' : 'L ') + point[0] + ' ' + -point[1]).join(' ')
       world.appendChild(svg('path', { ...previewStyle, d: pathData }))
       return
     }
 
-    if (!drag || !['segment', 'line', 'ray', 'circle', 'regular-polygon'].includes(activeTool)) return
+    if (!drag || !['segment', 'line', 'ray', 'circle', 'regular-polygon', 'star-polygon'].includes(activeTool)) return
     const start = drag.startWorld
     const end = drag.endWorld
     const length = distance(start, end)
@@ -972,6 +1211,17 @@ export function mountDrawing2DWorkspace(
         world.appendChild(svg('polygon', { ...previewStyle, points }))
       } catch {
         // Invalid side counts are announced by the toolbar input; no preview is drawn.
+      }
+    } else if (activeTool === 'star-polygon') {
+      try {
+        const sideCount = readSides()
+        const step = readStarStep()
+        if (!sideCount || !step) return
+        const star = createRegularStarPolygon2(start, length, sideCount, step)
+        const points = star.vertices.map((point) => point[0] + ',' + -point[1]).join(' ')
+        world.appendChild(svg('polygon', { ...previewStyle, points, 'fill-rule': 'evenodd' }))
+      } catch {
+        // Invalid star parameters are reported after the user commits the drag.
       }
     }
   }
@@ -1053,6 +1303,151 @@ export function mountDrawing2DWorkspace(
     return Number.isInteger(value) && value >= 3 && value <= 512 ? value : 0
   }
 
+  function readStarStep(): number {
+    const value = Number(stepInput.value)
+    return Number.isInteger(value) && value >= 2 ? value : 0
+  }
+
+  function getLineGeometry(entity: DrawingEntity): ReturnType<typeof createLine2> | null {
+    if (entity.kind === 'line') return entity.geometry
+    if (entity.kind === 'segment') {
+      return createLine2(entity.geometry.start, [
+        entity.geometry.end[0] - entity.geometry.start[0],
+        entity.geometry.end[1] - entity.geometry.start[1],
+      ])
+    }
+    if (entity.kind === 'ray') {
+      return createLine2(entity.geometry.origin, entity.geometry.direction)
+    }
+    return null
+  }
+
+  function commitPointSet(points: readonly Point2[], message: string): void {
+    if (points.length === 0) {
+      setStatus(message, 'warning')
+      return
+    }
+    const created: DrawingEntity[] = points.map((point) => ({
+      id: nextId(),
+      kind: 'point',
+      geometry: createPoint2(point[0], point[1]),
+      color: activeColor,
+    }))
+    commit([...entities, ...created], created[0].id)
+    setStatus(message)
+  }
+
+  function commitThreePointConstruction(tool: DrawingTool, points: readonly Point2[]): void {
+    const [first, vertex, last] = points
+    try {
+      if (tool === 'triangle') {
+        pushEntity({ id: nextId(), kind: 'triangle', geometry: createTriangle2(first, vertex, last), color: activeColor })
+      } else if (tool === 'angle') {
+        pushEntity({ id: nextId(), kind: 'angle', geometry: createAngle2(first, vertex, last), color: activeColor })
+      } else if (tool === 'arc') {
+        pushEntity({
+          id: nextId(),
+          kind: 'arc',
+          geometry: createArc2(first, vertex, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
+          color: activeColor,
+        })
+      } else if (tool === 'sector') {
+        pushEntity({
+          id: nextId(),
+          kind: 'sector',
+          geometry: createSector2(first, vertex, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
+          color: activeColor,
+        })
+      } else if (tool === 'angle-bisector') {
+        const ray = angleBisectorRay2(first, vertex, last)
+        pushEntity({ id: nextId(), kind: 'ray', geometry: ray, color: activeColor })
+      }
+      setStatus(tool.replace('-', ' ') + ' constructed.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Construction failed.', 'warning')
+    } finally {
+      pendingPoints = []
+    }
+  }
+
+  function commitClickConstruction(tool: DrawingTool, point: Point2, hitId: string | null): void {
+    try {
+      const selected = findEntity(selectedId)
+      if (tool === 'parallel' || tool === 'perpendicular') {
+        const line = selected ? getLineGeometry(selected) : null
+        if (!line) {
+          setStatus('Select a line, segment or ray first, then tap the construction point.', 'warning')
+          return
+        }
+        const geometry = tool === 'parallel'
+          ? parallelLineThrough(line, point)
+          : perpendicularLineThrough(line, point)
+        pushEntity({ id: nextId(), kind: 'line', geometry, color: activeColor })
+        return
+      }
+
+      if (tool === 'tangent') {
+        if (!selected || selected.kind !== 'circle') {
+          setStatus('Select a circle first, then tap the external or on-circle tangent point.', 'warning')
+          return
+        }
+        const result = tangentLinesFromPoint2(selected.geometry, point)
+        if (result.kind === 'none') {
+          setStatus('No real tangent exists from a point inside this circle.', 'warning')
+          return
+        }
+        const lines = result.lines.map((geometry) => ({
+          id: nextId(),
+          kind: 'line' as const,
+          geometry,
+          color: activeColor,
+        }))
+        commit([...entities, ...lines], lines[0].id)
+        setStatus(result.kind === 'one' ? 'Tangent at the selected point constructed.' : 'Both tangent lines constructed.')
+        return
+      }
+
+      if (tool === 'intersection') {
+        const second = findEntity(hitId)
+        if (!selected || !second || selected.id === second.id) {
+          setStatus('Select a first object, then tap a second line or circle.', 'warning')
+          return
+        }
+        const firstLine = getLineGeometry(selected)
+        const secondLine = getLineGeometry(second)
+        if (firstLine && secondLine) {
+          const result = intersectLines2(firstLine, secondLine)
+          if (result.kind === 'point') commitPointSet([result.point], 'Line intersection constructed.')
+          else setStatus(result.kind === 'parallel'
+            ? 'The selected lines are parallel and do not intersect.'
+            : 'The selected lines are coincident.', 'warning')
+          return
+        }
+        if (firstLine && second.kind === 'circle' || secondLine && selected.kind === 'circle') {
+          const line = firstLine ?? secondLine!
+          const circle = selected.kind === 'circle' ? selected.geometry : (second as Extract<DrawingEntity, {kind:'circle'}>).geometry
+          const result = intersectLineCircle2(line, circle)
+          if (result.kind === 'none') setStatus('The line does not intersect the circle.', 'warning')
+          else if (result.kind === 'coincident') setStatus('The line and circle are coincident.', 'warning')
+          else if (result.kind === 'tangent') commitPointSet([result.point], 'Tangent point constructed.')
+          else commitPointSet(result.points, 'Both line-circle intersection points constructed.')
+          return
+        }
+        if (selected.kind === 'circle' && second.kind === 'circle') {
+          const result = intersectCircles2(selected.geometry, second.geometry)
+          if (result.kind === 'none') setStatus('The circles do not intersect.', 'warning')
+          else if (result.kind === 'coincident') setStatus('The selected circles are coincident.', 'warning')
+          else if (result.kind === 'tangent') commitPointSet([result.point], 'Circle tangency point constructed.')
+          else commitPointSet(result.points, 'Both circle-circle intersection points constructed.')
+          return
+        }
+        setStatus('Intersection supports line-line, line-circle and circle-circle pairs.', 'warning')
+      }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Construction failed.', 'warning')
+    }
+  }
+
   function addPoint(point: Point2): void {
     const geometry = createPoint2(point[0], point[1])
     pushEntity({ id: nextId(), kind: 'point', geometry, color: activeColor })
@@ -1081,6 +1476,19 @@ export function mountDrawing2DWorkspace(
           return
         }
         pushEntity({ id: nextId(), kind: 'polygon', geometry: createRegularPolygon2(start, distance(start, end), sideCount), color: activeColor })
+      } else if (tool === 'star-polygon') {
+        const sideCount = readSides()
+        const step = readStarStep()
+        if (!sideCount || !step) {
+          setStatus('Set star sides (5–512) and a valid skip step.', 'warning')
+          return
+        }
+        pushEntity({
+          id: nextId(),
+          kind: 'star-polygon',
+          geometry: createRegularStarPolygon2(start, distance(start, end), sideCount, step),
+          color: activeColor,
+        })
       }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Geometry could not be created.', 'warning')
@@ -1155,7 +1563,7 @@ export function mountDrawing2DWorkspace(
       }
       drag = null
       suppressAfterPinch = true
-      pendingTriangle = []
+      pendingPoints = []
       renderCanvas()
       return
     }
@@ -1203,11 +1611,11 @@ export function mountDrawing2DWorkspace(
       if (activeTool !== 'select' && activeTool !== 'pan') {
         const world = snap(currentWorldPoint(screen))
         coordinatesText.textContent = 'x: ' + format(world[0]) + ' · y: ' + format(world[1])
-        if (activeTool === 'triangle' && pendingTriangle.length > 0) {
+        if (activeTool === 'triangle' && pendingPoints.length > 0) {
           drag = {
             pointerId: event.pointerId,
             startClient: screen,
-            startWorld: pendingTriangle[pendingTriangle.length - 1],
+            startWorld: pendingPoints[pendingPoints.length - 1],
             endWorld: world,
             startView: view,
             tool: activeTool,
@@ -1269,27 +1677,30 @@ export function mountDrawing2DWorkspace(
         // Pan has already been applied during pointer movement.
       } else if (finished.tool === 'point') {
         if (!finished.moved) addPoint(finished.startWorld)
-      } else if (finished.tool === 'triangle') {
+      } else if (['triangle', 'angle', 'arc', 'sector', 'angle-bisector'].includes(finished.tool)) {
         if (!finished.moved) {
-          pendingTriangle.push(finished.startWorld)
-          if (pendingTriangle.length === 3) {
-            try {
-              const triangle = createTriangle2(pendingTriangle[0], pendingTriangle[1], pendingTriangle[2])
-              pushEntity({ id: nextId(), kind: 'triangle', geometry: triangle, color: activeColor })
-              pendingTriangle = []
-            } catch (error) {
-              pendingTriangle = []
-              setStatus(error instanceof Error ? error.message : 'Triangle could not be created.', 'warning')
-            }
+          pendingPoints.push(finished.startWorld)
+          if (pendingPoints.length === 3) {
+            commitThreePointConstruction(finished.tool, pendingPoints)
           } else {
-            setStatus('Triangle vertex ' + (pendingTriangle.length + 1) + ' of 3: tap the next point.')
+            const stepName = finished.tool === 'angle-bisector'
+              ? ['angle vertex', 'first ray point', 'second ray point'][pendingPoints.length - 1]
+              : finished.tool === 'arc' || finished.tool === 'sector'
+                ? ['center', 'start point', 'end point'][pendingPoints.length - 1]
+                : finished.tool === 'angle'
+                  ? ['first point', 'angle vertex', 'second point'][pendingPoints.length - 1]
+                  : ['first vertex', 'second vertex', 'third vertex'][pendingPoints.length - 1]
+            setStatus('Tap ' + stepName + ' (' + pendingPoints.length + ' of 3).')
           }
         }
+      } else if (['tangent', 'parallel', 'perpendicular', 'intersection'].includes(finished.tool)) {
+        if (!finished.moved) commitClickConstruction(finished.tool, finished.startWorld, finished.hitId)
+        else setStatus('Tap once to place the construction point or select the second object.')
       } else {
         commitDragShape(finished.tool, finished.startWorld, endpoint)
       }
     } else {
-      pendingTriangle = []
+      pendingPoints = []
       setStatus('The unfinished construction was cancelled.')
     }
 
@@ -1304,7 +1715,7 @@ export function mountDrawing2DWorkspace(
   canvas.addEventListener('lostpointercapture', (event) => {
     if (drag?.pointerId === event.pointerId) {
       drag = null
-      pendingTriangle = []
+      pendingPoints = []
       renderCanvas()
     }
   })
@@ -1342,7 +1753,7 @@ export function mountDrawing2DWorkspace(
       deleteSelection()
     } else if (event.key === 'Escape') {
       selectedId = null
-      pendingTriangle = []
+      pendingPoints = []
       drag = null
       render()
       setStatus('Selection and unfinished construction cleared.')
@@ -1354,6 +1765,15 @@ export function mountDrawing2DWorkspace(
     else if (key === 'c') selectTool('circle')
     else if (key === 't') selectTool('triangle')
     else if (key === 'n') selectTool('regular-polygon')
+    else if (key === 'w') selectTool('star-polygon')
+    else if (key === 'a') selectTool('arc')
+    else if (key === 'e') selectTool('sector')
+    else if (key === 'm') selectTool('angle')
+    else if (key === 'b') selectTool('angle-bisector')
+    else if (key === 'j') selectTool('tangent')
+    else if (key === 'v') selectTool('parallel')
+    else if (key === 'd') selectTool('perpendicular')
+    else if (key === 'i') selectTool('intersection')
     else if (key === 'h') selectTool('pan')
   }
   window.addEventListener('keydown', onKeyDown)
@@ -1366,7 +1786,18 @@ export function mountDrawing2DWorkspace(
       return
     }
     sidesInput.removeAttribute('aria-invalid')
-    if (activeTool === 'regular-polygon') setStatus('Drag from the polygon center to set its circumradius.')
+    if (activeTool === 'regular-polygon' || activeTool === 'star-polygon') setStatus('Drag from the center to set the circumradius.')
+  })
+
+  stepInput.addEventListener('change', () => {
+    const value = readStarStep()
+    if (!value) {
+      stepInput.setAttribute('aria-invalid', 'true')
+      setStatus('Star skip step must be an integer of at least 2.', 'warning')
+      return
+    }
+    stepInput.removeAttribute('aria-invalid')
+    if (activeTool === 'star-polygon') setStatus('Drag from the star center to its circumradius.')
   })
 
   render()
@@ -1398,7 +1829,7 @@ export function mountDrawing2DWorkspace(
         drag = null
         pinch = null
         pointers.clear()
-        pendingTriangle = []
+        pendingPoints = []
       }
       if (active) {
         setStatus('2D Construction · ' + entities.length + ' object(s) · ' + activeTool + ' tool')
