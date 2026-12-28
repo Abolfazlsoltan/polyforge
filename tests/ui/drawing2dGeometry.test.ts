@@ -8,7 +8,7 @@ import {
   screenToWorld2D,
   snapPointToGrid2D,
   zoomViewAt2D,
-} from '../../src/ui/drawing2d/geometryView'
+} from '../../src/ui/drawing2d/geometryView.ts'
 import {
   canRedoHistory,
   canUndoHistory,
@@ -17,7 +17,7 @@ import {
   pushHistory,
   redoHistory,
   undoHistory,
-} from '../../src/ui/drawing2d/history'
+} from '../../src/ui/drawing2d/history.ts'
 
 describe('2D drawing view transforms', () => {
   it('expands the view rather than distorting geometry on narrow screens', () => {
