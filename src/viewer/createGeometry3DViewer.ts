@@ -99,6 +99,10 @@ function buildObjectGeometry(object: Geometry3DSceneObject): {
     case 'polyhedral-mesh3':
       geometry = meshFromPolyhedralMesh(object.geometry)
       break
+    default: {
+      const exhaustive: never = object.geometry
+      throw new Error('Unsupported 3D geometry: ' + String(exhaustive))
+    }
   }
 
   return { geometry, position, quaternion }
