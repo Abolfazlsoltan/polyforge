@@ -26,7 +26,9 @@ format-specific adapters serialize SVG / STL / 3MF.
 ```
 src/
   core/
-    geometry2d/     # 2D points, vectors, curves, polygons, constructions, measurements\n    geometry3d/     # 3D primitives, vectors, planes, and solid construction (next track)\n    polyhedra/       # canonical vertices, indexed faces, topology
+    geometry2d/     # 2D points, vectors, curves, polygons, constructions, measurements
+    geometry3d/     # 3D primitives, vectors, planes, and solid construction (next track)
+    polyhedra/       # canonical vertices, indexed faces, topology
     measurements/    # V/E/F, area, volume, centroid
     topology/        # adjacency, manifold and connectivity helpers
     nets/            # unfolding and 2D net data
