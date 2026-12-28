@@ -36,7 +36,7 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
-| In-app help panel | Done | PR #36 merged; keyboard-accessible guide covers navigation, selection, live measurements, and Escape dismissal |
+| In-app help panel | Done | PR #39 merged; keyboard-accessible guide covers navigation, selection, live measurements, and Escape dismissal |
 | WebGL startup error state | Done | PR #34 merged; accessible recovery panel, disabled solid controls, no measurements panel; focused UI test |
 | Face, edge, and vertex selection | Done | PR #22 and PR #24 merged; picking works across all five solids |
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
