@@ -1,4 +1,4 @@
-import type { Point2 } from '../../core/geometry2d/types'
+import type { Point2 } from '../../core/geometry2d/types.ts'
 
 export interface ViewBox2D {
   /** Minimum X in world coordinates. */
@@ -156,8 +156,16 @@ export function pinchView2D(
   if (
     !Number.isFinite(startDistance) ||
     !Number.isFinite(currentDistance) ||
+    !Number.isFinite(startAnchor[0]) ||
+    !Number.isFinite(startAnchor[1]) ||
+    !Number.isFinite(currentMidpoint.x) ||
+    !Number.isFinite(currentMidpoint.y) ||
+    !Number.isFinite(viewportWidth) ||
+    !Number.isFinite(viewportHeight) ||
     startDistance <= 0 ||
-    currentDistance <= 0
+    currentDistance <= 0 ||
+    viewportWidth <= 0 ||
+    viewportHeight <= 0
   ) {
     throw new RangeError('Pinch distances must be finite and positive')
   }
