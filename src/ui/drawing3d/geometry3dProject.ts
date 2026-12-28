@@ -1,4 +1,8 @@
 import {
+  createBox3,
+  createCone3,
+  createCylinder3,
+  createSphere3,
   measurePolyhedralMesh3,
   type Geometry3DTransform,
   type Point3,
@@ -63,21 +67,25 @@ function validateObject(value: unknown): asserts value is Geometry3DSceneObject 
     case 'sphere3':
       finiteTriple(geometry.center, 'Sphere center')
       positive(geometry.radius, 'Sphere radius')
+      createSphere3(geometry.center, geometry.radius)
       break
     case 'box3':
       finiteTriple(geometry.center, 'Box center')
       finiteTriple(geometry.size, 'Box size')
       if (geometry.size.some((dimension) => dimension <= 0)) throw new Error('Box dimensions must be positive')
+      createBox3(geometry.center, geometry.size)
       break
     case 'cylinder3':
       finiteTriple(geometry.start, 'Cylinder start')
       finiteTriple(geometry.end, 'Cylinder end')
       positive(geometry.radius, 'Cylinder radius')
+      createCylinder3(geometry.start, geometry.end, geometry.radius)
       break
     case 'cone3':
       finiteTriple(geometry.apex, 'Cone apex')
       finiteTriple(geometry.baseCenter, 'Cone base center')
       positive(geometry.baseRadius, 'Cone base radius')
+      createCone3(geometry.apex, geometry.baseCenter, geometry.baseRadius)
       break
     case 'polyhedral-mesh3':
       if (typeof geometry.id !== 'string' || typeof geometry.name !== 'string') {
