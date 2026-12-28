@@ -40,22 +40,39 @@ export const DEFAULT_GEOMETRY3D_PARAMETERS: Geometry3DParameters = {
   sides: 6,
 }
 
-function validateParameters(parameters: Geometry3DParameters): void {
+function requirePositive(value: number, label: string): void {
+  if (!Number.isFinite(value) || value <= 1e-9) {
+    throw new RangeError(label + ' must be a finite positive value')
+  }
+}
+
+function validateParameters(tool: Geometry3DTool, parameters: Geometry3DParameters): void {
   if (parameters.center.some((value) => !Number.isFinite(value))) {
     throw new RangeError('The object center must contain finite coordinates')
   }
-  for (const [label, value] of [
-    ['radius', parameters.radius],
-    ['width', parameters.width],
-    ['height', parameters.height],
-    ['depth', parameters.depth],
-  ] as const) {
-    if (!Number.isFinite(value) || value <= 1e-9) {
-      throw new RangeError(label + ' must be a finite positive value')
-    }
-  }
-  if (!Number.isInteger(parameters.sides) || parameters.sides < 3 || parameters.sides > 512) {
-    throw new RangeError('The number of sides must be an integer from 3 to 512')
+
+  switch (tool) {
+    case 'sphere3':
+      requirePositive(parameters.radius, 'Radius')
+      break
+    case 'box3':
+      requirePositive(parameters.width, 'Width')
+      requirePositive(parameters.height, 'Height')
+      requirePositive(parameters.depth, 'Depth')
+      break
+    case 'cylinder3':
+    case 'cone3':
+      requirePositive(parameters.radius, 'Radius')
+      requirePositive(parameters.height, 'Height')
+      break
+    case 'prism':
+    case 'pyramid':
+      requirePositive(parameters.radius, 'Circumradius')
+      requirePositive(parameters.height, 'Height')
+      if (!Number.isInteger(parameters.sides) || parameters.sides < 3 || parameters.sides > 512) {
+        throw new RangeError('The number of sides must be an integer from 3 to 512')
+      }
+      break
   }
 }
 
@@ -65,7 +82,7 @@ export function createGeometry3DObject(
   parameters: Geometry3DParameters,
   color: string,
 ): Geometry3DSceneObject {
-  validateParameters(parameters)
+  validateParameters(tool, parameters)
   if (!id.trim()) throw new RangeError('Object id cannot be empty')
   const [x, y, z] = parameters.center
   const height = parameters.height
@@ -127,7 +144,20 @@ export function createGeometry3DObject(
       break
   }
 
-  return { id, name, color, geometry }
+  const sourceParameters = {
+    primitive: tool,
+    center: [...parameters.center] as Point3,
+    ...(tool === 'box3'
+      ? { size: [parameters.width, parameters.height, parameters.depth] as const }
+      : {}),
+    ...(tool !== 'box3' ? { radius: parameters.radius } : {}),
+    ...(['cylinder3', 'cone3', 'prism', 'pyramid'].includes(tool)
+      ? { height: parameters.height }
+      : {}),
+    ...(['prism', 'pyramid'].includes(tool) ? { sideCount: parameters.sides } : {}),
+  } as const
+
+  return { id, name, color, geometry, parameters: sourceParameters }
 }
 
 function formatNumber(value: number): string {
@@ -199,6 +229,13 @@ export function measureGeometry3DObject(object: Geometry3DSceneObject): Geometry
     }
     case 'polyhedral-mesh3': {
       const result = measurePolyhedralMesh3(geometry)
+      if (object.parameters.primitive === 'prism' || object.parameters.primitive === 'pyramid') {
+        metrics.push(
+          { label: 'Base sides', value: String(object.parameters.sideCount ?? '—') },
+          { label: 'Circumradius', value: formatNumber(object.parameters.radius ?? Number.NaN) + ' units' },
+          { label: 'Height', value: formatNumber(object.parameters.height ?? Number.NaN) + ' units' },
+        )
+      }
       metrics.push(
         { label: 'Vertices / edges / faces', value: result.vertexCount + ' / ' + result.edgeCount + ' / ' + result.faceCount },
         { label: 'Surface area', value: formatNumber(result.surfaceArea) + ' square units' },
