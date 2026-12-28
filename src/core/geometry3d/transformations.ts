@@ -6,6 +6,12 @@ import {
 } from './types'
 import { normalizeVector3 } from './vector'
 
+function assertFiniteMatrix4(matrix: Matrix4Tuple): void {
+  if (matrix.length !== 16 || matrix.some((value) => !Number.isFinite(value))) {
+    throw new Geometry3DError('Transform matrix must contain sixteen finite values')
+  }
+}
+
 export function identityMatrix4(): Matrix4Tuple {
   return [
     1, 0, 0, 0,
@@ -17,6 +23,8 @@ export function identityMatrix4(): Matrix4Tuple {
 
 /** Multiply column-major matrices. The returned matrix applies right first, then left. */
 export function multiplyMatrix4(left: Matrix4Tuple, right: Matrix4Tuple): Matrix4Tuple {
+  assertFiniteMatrix4(left)
+  assertFiniteMatrix4(right)
   const result = new Array<number>(16).fill(0)
   for (let column = 0; column < 4; column += 1) {
     for (let row = 0; row < 4; row += 1) {
@@ -103,6 +111,7 @@ export function rotationAroundAxisMatrix4(
 
 /** Apply a homogeneous transform to a point (translation is included). */
 export function transformPoint3(point: Point3, matrix: Matrix4Tuple): Point3 {
+  assertFiniteMatrix4(matrix)
   if (point.some((value) => !Number.isFinite(value))) {
     throw new Geometry3DError('Point must contain finite coordinates')
   }
@@ -116,17 +125,26 @@ export function transformPoint3(point: Point3, matrix: Matrix4Tuple): Point3 {
   if (!Number.isFinite(w) || Math.abs(w) <= 1e-12) {
     throw new Geometry3DError('Point transform produced an invalid homogeneous coordinate')
   }
-  return [transformedX / w, transformedY / w, transformedZ / w]
+  const result: Point3 = [transformedX / w, transformedY / w, transformedZ / w]
+  if (result.some((value) => !Number.isFinite(value))) {
+    throw new Geometry3DError('Point transform produced a non-finite coordinate')
+  }
+  return result
 }
 
 /** Apply only the linear 3×3 part of a transform to a vector. */
 export function transformVector3(vector: Vector3, matrix: Matrix4Tuple): Vector3 {
+  assertFiniteMatrix4(matrix)
   if (vector.some((value) => !Number.isFinite(value))) {
     throw new Geometry3DError('Vector must contain finite coordinates')
   }
-  return [
+  const result: Vector3 = [
     matrix[0] * vector[0] + matrix[4] * vector[1] + matrix[8] * vector[2],
     matrix[1] * vector[0] + matrix[5] * vector[1] + matrix[9] * vector[2],
     matrix[2] * vector[0] + matrix[6] * vector[1] + matrix[10] * vector[2],
   ]
+  if (result.some((value) => !Number.isFinite(value))) {
+    throw new Geometry3DError('Vector transform produced a non-finite coordinate')
+  }
+  return result
 }
