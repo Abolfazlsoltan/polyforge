@@ -2,8 +2,13 @@ import { PLATONIC_SOLIDS } from '../core/polyhedra/platonicSolids'
 import { createHelpDisclosure } from './helpPanel'
 import { measurementInsetTop } from './measurementInset'
 
+export type WorkspaceMode = '2d' | '3d'
+
 export interface AppShellElements {
   viewerHost: HTMLElement
+  drawingHost: HTMLElement
+  setWorkspace(mode: WorkspaceMode): void
+  onWorkspaceChange(listener: (mode: WorkspaceMode) => void): void
   solidSelector: HTMLSelectElement
   stageBadge: HTMLElement
   workspaceHint: HTMLElement
@@ -214,6 +219,47 @@ function ensureStyles(): void {
       gap: 12px;
       min-width: 0;
     }
+
+
+    .pf-workspace-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      background: rgba(15, 25, 36, 0.88);
+    }
+
+    .pf-workspace-switcher__button {
+      min-width: 39px;
+      min-height: 31px;
+      padding: 0 9px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      color: #8294a8;
+      background: transparent;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pf-workspace-switcher__button[aria-pressed="true"] {
+      border-color: rgba(45, 212, 191, 0.3);
+      color: #99f6e4;
+      background: rgba(45, 212, 191, 0.12);
+    }
+
+    .pf-workspace-switcher__button:focus-visible {
+      outline: 2px solid #5eead4;
+      outline-offset: 2px;
+    }
+
+    .pf-solid-control[hidden],
+    .pf-drawing2d-host[hidden],
+    .pf-viewer[hidden] { display: none !important; }
 
     .pf-solid-control {
       display: flex;
@@ -480,7 +526,7 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
 
   const tagline = document.createElement('p')
   tagline.className = 'pf-brand__tagline'
-  tagline.textContent = 'Geometry to fabrication'
+  tagline.textContent = '2D & 3D Geometry Studio'
 
   brandCopy.append(name, tagline)
   brand.append(mark, brandCopy)
@@ -515,25 +561,51 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   stage.textContent = '3D WORKSPACE'
   stage.setAttribute('aria-label', '3D workspace')
 
+  const workspaceSwitcher = document.createElement('div')
+  workspaceSwitcher.className = 'pf-workspace-switcher'
+  workspaceSwitcher.setAttribute('role', 'group')
+  workspaceSwitcher.setAttribute('aria-label', 'Choose workspace')
+
+  const twoDButton = document.createElement('button')
+  twoDButton.type = 'button'
+  twoDButton.className = 'pf-workspace-switcher__button'
+  twoDButton.textContent = '2D'
+  twoDButton.setAttribute('aria-label', 'Open 2D Construction workspace')
+  twoDButton.setAttribute('aria-pressed', 'false')
+
+  const threeDButton = document.createElement('button')
+  threeDButton.type = 'button'
+  threeDButton.className = 'pf-workspace-switcher__button'
+  threeDButton.textContent = '3D'
+  threeDButton.setAttribute('aria-label', 'Open 3D Polyhedra workspace')
+  threeDButton.setAttribute('aria-pressed', 'true')
+
+  workspaceSwitcher.append(twoDButton, threeDButton)
+
   const help = createHelpDisclosure()
 
-  headerActions.append(solidControl, stage, help)
+  headerActions.append(workspaceSwitcher, solidControl, stage, help)
   header.append(brand, headerActions)
 
   const workspace = document.createElement('main')
   workspace.className = 'pf-workspace'
-  workspace.setAttribute('aria-label', 'Polyhedron workspace')
+  workspace.setAttribute('aria-label', 'Geometry workspace')
 
   const viewerHost = document.createElement('section')
   viewerHost.className = 'pf-viewer'
   viewerHost.setAttribute('aria-label', 'Interactive 3D model viewer')
+
+  const drawingHost = document.createElement('section')
+  drawingHost.className = 'pf-drawing2d-host'
+  drawingHost.hidden = true
+  drawingHost.setAttribute('aria-label', 'Interactive 2D construction canvas')
 
   const hint = document.createElement('p')
   hint.className = 'pf-workspace__hint'
   hint.textContent = 'Drag to orbit · Scroll to zoom'
   hint.setAttribute('aria-hidden', 'true')
 
-  workspace.append(viewerHost, hint)
+  workspace.append(viewerHost, drawingHost, hint)
 
   const footer = document.createElement('footer')
   footer.className = 'pf-footer'
@@ -550,5 +622,56 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   root.replaceChildren(shell)
   bindMeasurementInset(header)
 
-  return { viewerHost, solidSelector, stageBadge: stage, workspaceHint: hint, footerStatus: status }
+  let currentWorkspace: WorkspaceMode = '3d'
+  const workspaceListeners = new Set<(mode: WorkspaceMode) => void>()
+
+  function setWorkspace(mode: WorkspaceMode): void {
+    currentWorkspace = mode
+    viewerHost.hidden = mode !== '3d'
+    drawingHost.hidden = mode !== '2d'
+    solidControl.hidden = mode !== '3d'
+    twoDButton.setAttribute('aria-pressed', mode === '2d' ? 'true' : 'false')
+    threeDButton.setAttribute('aria-pressed', mode === '3d' ? 'true' : 'false')
+
+    if (mode === '2d') {
+      stage.textContent = '2D CONSTRUCTION'
+      stage.setAttribute('aria-label', '2D Construction workspace')
+      stage.dataset.state = 'ready'
+      hint.hidden = true
+      status.textContent = '2D Construction'
+    } else if (viewerHost.dataset.state === 'error') {
+      stage.textContent = 'VIEWER UNAVAILABLE'
+      stage.setAttribute('aria-label', '3D viewer unavailable')
+      stage.dataset.state = 'error'
+      hint.hidden = true
+      status.textContent = 'Viewer unavailable'
+    } else {
+      stage.textContent = '3D WORKSPACE'
+      stage.setAttribute('aria-label', '3D workspace')
+      stage.dataset.state = 'ready'
+      hint.hidden = false
+      status.textContent = 'Interactive preview'
+    }
+
+    for (const listener of workspaceListeners) listener(mode)
+  }
+
+  twoDButton.addEventListener('click', () => setWorkspace('2d'))
+  threeDButton.addEventListener('click', () => setWorkspace('3d'))
+
+  setWorkspace(currentWorkspace)
+
+  return {
+    viewerHost,
+    drawingHost,
+    solidSelector,
+    stageBadge: stage,
+    workspaceHint: hint,
+    footerStatus: status,
+    setWorkspace,
+    onWorkspaceChange(listener) {
+      workspaceListeners.add(listener)
+      listener(currentWorkspace)
+    },
+  }
 }
