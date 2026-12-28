@@ -64,6 +64,18 @@ The merged workspace includes:
 
 The workspace includes automated tests for view transforms, responsive aspect ratio, snapping, pinch math, fit-to-view, and undo/redo. Browser interaction, physical Android gestures, accessibility with assistive technology, and visual review on a range of screen sizes remain external smoke-test gates. The 2D workspace does not yet provide freehand paths, arcs, layer management, constraints, drag-to-edit existing geometry, or a full parametric construction history.
 
+## Advanced 2D construction implementation status
+
+The next 2D construction slice is tracked in [Issue #54](https://github.com/Abolfazlsoltan/polyforge/issues/54) and proposed on the current feature branch. It extends the merged basic 2D canvas with:
+- Arc and sector construction from center, start, and end points, with explicit clockwise/counter-clockwise sweep.
+- Angle construction with degree/radian and reflex-angle readouts.
+- Regular star polygons with configurable side count and vertex skip step.
+- Tangent lines from an external/on-circle point, plus perpendicular/parallel construction through a selected point.
+- Explicit line-line, line-circle, and circle-circle intersection results, including tangent, parallel, coincident, and no-intersection cases.
+- Angle-bisector ray construction and previews.
+
+The new core algorithms live in `src/core/geometry2d/advancedConstructions.ts`, remain renderer-independent, and are included in the existing geometry2d test runner. The drawing workspace exposes these tools in the rail; browser gesture/visual testing remains a separate release gate.
+
 ## 3D mathematics kernel implementation status
 
 The first renderer-independent 3D kernel was merged in [PR #49](https://github.com/Abolfazlsoltan/polyforge/pull/49).
