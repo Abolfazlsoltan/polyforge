@@ -25,7 +25,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The repository contains a Vite + TypeScript + Three.js geometry explorer for all five Platonic solids, with face/edge/vertex selection and live measurements. Its renderer-independent core can unfold supported convex solids into 2D face layouts, generate glue tabs with collision reporting, and export dimensioned SVG templates. The interactive 2D preview remains unimplemented.
+The repository contains a Vite + TypeScript + Three.js geometry explorer for all five Platonic solids, with face/edge/vertex selection and live measurements. Its renderer-independent core can unfold supported convex solids into 2D face layouts, generate glue tabs with collision reporting, and export dimensioned SVG templates. An interactive 2D net workspace shows that layout beside the 3D model.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -43,7 +43,7 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
 | Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
-| Interactive 2D net preview | Planned | Phase 2 follow-up |
+| Interactive 2D net preview | Done | Wide screens show the net beside the model; narrow screens switch between 3D and 2D. Face selection stays in sync, with pan, zoom, fit, cut/fold/tab layers, and SVG download only after a successful core export. Browser and device interaction checks remain outstanding. See [2D net preview](docs/NET_PREVIEW.md). |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
 | Save/load, localization, and release polish | Planned | Phase 4 |
 
@@ -86,7 +86,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the persistent `POLYFORGE` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, SVG serialization, and net-preview view-box transforms. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the persistent `POLYFORGE` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
 
 ## Roadmap
 
@@ -110,7 +110,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. The WebGL startup error state is on the default branch and covered by a focused UI test (PR #34). Remaining release gates: browser/WebGL interaction checks and physical Android smoke testing. Phase 2 now includes the unfolding core, glue tabs, and SVG output; an interactive 2D preview remains future work. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Glue-tab generation, dimensioned SVG export, and the interactive 2D net workspace are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md), [2D net preview](docs/NET_PREVIEW.md), and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. The WebGL startup error state is on the default branch and covered by a focused UI test (PR #34). Remaining release gates: browser/WebGL interaction checks and physical Android smoke testing. Phase 2 now includes the unfolding core, glue tabs, SVG output, and the in-app net preview. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 

@@ -6,6 +6,7 @@ import {
 } from './core/polyhedra/platonicSolids'
 import { mountAppShell } from './ui/appShell'
 import { mountMeasurementsPanel } from './ui/measurementsPanel'
+import { mountNetPreview } from './ui/netPreviewPanel'
 import { showViewerStartupError } from './ui/viewerStartupError'
 import { createViewer } from './viewer/createViewer'
 
@@ -25,13 +26,20 @@ const app = mountAppShell(root)
 app.solidSelector.value = initialSolidId
 
 let viewer: ReturnType<typeof createViewer> | null = null
+let netPreview: ReturnType<typeof mountNetPreview> | null = null
 
 try {
-  viewer = createViewer(app.viewerHost)
+  viewer = createViewer(app.viewerHost, (faceIndex) => {
+    netPreview?.setSelectedFace(faceIndex)
+  })
 } catch (error) {
   console.error('PolyForge could not initialize its WebGL viewer.', error)
   showViewerStartupError(app)
 }
+
+netPreview = mountNetPreview(app.netPreviewHost, initialSolid, (faceIndex) => {
+  viewer?.setFaceSelection(faceIndex)
+})
 
 if (viewer) {
   const measurementsPanel = mountMeasurementsPanel(
@@ -47,6 +55,7 @@ if (viewer) {
     const solid = getPlatonicSolid(selectedId)
     const measurements = measurePolyhedron(solid)
     viewer?.setSolid(solid.id)
+    netPreview?.setSolid(solid)
     measurementsPanel.update(solid.name, measurements)
   })
 }

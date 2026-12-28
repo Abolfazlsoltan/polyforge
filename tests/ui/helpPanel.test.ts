@@ -76,7 +76,7 @@ describe('in-app help panel', () => {
     delete (globalThis as { document?: unknown }).document
   })
 
-  it('explains solid selection, navigation, live measurements, and no planned features', () => {
+  it('explains selection, measurements, and the 2D net without claiming later exports', () => {
     const copy = helpGuide.steps.map((step) => `${step.title} ${step.body}`).join(' ')
 
     assert.match(copy, /Platonic solids/)
@@ -87,7 +87,9 @@ describe('in-app help panel', () => {
     assert.match(copy, /Escape to clear the selection/)
     assert.match(copy, /Measurements card/)
     assert.match(copy, /Euler characteristic/)
-    assert.doesNotMatch(copy, /net|SVG|STL|3MF|export|printing/i)
+    assert.match(copy, /2D net/)
+    assert.match(copy, /SVG download/)
+    assert.doesNotMatch(copy, /STL|3MF/)
   })
 
   it('builds a closed, labelled native disclosure with an ordered guide', () => {

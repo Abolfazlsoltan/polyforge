@@ -29,6 +29,10 @@ export const helpGuide = {
       title: 'Read measurements',
       body: 'The Measurements card shows the selected solid’s vertex, edge, and face counts, Euler characteristic, surface area, volume, and centroid.',
     },
+    {
+      title: 'Inspect the net',
+      body: 'The 2D net sits beside the model on a wide screen. On a narrow screen, use the 2D view. Select a face in either view. SVG download stays off when the net reports overlap or a glue-tab collision.',
+    },
   ],
 } as const satisfies {
   triggerLabel: string

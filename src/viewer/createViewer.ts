@@ -17,6 +17,7 @@ interface ElementSelection {
 
 export interface PolyhedronViewerController {
   setSolid(solidId: PlatonicSolidId): void
+  setFaceSelection(faceIndex: number | null): void
 }
 
 function sameSelection(
@@ -55,7 +56,10 @@ function selectionLabel(selection: ElementSelection): string {
  * Creates the interactive viewer and exposes a small controller for switching
  * between canonical solids. Camera and controls survive model changes.
  */
-export function createViewer(container: HTMLElement): PolyhedronViewerController {
+export function createViewer(
+  container: HTMLElement,
+  onFaceSelectionChange?: (faceIndex: number | null) => void,
+): PolyhedronViewerController {
   const initialWidth = Math.max(container.clientWidth, 1)
   const initialHeight = Math.max(container.clientHeight, 1)
 
@@ -122,7 +126,18 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
   let hoverVisual: THREE.Object3D | null = null
   let selectedVisual: THREE.Object3D | null = null
   let pointerDown: { x: number; y: number } | null = null
+  let notifyingFaceSelection = false
   scene.add(modelGroup)
+
+  function notifyFaceSelection(): void {
+    if (notifyingFaceSelection) return
+    notifyingFaceSelection = true
+    try {
+      onFaceSelectionChange?.(selected?.kind === 'face' ? selected.index : null)
+    } finally {
+      notifyingFaceSelection = false
+    }
+  }
 
   function createSelectionVisual(
     selection: ElementSelection,
@@ -240,6 +255,7 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
   }
 
   function setSelection(next: ElementSelection | null): void {
+    const changed = !sameSelection(selected, next)
     selected = next
     selectedVisual = removeVisual(selectedVisual)
     hoverVisual = removeVisual(hoverVisual)
@@ -254,6 +270,7 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
     }
 
     updateStatus()
+    if (changed) notifyFaceSelection()
   }
 
   function buildActiveSolid(): void {
@@ -377,6 +394,7 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
     hoverVisual = null
     selectedVisual = null
     pointerDown = null
+    notifyFaceSelection()
     renderer.domElement.style.cursor = 'grab'
     renderer.domElement.setAttribute(
       'aria-label',
@@ -385,6 +403,15 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
 
     buildActiveSolid()
     updateStatus()
+  }
+
+  function setFaceSelection(faceIndex: number | null): void {
+    if (faceIndex === null) {
+      setSelection(null)
+      return
+    }
+    if (!Number.isInteger(faceIndex) || faceIndex < 0 || faceIndex >= activeSolid.faces.length) return
+    setSelection({ kind: 'face', index: faceIndex })
   }
 
   buildActiveSolid()
@@ -440,5 +467,5 @@ export function createViewer(container: HTMLElement): PolyhedronViewerController
 
   animate()
 
-  return { setSolid }
+  return { setSolid, setFaceSelection }
 }
