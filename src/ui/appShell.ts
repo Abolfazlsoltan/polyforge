@@ -257,6 +257,10 @@ function ensureStyles(): void {
       outline-offset: 2px;
     }
 
+    .pf-solid-control[hidden],
+    .pf-drawing2d-host[hidden],
+    .pf-viewer[hidden] { display: none !important; }
+
     .pf-solid-control {
       display: flex;
       align-items: center;
@@ -522,7 +526,7 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
 
   const tagline = document.createElement('p')
   tagline.className = 'pf-brand__tagline'
-  tagline.textContent = 'Geometry to fabrication'
+  tagline.textContent = '2D & 3D Geometry Studio'
 
   brandCopy.append(name, tagline)
   brand.append(mark, brandCopy)
