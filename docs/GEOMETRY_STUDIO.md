@@ -1,0 +1,64 @@
+# PolyForge Geometry Studio
+
+## Product direction
+
+PolyForge is evolving into a touch-first mathematical geometry studio with a fabrication workspace. The goal is to make geometric construction, visual exploration, measurement, and physical output parts of one coherent application.
+
+The existing Platonic-solid explorer, unfolding algorithms, glue tabs, and SVG manufacturing work remain valuable. They become a dedicated **Polyhedra & Fabrication** workspace rather than the limit of the whole product.
+
+## Workspace model
+
+### 2D Construction
+A precise geometric plane for creating and editing points, segments, lines, rays, circles, arcs, triangles, regular polygons, and free polygons. Construction operations include intersections, midpoints, parallel/perpendicular lines, angle measurements, bisectors, and geometric constraints.
+
+### 3D Geometry
+A 3D scene for creating and inspecting points, vectors, lines, planes, boxes, prisms, pyramids, cylinders, cones, spheres, and polyhedra. Later editing tools add transforms, sections, extrusion/revolution, and supported solid operations.
+
+### Polyhedra & Fabrication
+The existing Platonic-solid explorer and net pipeline: face/edge/vertex inspection, measurements, unfolding, overlap diagnostics, glue tabs, dimensioned SVG, and later validated STL/3MF export.
+
+## Interaction and visual design
+
+The intended interface is a high-density but calm geometry workspace:
+- A compact top bar for document, workspace, undo/redo, units, and view controls.
+- A collapsible tool rail grouped by construction, measurement, transform, and view.
+- A central canvas that receives the largest share of the screen.
+- Context-sensitive inspector for selected object properties, exact dimensions, color, and construction parameters.
+- A compact status/readout area for coordinates, angle, scale, snap state, and warnings.
+- Consistent selection, hover, construction, warning, and disabled states; colors communicate meaning rather than decoration.
+- Responsive desktop/tablet/mobile layouts, with large touch targets and no interaction that depends on hover alone.
+
+## Touch and pointer model
+
+The interaction layer should use pointer events and an explicit gesture state machine:
+- One pointer: select, draw, drag, or pan depending on the active tool and target.
+- Two pointers: pinch zoom and anchored pan; in 3D, orbit/zoom behavior must be predictable and must not accidentally select geometry.
+- Mouse wheel and keyboard shortcuts remain available on desktop.
+- Snap targets and selected entities receive a visible highlight and haptic feedback where supported.
+- Gestures must support cancellation, pointer loss, device rotation, and browser safe-area changes.
+- A gesture must never commit a partial geometric object when the pointer is cancelled.
+
+## Mathematical conventions
+
+The renderer-independent core uses:
+- Cartesian 2D coordinates with +X right and +Y up.
+- Radians for internal angle values; degrees are a presentation conversion.
+- Counter-clockwise positive polygon winding; signed area preserves orientation.
+- Explicit tolerance arguments/defaults for geometric comparisons; no hidden display rounding in calculations.
+- Unit-neutral coordinates. A document-level unit scale will be introduced separately.
+- Typed results for ambiguous intersections (point, parallel, coincident, none, or overlap) rather than silently selecting one case.
+
+The current `src/core/geometry2d` implementation provides validated points, vectors, lines, rays, segments, circles, simple polygons, regular polygons, triangles, intersections, constructions, and measurement functions. It is the mathematical foundation, not a drawing UI.
+
+## Delivery sequence
+
+1. **Mathematical kernel:** stable primitive types, constructions, measurements, tolerance policy, and tests.
+2. **2D workbench:** drawing tools, selection, snapping, layers, undo/redo, style controls, and touch gestures.
+3. **3D workbench:** primitive generators, selection, transforms, measurement inspector, and cross-sections.
+4. **Mathematics layer:** expressions, reusable parameters, units, construction dependencies, and explanations.
+5. **Fabrication integration:** preserve nets and SVG, then add validated mesh exports and printability feedback.
+6. **Product polish:** save/load, Persian/RTL and English/LTR, accessibility, performance, Android/browser smoke tests.
+
+## Scope discipline
+
+PolyForge should be a focused geometry and mathematical construction environment, not an attempt to reproduce every feature of a full mechanical CAD suite. A capability is shipped only when its geometry, interaction, error states, tests, and mobile behavior are coherent. The roadmap prioritizes a smaller set of reliable tools over a large collection of decorative or partially working buttons.
