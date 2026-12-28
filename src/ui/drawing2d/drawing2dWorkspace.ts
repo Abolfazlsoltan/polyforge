@@ -1285,7 +1285,7 @@ export function mountDrawing2DWorkspace(
             setStatus('Triangle vertex ' + (pendingTriangle.length + 1) + ' of 3: tap the next point.')
           }
         }
-      } else if (finished.tool !== 'select' && finished.tool !== 'pan') {
+      } else {
         commitDragShape(finished.tool, finished.startWorld, endpoint)
       }
     } else {
