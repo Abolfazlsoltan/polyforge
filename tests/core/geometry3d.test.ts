@@ -193,6 +193,19 @@ describe('3D solid measurements', () => {
     assert.deepEqual(measured.centroid, [10, -5, 2])
   })
 
+  it('keeps mesh area, volume, and centroid stable under large translation', () => {
+    const offset = 1e12
+    const box = createBoxMesh3(
+      'translated-box',
+      'Translated box',
+      createBox3([offset, -offset, offset], [2, 4, 6]),
+    )
+    const measured = measurePolyhedralMesh3(box)
+    assert.equal(measured.surfaceArea, 88)
+    assert.equal(measured.volume, 48)
+    assert.deepEqual(measured.centroid, [offset, -offset, offset])
+  })
+
   it('builds and measures a regular hexagonal prism', () => {
     const prism = createRegularPrismMesh3('hex-prism', 'Hexagonal prism', [0, 0, 0], 1, 6, 2)
     const measured = measurePolyhedralMesh3(prism)
@@ -200,7 +213,7 @@ describe('3D solid measurements', () => {
     assert.equal(measured.edgeCount, 18)
     assert.equal(measured.faceCount, 8)
     assert.ok(Math.abs(measured.volume - 3 * Math.sqrt(3)) < 1e-10)
-    assert.ok(Math.abs(measured.surfaceArea - (6 + 3 * Math.sqrt(3))) < 1e-10)
+    assert.ok(Math.abs(measured.surfaceArea - (12 + 3 * Math.sqrt(3))) < 1e-10)
     assert.ok(Math.abs(measured.centroid[2] - 1) < 1e-10)
   })
 
