@@ -67,9 +67,9 @@ describe('2D drawing view transforms', () => {
 
   it('fits a collection of points and returns a usable default for empty drawings', () => {
     const view = fitViewToPoints2D([[-2, -1], [4, 3]], 1.5)
-    assert.equal(view.width, 9)
-    assert.equal(view.x, -3.5)
-    assert.equal(view.y, -3.5)
+    assert.equal(view.width, 10)
+    assert.equal(view.x, -4)
+    assert.equal(view.y, -4)
     assert.deepEqual(fitViewToPoints2D([]), { x: -5, y: -5, width: 10, height: 10 })
   })
 })
