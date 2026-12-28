@@ -15,6 +15,7 @@ function ensureStyles(): void {
   const style = document.createElement('style')
   style.id = STYLE_ID
   style.textContent = `
+    .pf-measure[hidden] { display: none !important; }
     .pf-measure {
       position: fixed;
       z-index: 2;
@@ -85,6 +86,7 @@ function addRow(list: HTMLDListElement, label: string, value: string): void {
 
 export interface MeasurementsPanelController {
   update(solidName: string, measurements: PolyhedronMeasurements): void
+  setVisible(visible: boolean): void
 }
 
 /** Mounts a compact readout and keeps it synchronized with the active solid. */
@@ -133,5 +135,10 @@ export function mountMeasurementsPanel(
   }
 
   update(solidName, measurements)
-  return { update }
+  return {
+    update,
+    setVisible(visible: boolean): void {
+      panel.hidden = !visible
+    },
+  }
 }
