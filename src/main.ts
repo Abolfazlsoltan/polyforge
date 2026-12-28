@@ -43,11 +43,12 @@ try {
 }
 
 if (viewer) {
-  measurementsPanel = mountMeasurementsPanel(
+  const panel = mountMeasurementsPanel(
     document.body,
     initialSolid.name,
     measurePolyhedron(initialSolid),
   )
+  measurementsPanel = panel
 
   app.solidSelector.addEventListener('change', () => {
     const selectedId = app.solidSelector.value
@@ -56,7 +57,7 @@ if (viewer) {
     const solid = getPlatonicSolid(selectedId)
     const measurements = measurePolyhedron(solid)
     viewer?.setSolid(solid.id)
-    measurementsPanel.update(solid.name, measurements)
+    panel.update(solid.name, measurements)
   })
 }
 
