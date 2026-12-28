@@ -816,12 +816,15 @@ export function mountGeometry3DWorkspace(
     const selected = findSelected()
     if (!selected) return
     try {
-      const replacement = createGeometry3DObject(
-        selected.id,
-        activeTool,
-        readParameters(),
-        activeColor,
-      )
+      const replacement = {
+        ...createGeometry3DObject(
+          selected.id,
+          activeTool,
+          readParameters(),
+          activeColor,
+        ),
+        transform: selected.transform,
+      }
       const next = objects.map((object) => object.id === selected.id ? replacement : object)
       commit(next, replacement.id, replacement.name + ' updated.')
     } catch (error) {
