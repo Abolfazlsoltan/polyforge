@@ -478,6 +478,15 @@ const TOOL_DEFINITIONS: readonly { tool: DrawingTool; label: string; symbol: str
   { tool: 'circle', label: 'Circle', symbol: '○', shortcut: 'C' },
   { tool: 'triangle', label: 'Triangle', symbol: '△', shortcut: 'T' },
   { tool: 'regular-polygon', label: 'Polygon', symbol: '⬡', shortcut: 'N' },
+  { tool: 'star-polygon', label: 'Star', symbol: '☆', shortcut: 'W' },
+  { tool: 'arc', label: 'Arc', symbol: '⌒', shortcut: 'A' },
+  { tool: 'sector', label: 'Sector', symbol: '◔', shortcut: 'E' },
+  { tool: 'angle', label: 'Angle', symbol: '∠', shortcut: 'M' },
+  { tool: 'angle-bisector', label: 'Bisector', symbol: '∠̇', shortcut: 'B' },
+  { tool: 'tangent', label: 'Tangent', symbol: '⊥', shortcut: 'J' },
+  { tool: 'parallel', label: 'Parallel', symbol: '∥', shortcut: 'V' },
+  { tool: 'perpendicular', label: 'Perpendicular', symbol: '⊥', shortcut: 'D' },
+  { tool: 'intersection', label: 'Intersect', symbol: '×', shortcut: 'I' },
   { tool: 'pan', label: 'Pan', symbol: '✥', shortcut: 'H' },
 ]
 
@@ -590,7 +599,7 @@ export function mountDrawing2DWorkspace(
   let drag: ActiveDrag | null = null
   let pinch: PinchGesture | null = null
   let suppressAfterPinch = false
-  let pendingTriangle: Point2[] = []
+  let pendingPoints: Point2[] = []
   let entitySequence = 0
   let isActive = false
 
@@ -766,7 +775,7 @@ export function mountDrawing2DWorkspace(
 
   function selectTool(tool: DrawingTool): void {
     activeTool = tool
-    pendingTriangle = []
+    pendingPoints = []
     drag = null
     canvas.dataset.tool = tool
     for (const [entry, button] of toolButtons) {
@@ -958,8 +967,8 @@ export function mountDrawing2DWorkspace(
       'pointer-events': 'none',
     }
 
-    if (activeTool === 'triangle' && pendingTriangle.length > 0) {
-      const points = [...pendingTriangle, ...(drag ? [drag.endWorld] : [])]
+    if (activeTool === 'triangle' && pendingPoints.length > 0) {
+      const points = [...pendingPoints, ...(drag ? [drag.endWorld] : [])]
       const pathData = points.map((point, index) => (index === 0 ? 'M ' : 'L ') + point[0] + ' ' + -point[1]).join(' ')
       world.appendChild(svg('path', { ...previewStyle, d: pathData }))
       return
@@ -1188,7 +1197,7 @@ export function mountDrawing2DWorkspace(
       }
       drag = null
       suppressAfterPinch = true
-      pendingTriangle = []
+      pendingPoints = []
       renderCanvas()
       return
     }
@@ -1236,11 +1245,11 @@ export function mountDrawing2DWorkspace(
       if (activeTool !== 'select' && activeTool !== 'pan') {
         const world = snap(currentWorldPoint(screen))
         coordinatesText.textContent = 'x: ' + format(world[0]) + ' · y: ' + format(world[1])
-        if (activeTool === 'triangle' && pendingTriangle.length > 0) {
+        if (activeTool === 'triangle' && pendingPoints.length > 0) {
           drag = {
             pointerId: event.pointerId,
             startClient: screen,
-            startWorld: pendingTriangle[pendingTriangle.length - 1],
+            startWorld: pendingPoints[pendingPoints.length - 1],
             endWorld: world,
             startView: view,
             tool: activeTool,
@@ -1304,25 +1313,25 @@ export function mountDrawing2DWorkspace(
         if (!finished.moved) addPoint(finished.startWorld)
       } else if (finished.tool === 'triangle') {
         if (!finished.moved) {
-          pendingTriangle.push(finished.startWorld)
-          if (pendingTriangle.length === 3) {
+          pendingPoints.push(finished.startWorld)
+          if (pendingPoints.length === 3) {
             try {
-              const triangle = createTriangle2(pendingTriangle[0], pendingTriangle[1], pendingTriangle[2])
+              const triangle = createTriangle2(pendingPoints[0], pendingPoints[1], pendingPoints[2])
               pushEntity({ id: nextId(), kind: 'triangle', geometry: triangle, color: activeColor })
-              pendingTriangle = []
+              pendingPoints = []
             } catch (error) {
-              pendingTriangle = []
+              pendingPoints = []
               setStatus(error instanceof Error ? error.message : 'Triangle could not be created.', 'warning')
             }
           } else {
-            setStatus('Triangle vertex ' + (pendingTriangle.length + 1) + ' of 3: tap the next point.')
+            setStatus('Triangle vertex ' + (pendingPoints.length + 1) + ' of 3: tap the next point.')
           }
         }
       } else {
         commitDragShape(finished.tool, finished.startWorld, endpoint)
       }
     } else {
-      pendingTriangle = []
+      pendingPoints = []
       setStatus('The unfinished construction was cancelled.')
     }
 
@@ -1337,7 +1346,7 @@ export function mountDrawing2DWorkspace(
   canvas.addEventListener('lostpointercapture', (event) => {
     if (drag?.pointerId === event.pointerId) {
       drag = null
-      pendingTriangle = []
+      pendingPoints = []
       renderCanvas()
     }
   })
@@ -1375,7 +1384,7 @@ export function mountDrawing2DWorkspace(
       deleteSelection()
     } else if (event.key === 'Escape') {
       selectedId = null
-      pendingTriangle = []
+      pendingPoints = []
       drag = null
       render()
       setStatus('Selection and unfinished construction cleared.')
@@ -1431,7 +1440,7 @@ export function mountDrawing2DWorkspace(
         drag = null
         pinch = null
         pointers.clear()
-        pendingTriangle = []
+        pendingPoints = []
       }
       if (active) {
         setStatus('2D Construction · ' + entities.length + ' object(s) · ' + activeTool + ' tool')
