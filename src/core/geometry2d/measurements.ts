@@ -49,6 +49,22 @@ export interface RegularPolygonMeasurements2 {
   readonly inradius: number
 }
 
+export interface AngleMeasurement2 {
+  /** Smaller unsigned angle in radians, in the range [0, π]. */
+  readonly radians: number
+  readonly degrees: number
+}
+
+function assertDirection(vector: Point2, label: string, tolerance: number): void {
+  if (
+    !Number.isFinite(vector[0]) ||
+    !Number.isFinite(vector[1]) ||
+    Math.hypot(vector[0], vector[1]) <= tolerance
+  ) {
+    throw new Geometry2DError(label + ' must be a finite non-zero vector')
+  }
+}
+
 function distance(first: Point2, second: Point2): number {
   return Math.hypot(first[0] - second[0], first[1] - second[1])
 }
@@ -59,6 +75,36 @@ function cross(first: Point2, second: Point2): number {
 
 function subtract(first: Point2, second: Point2): Point2 {
   return [first[0] - second[0], first[1] - second[1]]
+}
+
+/** Measure the smaller unsigned angle between two directed vectors. */
+export function measureAngleBetweenVectors2(
+  first: Point2,
+  second: Point2,
+  tolerance = DEFAULT_GEOMETRY_TOLERANCE,
+): AngleMeasurement2 {
+  validateTolerance(tolerance)
+  assertDirection(first, 'First direction', tolerance)
+  assertDirection(second, 'Second direction', tolerance)
+  const radians = Math.atan2(
+    Math.abs(cross(first, second)),
+    first[0] * second[0] + first[1] * second[1],
+  )
+  return { radians, degrees: (radians * 180) / Math.PI }
+}
+
+/** Measure the smaller angle ABC in radians and degrees, with B as the vertex. */
+export function measureAngleAtPoint2(
+  firstPoint: Point2,
+  vertex: Point2,
+  secondPoint: Point2,
+  tolerance = DEFAULT_GEOMETRY_TOLERANCE,
+): AngleMeasurement2 {
+  return measureAngleBetweenVectors2(
+    subtract(firstPoint, vertex),
+    subtract(secondPoint, vertex),
+    tolerance,
+  )
 }
 
 function validateTolerance(tolerance: number): void {
@@ -166,7 +212,7 @@ export function measureTriangle2(
     equalAB && equalBC ? 'equilateral' : equalAB || equalBC || equalAC ? 'isosceles' : 'scalene'
 
   const squareDifference = sorted[0] ** 2 + sorted[1] ** 2 - sorted[2] ** 2
-  const angleTolerance = tolerance * Math.max(1, scale * scale)
+  const angleTolerance = tolerance * Math.max(scale, tolerance)
   const angleClassification: TriangleAngleClassification =
     Math.abs(squareDifference) <= angleTolerance
       ? 'right'
