@@ -440,10 +440,6 @@ function createNumberInput(label: string, value: number, step = 'any'): {
   return { wrapper, input }
 }
 
-function formatNumber(value: number): string {
-  return value.toLocaleString('en-US', { maximumFractionDigits: 3 })
-}
-
 export function mountGeometry3DWorkspace(
   host: HTMLElement,
   onStatusChange: (status: string) => void = () => undefined,
