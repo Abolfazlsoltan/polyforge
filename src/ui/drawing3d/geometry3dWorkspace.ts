@@ -18,9 +18,15 @@ import {
 import type { Geometry3DSceneObject } from '../../shared/geometry3dScene'
 import { createPlane3, measurePolyhedralMesh3, objectTransformMatrix4, sectionPolyhedralMesh3, transformPoint3 } from '../../core/geometry3d'
 import type { Point3 } from '../../core/geometry3d/types'
+import {
+  parseGeometry3DProject,
+  serializeGeometry3DProject,
+  type Geometry3DProjectDocument,
+} from './geometry3dProject'
 import type { Geometry3DViewerController } from '../../viewer/createGeometry3DViewer'
 
 const STYLE_ID = 'polyforge-geometry3d-workspace-styles'
+const PROJECT_STORAGE_KEY = 'polyforge.geometry3d.project.v1'
 
 const TOOL_DEFINITIONS: readonly { tool: Geometry3DTool; label: string; symbol: string; hint: string }[] = [
   { tool: 'sphere3', label: 'Sphere', symbol: '◉', hint: 'Create a sphere from its center and radius.' },
@@ -170,6 +176,7 @@ function ensureStyles(): void {
       border-right: 1px solid rgba(148, 163, 184, 0.13);
     }
     .pf-g3d__group:last-child { border-right: 0; }
+    .pf-g3d__project-file { display: none !important; }
     .pf-g3d__button {
       display: inline-flex;
       min-width: 34px;
@@ -523,7 +530,16 @@ export function mountGeometry3DWorkspace(
 
   const createButton = makeButton('＋ Create', 'Create the selected 3D primitive', 'pf-g3d__button--primary')
   const updateButton = makeButton('Apply', 'Apply dimension changes to the selected 3D object')
-  toolbar.append(historyGroup, centerGroup, dimensionGroup, colorGroup, viewGroup, createButton, updateButton)
+  const projectGroup = makeElement('div', 'pf-g3d__group')
+  const saveProjectButton = makeButton('Save', 'Save the current 3D project on this device')
+  const exportProjectButton = makeButton('Export JSON', 'Download the current 3D project as a JSON file')
+  const openProjectButton = makeButton('Open', 'Open a saved Geometry Studio project file')
+  const projectFileInput = makeElement('input', 'pf-g3d__project-file')
+  projectFileInput.type = 'file'
+  projectFileInput.accept = 'application/json,.json'
+  projectFileInput.setAttribute('aria-label', 'Choose a Geometry Studio project file')
+  projectGroup.append(saveProjectButton, exportProjectButton, openProjectButton, projectFileInput)
+  toolbar.append(historyGroup, centerGroup, dimensionGroup, colorGroup, viewGroup, projectGroup, createButton, updateButton)
 
   const sceneWrap = makeElement('div', 'pf-g3d__scene-wrap')
   const sceneHost = makeElement('div', 'pf-g3d__scene')
@@ -565,10 +581,21 @@ export function mountGeometry3DWorkspace(
   let activeTool: Geometry3DTool = 'sphere3'
   let activeColor: WorkspaceColor = DRAWING_COLORS[0]
   let selectedId: string | null = null
-  let objects: readonly Geometry3DSceneObject[] = []
-  let sectionLoop: readonly Point3[] | null = null
+  let initialProject: Geometry3DProjectDocument | null = null
+  let projectLoadWarning: string | null = null
+  try {
+    const saved = window.localStorage.getItem(PROJECT_STORAGE_KEY)
+    if (saved) initialProject = parseGeometry3DProject(saved)
+  } catch (error) {
+    projectLoadWarning = error instanceof Error ? error.message : 'A saved project could not be loaded.'
+  }
+  let objects: readonly Geometry3DSceneObject[] = initialProject?.objects ?? []
+  let sectionLoop: readonly Point3[] | null = initialProject?.sectionLoop ?? null
   let history = createHistory<Geometry3DWorkspaceSnapshot>({ objects, sectionLoop })
-  let sequence = 0
+  let sequence = objects.reduce((maximum, object) => {
+    const match = /^solid-(\\d+)$/.exec(object.id)
+    return match ? Math.max(maximum, Number(match[1])) : maximum
+  }, 0)
   let active = true
   const toolButtons = new Map<Geometry3DTool, HTMLButtonElement>()
   const colorButtons = new Map<WorkspaceColor, HTMLButtonElement>()
@@ -576,6 +603,19 @@ export function mountGeometry3DWorkspace(
   function setStatus(message: string): void {
     statusText.textContent = message
     onStatusChange(message)
+  }
+
+  function persistProject(showStatus = false): boolean {
+    try {
+      const serialized = serializeGeometry3DProject(objects, sectionLoop)
+      window.localStorage.setItem(PROJECT_STORAGE_KEY, serialized)
+      if (showStatus) setStatus('Project saved on this device.')
+      return true
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'The project could not be saved.'
+      setStatus('Local save failed: ' + message)
+      return false
+    }
   }
 
   function updateButtons(): void {
@@ -740,6 +780,7 @@ export function mountGeometry3DWorkspace(
   function commit(next: readonly Geometry3DSceneObject[], nextSelection: string | null, message: string): void {
     objects = next.slice()
     history = pushHistory(history, { objects, sectionLoop })
+    persistProject()
     selectedId = nextSelection
     syncViewer()
     render()
@@ -749,6 +790,7 @@ export function mountGeometry3DWorkspace(
   function commitSection(nextSection: readonly Point3[] | null, message: string): void {
     sectionLoop = nextSection ? nextSection.map((point) => [...point] as Point3) : null
     history = pushHistory(history, { objects, sectionLoop })
+    persistProject()
     syncViewer()
     render()
     setStatus(message)
@@ -882,6 +924,7 @@ export function mountGeometry3DWorkspace(
     const snapshot = currentHistoryValue(history)
     objects = snapshot.objects
     sectionLoop = snapshot.sectionLoop
+    persistProject()
     selectedId = null
     syncViewer()
     render()
@@ -894,6 +937,7 @@ export function mountGeometry3DWorkspace(
     const snapshot = currentHistoryValue(history)
     objects = snapshot.objects
     sectionLoop = snapshot.sectionLoop
+    persistProject()
     selectedId = null
     syncViewer()
     render()
