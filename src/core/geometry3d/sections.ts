@@ -11,7 +11,6 @@ import {
   dotProduct3,
   distanceBetweenPoints3,
   normalizeVector3,
-  scaleVector3,
   subtractPoints3,
 } from './vector'
 import { measurePolyhedralMesh3 } from './measurements'
