@@ -7,6 +7,14 @@ import type {
   PolyhedralMesh3,
   Sphere3,
 } from '../core/geometry3d/types'
+import {
+  measureBox3,
+  measureCone3,
+  measureCylinder3,
+  measurePolyhedralMesh3,
+  measureSphere3,
+  objectTransformMatrix4,
+} from '../core/geometry3d'
 import type { Geometry3DSceneObject } from '../shared/geometry3dScene'
 
 export interface Geometry3DViewerController {
@@ -119,6 +127,23 @@ function createMesh(object: Geometry3DSceneObject): THREE.Mesh {
   const mesh = new THREE.Mesh(built.geometry, material)
   mesh.position.copy(built.position)
   mesh.quaternion.copy(built.quaternion)
+
+  const pivot = (() => {
+    switch (object.geometry.kind) {
+      case 'sphere3': return measureSphere3(object.geometry).centroid
+      case 'box3': return measureBox3(object.geometry).centroid
+      case 'cylinder3': return measureCylinder3(object.geometry).centroid
+      case 'cone3': return measureCone3(object.geometry).centroid
+      case 'polyhedral-mesh3': return measurePolyhedralMesh3(object.geometry).centroid
+    }
+  })()
+  const transform = objectTransformMatrix4(
+    pivot,
+    object.transform.translation,
+    object.transform.rotationRadians,
+    object.transform.uniformScale,
+  )
+  mesh.applyMatrix4(new THREE.Matrix4().fromArray(Array.from(transform)))
   mesh.name = object.name
   mesh.userData.geometryObjectId = object.id
   mesh.castShadow = true
