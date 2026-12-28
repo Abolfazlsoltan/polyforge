@@ -10,6 +10,7 @@ import {
   measureCylinder3,
   measurePolyhedralMesh3,
   measureSphere3,
+  IDENTITY_GEOMETRY3D_TRANSFORM,
   type Point3,
   type SolidPrimitive3,
 } from '../../core/geometry3d'
@@ -157,7 +158,18 @@ export function createGeometry3DObject(
     ...(['prism', 'pyramid'].includes(tool) ? { sideCount: parameters.sides } : {}),
   } as const
 
-  return { id, name, color, geometry, parameters: sourceParameters }
+  return {
+    id,
+    name,
+    color,
+    geometry,
+    parameters: sourceParameters,
+    transform: {
+      translation: [...IDENTITY_GEOMETRY3D_TRANSFORM.translation],
+      rotationRadians: [...IDENTITY_GEOMETRY3D_TRANSFORM.rotationRadians],
+      uniformScale: IDENTITY_GEOMETRY3D_TRANSFORM.uniformScale,
+    },
+  }
 }
 
 function formatNumber(value: number): string {
