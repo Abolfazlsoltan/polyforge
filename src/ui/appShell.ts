@@ -3,6 +3,9 @@ import { PLATONIC_SOLIDS } from '../core/polyhedra/platonicSolids'
 export interface AppShellElements {
   viewerHost: HTMLElement
   solidSelector: HTMLSelectElement
+  stageBadge: HTMLElement
+  workspaceHint: HTMLElement
+  footerStatus: HTMLElement
 }
 
 const STYLE_ID = 'polyforge-app-shell-styles'
@@ -123,6 +126,11 @@ function ensureStyles(): void {
       content: "";
     }
 
+    .pf-stage[data-state="error"]::before {
+      background: #f87171;
+      box-shadow: none;
+    }
+
     .pf-header-actions {
       display: flex;
       align-items: center;
@@ -158,6 +166,11 @@ function ensureStyles(): void {
       outline-offset: 2px;
     }
 
+    .pf-solid-select:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .pf-workspace {
       position: relative;
       min-width: 0;
@@ -173,6 +186,59 @@ function ensureStyles(): void {
       height: 100%;
       min-width: 0;
       min-height: 0;
+    }
+
+    .pf-viewer[data-state="error"] {
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background:
+        radial-gradient(ellipse at center, rgba(127, 29, 29, 0.16), transparent 68%),
+        #0b0f14;
+    }
+
+    .pf-viewer-error {
+      display: grid;
+      justify-items: start;
+      gap: 12px;
+      width: min(440px, 100%);
+      padding: 22px 22px 20px;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      border-radius: 16px;
+      background: rgba(15, 23, 32, 0.96);
+      color: #e7edf5;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .pf-viewer-error h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .pf-viewer-error p {
+      margin: 0;
+      color: #aab7c6;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .pf-viewer-error button {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid rgba(45, 212, 191, 0.4);
+      border-radius: 9px;
+      background: rgba(45, 212, 191, 0.12);
+      color: #99f6e4;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .pf-viewer-error button:focus-visible {
+      outline: 2px solid #5eead4;
+      outline-offset: 2px;
     }
 
     .pf-viewer canvas {
@@ -223,6 +289,10 @@ function ensureStyles(): void {
       border-radius: 50%;
       background: #5eead4;
       content: "";
+    }
+
+    .pf-footer__status[data-state="error"]::before {
+      background: #f87171;
     }
 
     body .pf-measure {
@@ -365,5 +435,5 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   shell.append(header, workspace, footer)
   root.replaceChildren(shell)
 
-  return { viewerHost, solidSelector }
+  return { viewerHost, solidSelector, stageBadge: stage, workspaceHint: hint, footerStatus: status }
 }
