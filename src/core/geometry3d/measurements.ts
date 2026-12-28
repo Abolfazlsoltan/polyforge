@@ -9,6 +9,7 @@ import {
   type Sphere3,
   type Vector3,
 } from './types'
+import { assertFinitePoint3 } from './vector'
 import {
   crossProduct3,
   distanceBetweenPoints3,
@@ -45,6 +46,7 @@ function triangleArea(first: Point3, second: Point3, third: Point3): number {
 }
 
 export function measureSphere3(sphere: Sphere3): SolidMeasurements3 {
+  assertFinitePoint3(sphere.center, 'Sphere center')
   if (!Number.isFinite(sphere.radius) || sphere.radius <= 0) {
     throw new Geometry3DError('Sphere radius must be finite and positive')
   }
@@ -56,6 +58,7 @@ export function measureSphere3(sphere: Sphere3): SolidMeasurements3 {
 }
 
 export function measureBox3(box: Box3): SolidMeasurements3 {
+  assertFinitePoint3(box.center, 'Box center')
   const [x, y, z] = box.size
   if ([x, y, z].some((value) => !Number.isFinite(value) || value <= 0)) {
     throw new Geometry3DError('Box dimensions must be finite and positive')
