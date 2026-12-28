@@ -831,17 +831,27 @@ export function mountDrawing2DWorkspace(
     for (const [entry, button] of toolButtons) {
       button.setAttribute('aria-pressed', entry === tool ? 'true' : 'false')
     }
-    const message = tool === 'triangle'
-      ? 'Tap three vertices to create a triangle.'
-      : tool === 'regular-polygon'
-        ? 'Drag from the polygon center to its circumradius.'
-        : tool === 'point'
-          ? 'Tap the canvas to place a point.'
-          : tool === 'select'
-            ? 'Tap an object to inspect it; Delete removes the selection.'
-            : tool === 'pan'
-              ? 'Drag to move the drawing. Pinch with two fingers to zoom.'
-              : 'Drag from the start point to the end point.'
+    const message = ['triangle', 'angle', 'arc', 'sector', 'angle-bisector'].includes(tool)
+      ? tool === 'triangle'
+        ? 'Tap three vertices: first, second, third.'
+        : tool === 'angle'
+          ? 'Tap the first point, angle vertex, then the second point.'
+          : tool === 'angle-bisector'
+            ? 'Tap the angle vertex first, then one point on each ray.'
+            : 'Tap the circle center, a start point, then an end point.'
+      : tool === 'regular-polygon' || tool === 'star-polygon'
+        ? 'Drag from the center to the circumradius; configure sides and star skip above.'
+        : ['tangent', 'parallel', 'perpendicular'].includes(tool)
+          ? 'Select a circle or line first, then tap the construction point.'
+          : tool === 'intersection'
+            ? 'Select the first line or circle, then tap a second supported object.'
+            : tool === 'point'
+              ? 'Tap the canvas to place a point.'
+              : tool === 'select'
+                ? 'Tap an object to inspect it; Delete removes the selection.'
+                : tool === 'pan'
+                  ? 'Drag to move the drawing. Pinch with two fingers to zoom.'
+                  : 'Drag from the start point to the end point.'
     setStatus(message)
   }
 
@@ -1252,6 +1262,151 @@ export function mountDrawing2DWorkspace(
     return Number.isInteger(value) && value >= 3 && value <= 512 ? value : 0
   }
 
+  function readStarStep(): number {
+    const value = Number(stepInput.value)
+    return Number.isInteger(value) && value >= 2 ? value : 0
+  }
+
+  function getLineGeometry(entity: DrawingEntity): ReturnType<typeof createLine2> | null {
+    if (entity.kind === 'line') return entity.geometry
+    if (entity.kind === 'segment') {
+      return createLine2(entity.geometry.start, [
+        entity.geometry.end[0] - entity.geometry.start[0],
+        entity.geometry.end[1] - entity.geometry.start[1],
+      ])
+    }
+    if (entity.kind === 'ray') {
+      return createLine2(entity.geometry.origin, entity.geometry.direction)
+    }
+    return null
+  }
+
+  function commitPointSet(points: readonly Point2[], message: string): void {
+    if (points.length === 0) {
+      setStatus(message, 'warning')
+      return
+    }
+    const created: DrawingEntity[] = points.map((point) => ({
+      id: nextId(),
+      kind: 'point',
+      geometry: createPoint2(point[0], point[1]),
+      color: activeColor,
+    }))
+    commit([...entities, ...created], created[0].id)
+    setStatus(message)
+  }
+
+  function commitThreePointConstruction(tool: DrawingTool, points: readonly Point2[]): void {
+    const [first, vertex, last] = points
+    try {
+      if (tool === 'triangle') {
+        pushEntity({ id: nextId(), kind: 'triangle', geometry: createTriangle2(first, vertex, last), color: activeColor })
+      } else if (tool === 'angle') {
+        pushEntity({ id: nextId(), kind: 'angle', geometry: createAngle2(first, vertex, last), color: activeColor })
+      } else if (tool === 'arc') {
+        pushEntity({
+          id: nextId(),
+          kind: 'arc',
+          geometry: createArc2(vertex, first, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
+          color: activeColor,
+        })
+      } else if (tool === 'sector') {
+        pushEntity({
+          id: nextId(),
+          kind: 'sector',
+          geometry: createSector2(vertex, first, last, directionSelect.value as 'counterclockwise' | 'clockwise'),
+          color: activeColor,
+        })
+      } else if (tool === 'angle-bisector') {
+        const ray = angleBisectorRay2(vertex, first, last)
+        pushEntity({ id: nextId(), kind: 'ray', geometry: ray, color: activeColor })
+      }
+      setStatus(tool.replace('-', ' ') + ' constructed.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Construction failed.', 'warning')
+    } finally {
+      pendingPoints = []
+    }
+  }
+
+  function commitClickConstruction(tool: DrawingTool, point: Point2, hitId: string | null): void {
+    try {
+      const selected = findEntity(selectedId)
+      if (tool === 'parallel' || tool === 'perpendicular') {
+        const line = selected ? getLineGeometry(selected) : null
+        if (!line) {
+          setStatus('Select a line, segment or ray first, then tap the construction point.', 'warning')
+          return
+        }
+        const geometry = tool === 'parallel'
+          ? parallelLineThrough(line, point)
+          : perpendicularLineThrough(line, point)
+        pushEntity({ id: nextId(), kind: 'line', geometry, color: activeColor })
+        return
+      }
+
+      if (tool === 'tangent') {
+        if (!selected || selected.kind !== 'circle') {
+          setStatus('Select a circle first, then tap the external or on-circle tangent point.', 'warning')
+          return
+        }
+        const result = tangentLinesFromPoint2(selected.geometry, point)
+        if (result.kind === 'none') {
+          setStatus('No real tangent exists from a point inside this circle.', 'warning')
+          return
+        }
+        const lines = result.lines.map((geometry) => ({
+          id: nextId(),
+          kind: 'line' as const,
+          geometry,
+          color: activeColor,
+        }))
+        commit([...entities, ...lines], lines[0].id)
+        setStatus(result.kind === 'one' ? 'Tangent at the selected point constructed.' : 'Both tangent lines constructed.')
+        return
+      }
+
+      if (tool === 'intersection') {
+        const second = findEntity(hitId)
+        if (!selected || !second || selected.id === second.id) {
+          setStatus('Select a first object, then tap a second line or circle.', 'warning')
+          return
+        }
+        const firstLine = getLineGeometry(selected)
+        const secondLine = getLineGeometry(second)
+        if (firstLine && secondLine) {
+          const result = intersectLines2(firstLine, secondLine)
+          if (result.kind === 'point') commitPointSet([result.point], 'Line intersection constructed.')
+          else setStatus(result.kind === 'parallel'
+            ? 'The selected lines are parallel and do not intersect.'
+            : 'The selected lines are coincident.', 'warning')
+          return
+        }
+        if (firstLine && second.kind === 'circle' || secondLine && selected.kind === 'circle') {
+          const line = firstLine ?? secondLine!
+          const circle = selected.kind === 'circle' ? selected.geometry : (second as Extract<DrawingEntity, {kind:'circle'}>).geometry
+          const result = intersectLineCircle2(line, circle)
+          if (result.kind === 'none') setStatus('The line does not intersect the circle.', 'warning')
+          else if (result.kind === 'coincident') setStatus('The line and circle are coincident.', 'warning')
+          else if (result.kind === 'tangent') commitPointSet([result.point], 'Tangent point constructed.')
+          else commitPointSet(result.points, 'Both line-circle intersection points constructed.')
+          return
+        }
+        if (selected.kind === 'circle' && second.kind === 'circle') {
+          const result = intersectCircles2(selected.geometry, second.geometry)
+          if (result.kind === 'none') setStatus('The circles do not intersect.', 'warning')
+          else if (result.kind === 'coincident') setStatus('The selected circles are coincident.', 'warning')
+          else if (result.kind === 'tangent') commitPointSet([result.point], 'Circle tangency point constructed.')
+          else commitPointSet(result.points, 'Both circle-circle intersection points constructed.')
+          return
+        }
+        setStatus('Intersection supports line-line, line-circle and circle-circle pairs.', 'warning')
+      }
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Construction failed.', 'warning')
+    }
+  }
+
   function addPoint(point: Point2): void {
     const geometry = createPoint2(point[0], point[1])
     pushEntity({ id: nextId(), kind: 'point', geometry, color: activeColor })
@@ -1280,6 +1435,19 @@ export function mountDrawing2DWorkspace(
           return
         }
         pushEntity({ id: nextId(), kind: 'polygon', geometry: createRegularPolygon2(start, distance(start, end), sideCount), color: activeColor })
+      } else if (tool === 'star-polygon') {
+        const sideCount = readSides()
+        const step = readStarStep()
+        if (!sideCount || !step) {
+          setStatus('Set star sides (5–512) and a valid skip step.', 'warning')
+          return
+        }
+        pushEntity({
+          id: nextId(),
+          kind: 'star-polygon',
+          geometry: createRegularStarPolygon2(start, distance(start, end), sideCount, step),
+          color: activeColor,
+        })
       }
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Geometry could not be created.', 'warning')
