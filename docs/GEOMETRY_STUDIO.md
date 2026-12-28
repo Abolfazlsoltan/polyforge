@@ -64,6 +64,21 @@ The proposed workspace includes:
 
 The PR adds automated tests for view transforms, responsive aspect ratio, snapping, pinch math, fit-to-view, and undo/redo. Browser interaction, physical Android gestures, accessibility with assistive technology, and visual review on a range of screen sizes remain external smoke-test gates. The 2D workspace does not yet provide freehand paths, arcs, layer management, constraints, drag-to-edit existing geometry, or a full parametric construction history.
 
+## 3D mathematics kernel implementation status
+
+The first renderer-independent 3D kernel is proposed in [PR #49](https://github.com/Abolfazlsoltan/polyforge/pull/49); it is not part of the default branch until merged.
+
+The proposed implementation includes:
+- 3D point/vector arithmetic, normalized lines/rays/segments, and planes.
+- Sphere, box, finite cylinder, and cone parameter models.
+- Closed indexed box, regular prism, and regular pyramid mesh builders.
+- Line/plane, ray/plane, segment/plane, plane/plane, and line/line relation classifications (including parallel, coincident, intersecting, and skew cases).
+- Sphere, box, cylinder, cone, and closed mesh measurements for area, volume, and centroid.
+- Column-major 4×4 matrix transforms for translation, rotation, scaling, composition, and pivot rotation.
+- Tests for exact reference cases, large translations, invalid inputs, mesh closure/winding, and transformations.
+
+The current kernel is renderer-independent and unit-neutral. Sphere/cylinder/cone remain analytic primitives; the box/prism/pyramid builders return indexed polygonal meshes suitable for future viewer/export adapters. The general 3D canvas, selection/editing UI, touch orbit controls, and interactive measurement inspector remain separate work.
+
 ## Delivery sequence
 
 1. **Mathematical kernel:** stable primitive types, constructions, measurements, tolerance policy, and tests.
