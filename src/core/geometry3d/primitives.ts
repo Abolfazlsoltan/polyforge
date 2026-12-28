@@ -14,7 +14,7 @@ import {
   type Sphere3,
   type Vector3,
 } from './types'
-import { distanceBetweenPoints3, normalizeVector3, subtractPoints3 } from './vector'
+import { assertFinitePoint3, distanceBetweenPoints3, normalizeVector3, subtractPoints3 } from './vector'
 
 function assertTolerance(tolerance: number): void {
   if (!Number.isFinite(tolerance) || tolerance <= 0) {
@@ -28,6 +28,7 @@ export function createLine3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): Line3 {
   assertTolerance(tolerance)
+  assertFinitePoint3(point, 'Line point')
   return { kind: 'line3', point: [...point] as Point3, direction: normalizeVector3(direction, tolerance) }
 }
 
@@ -45,6 +46,7 @@ export function createRay3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): Ray3 {
   assertTolerance(tolerance)
+  assertFinitePoint3(origin, 'Ray origin')
   return { kind: 'ray3', origin: [...origin] as Point3, direction: normalizeVector3(direction, tolerance) }
 }
 
@@ -66,6 +68,7 @@ export function createPlane3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): Plane3 {
   assertTolerance(tolerance)
+  assertFinitePoint3(point, 'Plane point')
   return { kind: 'plane3', point: [...point] as Point3, normal: normalizeVector3(normal, tolerance) }
 }
 
@@ -91,6 +94,7 @@ export function createSphere3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): Sphere3 {
   assertTolerance(tolerance)
+  assertFinitePoint3(center, 'Sphere center')
   if (!Number.isFinite(radius) || radius <= tolerance) {
     throw new Geometry3DError('Sphere radius must be finite and greater than tolerance')
   }
@@ -99,6 +103,7 @@ export function createSphere3(
 
 export function createBox3(center: Point3, size: Vector3, tolerance = DEFAULT_GEOMETRY3D_TOLERANCE): Box3 {
   assertTolerance(tolerance)
+  assertFinitePoint3(center, 'Box center')
   if (size.some((dimension) => !Number.isFinite(dimension) || dimension <= tolerance)) {
     throw new Geometry3DError('Box dimensions must be finite and greater than tolerance')
   }
@@ -141,6 +146,43 @@ export function createCone3(
   }
 }
 
+
+/** Convert an axis-aligned box into a closed indexed mesh with outward face winding. */
+export function createBoxMesh3(
+  id: string,
+  name: string,
+  box: Box3,
+): PolyhedralMesh3 {
+  const [width, height, depth] = box.size
+  if ([width, height, depth].some((value) => !Number.isFinite(value) || value <= 0)) {
+    throw new Geometry3DError('Box dimensions must be finite and positive')
+  }
+  assertFinitePoint3(box.center, 'Box center')
+  const x = width / 2
+  const y = height / 2
+  const z = depth / 2
+  const [cx, cy, cz] = box.center
+  const vertices: Point3[] = [
+    [cx - x, cy - y, cz - z],
+    [cx + x, cy - y, cz - z],
+    [cx + x, cy + y, cz - z],
+    [cx - x, cy + y, cz - z],
+    [cx - x, cy - y, cz + z],
+    [cx + x, cy - y, cz + z],
+    [cx + x, cy + y, cz + z],
+    [cx - x, cy + y, cz + z],
+  ]
+  const faces = [
+    [0, 3, 2, 1],
+    [4, 5, 6, 7],
+    [0, 1, 5, 4],
+    [1, 2, 6, 5],
+    [2, 3, 7, 6],
+    [3, 0, 4, 7],
+  ]
+  return { kind: 'polyhedral-mesh3', id, name, vertices, faces }
+}
+
 function orthonormalBasis(axis: Vector3, tolerance: number): readonly [Vector3, Vector3, Vector3] {
   const normal = normalizeVector3(axis, tolerance)
   const reference: Vector3 = Math.abs(normal[0]) < 0.8 ? [1, 0, 0] : [0, 1, 0]
@@ -179,6 +221,7 @@ export function createRegularPrismMesh3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): PolyhedralMesh3 {
   assertTolerance(tolerance)
+  assertFinitePoint3(baseCenter, 'Prism base center')
   if (!Number.isInteger(sideCount) || sideCount < 3 || sideCount > 512) {
     throw new Geometry3DError('A regular prism needs an integer side count from 3 to 512')
   }
@@ -224,6 +267,7 @@ export function createRegularPyramidMesh3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): PolyhedralMesh3 {
   assertTolerance(tolerance)
+  assertFinitePoint3(baseCenter, 'Pyramid base center')
   if (!Number.isInteger(sideCount) || sideCount < 3 || sideCount > 512) {
     throw new Geometry3DError('A regular pyramid needs an integer side count from 3 to 512')
   }
