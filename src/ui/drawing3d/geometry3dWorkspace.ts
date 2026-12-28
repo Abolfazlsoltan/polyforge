@@ -317,6 +317,31 @@ function ensureStyles(): void {
       line-height: 1.65;
     }
     .pf-g3d__metrics { margin: 0; }
+    .pf-g3d__transform-panel {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .pf-g3d__transform-title {
+      margin: 0;
+      color: #cbd9e7;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pf-g3d__transform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .pf-g3d__transform-grid .pf-g3d__param {
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .pf-g3d__transform-grid .pf-g3d__input {
+      width: 64px;
+    }
     .pf-g3d__metric {
       display: flex;
       justify-content: space-between;
@@ -386,6 +411,7 @@ function ensureStyles(): void {
       }
       .pf-g3d__title { margin-bottom: 5px; font-size: 13px; }
       .pf-g3d__metric { padding: 5px 0; font-size: 9px; }
+      .pf-g3d__transform-grid .pf-g3d__input { width: 54px; }
       .pf-g3d__note { display: none; }
       .pf-g3d__toolbar { gap: 5px; padding: 6px; }
       .pf-g3d__group { gap: 4px; padding-right: 5px; }
@@ -588,7 +614,44 @@ export function mountGeometry3DWorkspace(
     }
     const centerNote = makeElement('p', 'pf-g3d__note')
     centerNote.textContent = 'Object id: ' + selected.id + '. Select a swatch to change its display color.'
-    inspector.append(metrics, centerNote)
+
+    const transformPanel = makeElement('section', 'pf-g3d__transform-panel')
+    transformPanel.appendChild(makeElement('h3', 'pf-g3d__transform-title', 'Position · Rotation · Scale'))
+    const transformGrid = makeElement('div', 'pf-g3d__transform-grid')
+    const transformInputs = [
+      createNumberInput('Move X', selected.transform.translation[0]),
+      createNumberInput('Move Y', selected.transform.translation[1]),
+      createNumberInput('Move Z', selected.transform.translation[2]),
+      createNumberInput('Rotate X°', selected.transform.rotationRadians[0] * 180 / Math.PI),
+      createNumberInput('Rotate Y°', selected.transform.rotationRadians[1] * 180 / Math.PI),
+      createNumberInput('Rotate Z°', selected.transform.rotationRadians[2] * 180 / Math.PI),
+      createNumberInput('Scale ×', selected.transform.uniformScale),
+    ]
+    for (const field of transformInputs) transformGrid.appendChild(field.wrapper)
+    const applyTransformButton = makeButton('Apply transform', 'Apply position, rotation and uniform scale to the selected object', 'pf-g3d__button--primary')
+    applyTransformButton.addEventListener('click', () => {
+      try {
+        const values = transformInputs.map((field) => Number(field.input.value))
+        if (values.some((value) => !Number.isFinite(value))) {
+          throw new RangeError('All transform values must be finite numbers.')
+        }
+        if (values[6] <= 0) throw new RangeError('Uniform scale must be greater than zero.')
+        const updated: Geometry3DSceneObject = {
+          ...selected,
+          transform: {
+            translation: [values[0], values[1], values[2]],
+            rotationRadians: [values[3], values[4], values[5]].map((value) => value * Math.PI / 180) as [number, number, number],
+            uniformScale: values[6],
+          },
+        }
+        const next = objects.map((object) => object.id === selected.id ? updated : object)
+        commit(next, selected.id, '3D transform applied. Undo is available.')
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : 'The 3D transform could not be applied.')
+      }
+    })
+    transformPanel.append(transformGrid, applyTransformButton)
+    inspector.append(metrics, centerNote, transformPanel)
   }
 
   function render(): void {
