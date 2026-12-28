@@ -46,8 +46,8 @@ describe('Geometry Studio 3D primitive model', () => {
     }, '#fbbf24')
     assert.equal(cylinder.geometry.kind, 'cylinder3')
     if (cylinder.geometry.kind !== 'cylinder3') throw new Error('Expected cylinder')
-    assert.deepEqual(cylinder.geometry.start, [0, 0, 2])
-    assert.deepEqual(cylinder.geometry.end, [0, 0, 8])
+    assert.deepEqual(cylinder.geometry.start, [0, 2, 5])
+    assert.deepEqual(cylinder.geometry.end, [0, 8, 5])
     assert.equal(measureGeometry3DObject(cylinder).find(item => item.label === 'Height')?.value, '6 units')
 
     const cone = createGeometry3DObject('c1', 'cone3', {
@@ -58,8 +58,8 @@ describe('Geometry Studio 3D primitive model', () => {
     }, '#c084fc')
     assert.equal(cone.geometry.kind, 'cone3')
     if (cone.geometry.kind !== 'cone3') throw new Error('Expected cone')
-    assert.deepEqual(cone.geometry.baseCenter, [1, 2, 1])
-    assert.deepEqual(cone.geometry.apex, [1, 2, 5])
+    assert.deepEqual(cone.geometry.baseCenter, [1, 0, 3])
+    assert.deepEqual(cone.geometry.apex, [1, 4, 3])
   })
 
   it('creates closed regular prism and pyramid meshes', () => {
