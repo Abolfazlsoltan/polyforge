@@ -11,6 +11,8 @@ import {
   type Vector2,
 } from './types'
 
+export const MAX_POLYGON_VERTICES = 512
+
 function assertTolerance(tolerance: number): void {
   if (!Number.isFinite(tolerance) || tolerance <= 0) {
     throw new Geometry2DError('Tolerance must be a finite positive number')
@@ -204,6 +206,9 @@ function validatePolygonVertices(
   if (input.length < 3) {
     throw new Geometry2DError('A polygon needs at least three vertices')
   }
+  if (input.length > MAX_POLYGON_VERTICES) {
+    throw new Geometry2DError('A polygon cannot exceed ' + MAX_POLYGON_VERTICES + ' vertices')
+  }
 
   const vertices = input.map((point, index) => {
     assertPoint(point, 'Polygon vertex ' + index)
@@ -293,8 +298,8 @@ export function createRegularPolygon2(
   if (!Number.isFinite(circumradius) || circumradius <= tolerance) {
     throw new Geometry2DError('Circumradius must be finite and greater than tolerance')
   }
-  if (!Number.isInteger(vertexCount) || vertexCount < 3 || vertexCount > 10000) {
-    throw new Geometry2DError('A regular polygon needs an integer vertex count from 3 to 10000')
+  if (!Number.isInteger(vertexCount) || vertexCount < 3 || vertexCount > MAX_POLYGON_VERTICES) {
+    throw new Geometry2DError('A regular polygon needs an integer vertex count from 3 to ' + MAX_POLYGON_VERTICES + '')
   }
   if (!Number.isFinite(rotationRadians)) {
     throw new Geometry2DError('Polygon rotation must be finite')
