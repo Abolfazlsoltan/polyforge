@@ -544,7 +544,17 @@ export function mountDrawing2DWorkspace(
   stepInput.value = '2'
   stepInput.setAttribute('aria-label', 'Star polygon vertex skip step')
   stepLabel.appendChild(stepInput)
-  snapGroup.append(snapLabel, sidesLabel, stepLabel)
+
+  const directionLabel = html('label', 'pf-draw2d__number-label', 'Sweep')
+  const directionSelect = html('select', 'pf-draw2d__number')
+  directionSelect.setAttribute('aria-label', 'Arc and sector sweep direction')
+  const ccwOption = html('option', undefined, 'CCW')
+  ccwOption.value = 'counterclockwise'
+  const cwOption = html('option', undefined, 'CW')
+  cwOption.value = 'clockwise'
+  directionSelect.append(ccwOption, cwOption)
+  directionLabel.appendChild(directionSelect)
+  snapGroup.append(snapLabel, sidesLabel, stepLabel, directionLabel)
 
   const colorGroup = html('div', 'pf-draw2d__toolbar-group')
   colorGroup.setAttribute('role', 'group')
