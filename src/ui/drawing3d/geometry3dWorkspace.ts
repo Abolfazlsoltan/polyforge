@@ -17,7 +17,7 @@ import {
 } from './geometry3dModel'
 import type { Geometry3DSceneObject } from '../../shared/geometry3dScene'
 import { createPlane3, measurePolyhedralMesh3, objectTransformMatrix4, sectionPolyhedralMesh3, transformPoint3 } from '../../core/geometry3d'
-import type { Point3 } from '../../core/geometry3d/types'
+import type { Point3, PolyhedralMesh3 } from '../../core/geometry3d/types'
 import {
   parseGeometry3DProject,
   serializeGeometry3DProject,
@@ -706,6 +706,7 @@ export function mountGeometry3DWorkspace(
     transformPanel.append(transformGrid, applyTransformButton)
 
     if (selected.geometry.kind === 'polyhedral-mesh3') {
+      const selectedMesh = selected.geometry
       const sectionPanel = makeElement('section', 'pf-g3d__transform-panel')
       sectionPanel.appendChild(makeElement('h3', 'pf-g3d__transform-title', 'Plane section'))
       const sectionControls = makeElement('div', 'pf-g3d__transform-grid')
@@ -731,7 +732,7 @@ export function mountGeometry3DWorkspace(
           return
         }
         try {
-          const mesh = selected.geometry
+          const mesh = selectedMesh
           const pivot = measurePolyhedralMesh3(mesh).centroid
           const matrix = objectTransformMatrix4(
             pivot,
@@ -739,9 +740,9 @@ export function mountGeometry3DWorkspace(
             selected.transform.rotationRadians,
             selected.transform.uniformScale,
           )
-          const worldMesh = {
+          const worldMesh: PolyhedralMesh3 = {
             ...mesh,
-            vertices: mesh.vertices.map((point) => transformPoint3(point, matrix)),
+            vertices: mesh.vertices.map((point: Point3) => transformPoint3(point, matrix)),
           }
           const axis = axisSelect.value
           const plane = axis === 'x'
@@ -751,7 +752,7 @@ export function mountGeometry3DWorkspace(
               : createPlane3([0, offset, 0], [0, 1, 0])
           const result = sectionPolyhedralMesh3(worldMesh, plane)
           if (result.kind === 'none') {
-            setStatus('The selected plane does not intersect this object.',)
+            setStatus('The selected plane does not intersect this object.')
             return
           }
           commitSection(result.points, result.kind === 'loop'
