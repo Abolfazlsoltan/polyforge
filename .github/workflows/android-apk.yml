@@ -67,6 +67,7 @@ jobs:
           import binascii
           import io
           import os
+          import re
           import stat
           import zipfile
           from pathlib import Path, PurePosixPath
@@ -133,6 +134,14 @@ jobs:
               raise SystemExit("Signing bundle is missing: " + ", ".join(missing))
           if properties["storeFile"] != "app/polyforge-release.keystore":
               raise SystemExit("Signing bundle contains an unexpected keystore path.")
+          if properties["keyAlias"] != "polyforge-release":
+              raise SystemExit("The signing bundle must use the generated polyforge-release alias.")
+          for name in ("storePassword", "keyPassword"):
+              if not re.fullmatch(r"[0-9a-f]{64}", properties[name]):
+                  raise SystemExit(
+                      "Signing passwords must use the 64-character lowercase hexadecimal format "
+                      "of the generated bundle."
+                  )
 
           android_dir = Path("android")
           keystore_path = android_dir / "app" / "polyforge-release.keystore"
