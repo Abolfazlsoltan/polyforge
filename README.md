@@ -24,7 +24,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The default branch currently contains a Vite + TypeScript + Three.js explorer for the five Platonic solids, face/edge/vertex selection, live measurements, and a tested unfolding/glue-tab/dimensioned-SVG core. The Geometry Studio expansion is tracked in [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md). A renderer-independent 2D mathematics kernel is proposed in PR #44; this does not yet include a 2D drawing canvas or general 3D primitive editor.
+The default branch currently contains a Vite + TypeScript + Three.js explorer for the five Platonic solids, face/edge/vertex selection, live measurements, and a tested unfolding/glue-tab/dimensioned-SVG core. The Geometry Studio expansion is tracked in [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md). A renderer-independent 2D mathematics kernel is proposed in PR #45; this does not yet include a 2D drawing canvas or general 3D primitive editor.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -43,7 +43,7 @@ The default branch currently contains a Vite + TypeScript + Three.js explorer fo
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
 | Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
 | Interactive 2D net preview | Planned / under active development | Existing draft PR #31 and its newer continuation are being reconciled with current main; browser/touch testing remains |
-| General 2D geometry kernel | In review | PR #44 adds renderer-independent primitives, constructions, intersections, measurements, and test coverage |
+| General 2D geometry kernel | In review | PR #45 adds renderer-independent primitives, constructions, intersections, measurements, and test coverage |
 | General 2D drawing workspace | Planned | Touch-first canvas, snapping, selection, layers, and undo/redo |
 | General 3D geometry workspace | Planned | Common primitives, transforms, sections, and live measurements |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
@@ -88,7 +88,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the persistent `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, intersections, polygon/circle/triangle measurements, polyhedron measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the persistent `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
 
 ## Roadmap
 
