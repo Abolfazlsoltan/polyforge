@@ -40,8 +40,8 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
 | Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
-| Interactive 2D net preview | Planned | Phase 2 follow-up |
-| STL export (core) | In progress | Validated ASCII STL serializer on feat/core-stl-export; UI and downstream tool validation remain open |
+| Interactive 2D net preview | Planned | Phase 2 follow-up (open PR #31) |
+| STL export (core) | Implemented on branch | Validated ASCII STL serializer with manifold checks on feat/core-stl-export; UI integration and downstream validation remain open |
 | 3MF export | Planned | Phase 3; format validation and library selection remain future work |
 | Save/load, localization, and release polish | Planned | Phase 4 |
 
@@ -107,7 +107,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states, short in-app help, browser/WebGL interaction checks, and physical Android smoke testing. Phase 2 now includes the unfolding core, glue tabs, and SVG output; an interactive 2D preview remains future work. A validated ASCII STL core serializer is in progress on the `feat/core-stl-export` branch. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. Remaining release gates: empty/error states, short in-app help, browser/WebGL interaction checks, and physical Android smoke testing. Phase 2 now includes the unfolding core, glue tabs, and SVG output; an interactive 2D preview remains future work (see open PR #31). A validated ASCII STL core serializer is available on the `feat/core-stl-export` branch. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
