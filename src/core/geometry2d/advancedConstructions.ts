@@ -279,8 +279,14 @@ export function tangentLineAtPoint2(
 }
 
 export function measureArc2(arc: Arc2): ArcMeasurements2 {
-  if (!Number.isFinite(arc.radius) || arc.radius <= 0 || !Number.isFinite(arc.sweepRadians)) {
-    throw new Geometry2DError('Arc must have a positive radius and finite sweep')
+  if (
+    !Number.isFinite(arc.radius) ||
+    arc.radius <= 0 ||
+    !Number.isFinite(arc.sweepRadians) ||
+    Math.abs(arc.sweepRadians) <= DEFAULT_GEOMETRY_TOLERANCE ||
+    Math.abs(arc.sweepRadians) >= Math.PI * 2
+  ) {
+    throw new Geometry2DError('Arc must have a positive radius and a finite non-zero sweep smaller than a full circle')
   }
   return {
     radius: arc.radius,
@@ -291,8 +297,14 @@ export function measureArc2(arc: Arc2): ArcMeasurements2 {
 }
 
 export function measureSector2(sector: Sector2): SectorMeasurements2 {
-  if (!Number.isFinite(sector.radius) || sector.radius <= 0 || !Number.isFinite(sector.sweepRadians)) {
-    throw new Geometry2DError('Sector must have a positive radius and finite sweep')
+  if (
+    !Number.isFinite(sector.radius) ||
+    sector.radius <= 0 ||
+    !Number.isFinite(sector.sweepRadians) ||
+    Math.abs(sector.sweepRadians) <= DEFAULT_GEOMETRY_TOLERANCE ||
+    Math.abs(sector.sweepRadians) >= Math.PI * 2
+  ) {
+    throw new Geometry2DError('Sector must have a positive radius and a finite non-zero sweep smaller than a full circle')
   }
   const sweep = Math.abs(sector.sweepRadians)
   return {
@@ -306,7 +318,18 @@ export function measureSector2(sector: Sector2): SectorMeasurements2 {
 }
 
 export function measureStarPolygon2(star: StarPolygon2): StarPolygonMeasurements2 {
-  if (star.vertices.length !== star.sideCount || star.sideCount < 5 || star.step < 2) {
+  if (
+    star.vertices.length !== star.sideCount ||
+    !Number.isInteger(star.sideCount) ||
+    star.sideCount < 5 ||
+    star.sideCount > MAX_POLYGON_VERTICES ||
+    !Number.isInteger(star.step) ||
+    star.step < 2 ||
+    star.step >= star.sideCount / 2 ||
+    gcd(star.sideCount, star.step) !== 1 ||
+    !Number.isFinite(star.center[0]) ||
+    !Number.isFinite(star.center[1])
+  ) {
     throw new Geometry2DError('Star polygon metadata is inconsistent')
   }
   let perimeter = 0
@@ -314,8 +337,20 @@ export function measureStarPolygon2(star: StarPolygon2): StarPolygonMeasurements
   for (let index = 0; index < star.vertices.length; index += 1) {
     const current = star.vertices[index]
     const next = star.vertices[(index + 1) % star.vertices.length]
+    if (
+      !Number.isFinite(current[0]) ||
+      !Number.isFinite(current[1]) ||
+      !Number.isFinite(next[0]) ||
+      !Number.isFinite(next[1])
+    ) {
+      throw new Geometry2DError('Star polygon vertices must be finite')
+    }
     perimeter += distance(current, next)
-    twiceArea += current[0] * next[1] - next[0] * current[1]
+    const localX = current[0] - star.center[0]
+    const localY = current[1] - star.center[1]
+    const nextX = next[0] - star.center[0]
+    const nextY = next[1] - star.center[1]
+    twiceArea += localX * nextY - nextX * localY
   }
   return {
     vertexCount: star.sideCount,
