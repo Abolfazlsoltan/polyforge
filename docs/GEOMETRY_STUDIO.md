@@ -66,9 +66,9 @@ The workspace includes automated tests for view transforms, responsive aspect ra
 
 ## 3D mathematics kernel implementation status
 
-The first renderer-independent 3D kernel is proposed in [PR #49](https://github.com/Abolfazlsoltan/polyforge/pull/49); it is not part of the default branch until merged.
+The first renderer-independent 3D kernel was merged in [PR #49](https://github.com/Abolfazlsoltan/polyforge/pull/49).
 
-The proposed implementation includes:
+The merged implementation includes:
 - 3D point/vector arithmetic, normalized lines/rays/segments, and planes.
 - Sphere, box, finite cylinder, and cone parameter models.
 - Closed indexed box, regular prism, and regular pyramid mesh builders.
@@ -77,7 +77,7 @@ The proposed implementation includes:
 - Column-major 4×4 matrix transforms for translation, rotation, scaling, composition, and pivot rotation.
 - Tests for exact reference cases, large translations, invalid inputs, mesh closure/winding, and transformations.
 
-The current kernel is renderer-independent and unit-neutral. Sphere/cylinder/cone remain analytic primitives; the box/prism/pyramid builders return indexed polygonal meshes suitable for future viewer/export adapters. The general 3D canvas, selection/editing UI, touch orbit controls, and interactive measurement inspector remain separate work.
+The merged kernel is renderer-independent and unit-neutral. Sphere/cylinder/cone remain analytic primitives; the box/prism/pyramid builders return indexed polygonal meshes suitable for future viewer/export adapters. The general 3D canvas, selection/editing UI, touch orbit controls, and interactive measurement inspector remain separate work.
 
 ## Delivery sequence
 
