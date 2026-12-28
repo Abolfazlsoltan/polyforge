@@ -651,6 +651,11 @@ export function mountGeometry3DWorkspace(
         makeElement('p', 'pf-g3d__empty-copy', 'Create a solid and tap it in the scene to inspect its exact dimensions, surface area, volume and centroid.'),
         makeElement('p', 'pf-g3d__note', 'Coordinates are unit-neutral. All measurements use the geometric model, not the rendered pixels.'),
       )
+      if (sectionLoop) {
+        const clearSection = makeButton('Clear section', 'Remove the current section overlay')
+        clearSection.addEventListener('click', () => commitSection(null, 'Section overlay removed. Undo is available.'))
+        inspector.appendChild(clearSection)
+      }
       return
     }
 
