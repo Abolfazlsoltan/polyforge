@@ -741,6 +741,7 @@ export function mountGeometry3DWorkspace(
     if (!active) return
     const target = event.target
     if (
+      target instanceof HTMLButtonElement ||
       target instanceof HTMLInputElement ||
       target instanceof HTMLTextAreaElement ||
       target instanceof HTMLSelectElement ||
