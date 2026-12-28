@@ -35,6 +35,7 @@ The repository contains a Vite + TypeScript + Three.js geometry explorer for all
 | Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
+| Signed Android release workflow | Implemented | Uses a persistent keystore from one protected secret; main builds and version tags publish signed pre-releases; first signed run must verify the secret |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
 | In-app help panel | Done | PR #39 merged; keyboard-accessible guide covers navigation, selection, live measurements, and Escape dismissal |
 | WebGL startup error state | Done | PR #34 merged; accessible recovery panel, disabled solid controls, no measurements panel; focused UI test |
@@ -54,6 +55,7 @@ A successful debug APK build proves that the current code can be packaged. It do
 - **Language:** TypeScript
 - **Build/dev server:** Vite
 - **Android packaging:** Capacitor 9 (reproducible debug APK workflow merged in PR #12)
+- **Android release signing:** persistent-key Release APKs with direct GitHub Release downloads; see [Android APK builds and releases](docs/ANDROID_RELEASES.md)
 - **Geometry algorithms:** renderer-independent modules under `src/core`
 - **Exports:** SVG, STL, and 3MF are planned; each format requires validation
 
@@ -84,7 +86,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android debug workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. CI creates a debug APK artifact; installation and physical-device tests remain outstanding. Debug builds are for testing, not production release.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers measurements, canonical geometry conversion, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the persistent `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
 
 ## Roadmap
 
