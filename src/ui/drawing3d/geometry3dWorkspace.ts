@@ -659,6 +659,70 @@ export function mountGeometry3DWorkspace(
       }
     })
     transformPanel.append(transformGrid, applyTransformButton)
+
+    if (selected.geometry.kind === 'polyhedral-mesh3') {
+      const sectionPanel = makeElement('section', 'pf-g3d__transform-panel')
+      sectionPanel.appendChild(makeElement('h3', 'pf-g3d__transform-title', 'Plane section'))
+      const sectionControls = makeElement('div', 'pf-g3d__transform-grid')
+      const axisLabel = makeElement('label', 'pf-g3d__param')
+      axisLabel.appendChild(makeElement('span', undefined, 'Normal'))
+      const axisSelect = makeElement('select', 'pf-g3d__input')
+      for (const axis of ['X', 'Y', 'Z']) {
+        const option = makeElement('option', undefined, axis)
+        option.value = axis.toLowerCase()
+        axisSelect.appendChild(option)
+      }
+      axisSelect.value = 'y'
+      axisLabel.appendChild(axisSelect)
+      const offsetField = createNumberInput('Offset', 0)
+      sectionControls.append(axisLabel, offsetField.wrapper)
+      const createSectionButton = makeButton('Create section', 'Calculate the selected mesh section', 'pf-g3d__button--primary')
+      const clearSectionButton = makeButton('Clear section', 'Remove the current section overlay')
+      clearSectionButton.disabled = sectionLoop === null
+      createSectionButton.addEventListener('click', () => {
+        const offset = Number(offsetField.input.value)
+        if (!Number.isFinite(offset)) {
+          setStatus('Section offset must be a finite number.')
+          return
+        }
+        try {
+          const mesh = selected.geometry
+          const pivot = measurePolyhedralMesh3(mesh).centroid
+          const matrix = objectTransformMatrix4(
+            pivot,
+            selected.transform.translation,
+            selected.transform.rotationRadians,
+            selected.transform.uniformScale,
+          )
+          const worldMesh = {
+            ...mesh,
+            vertices: mesh.vertices.map((point) => transformPoint3(point, matrix)),
+          }
+          const axis = axisSelect.value
+          const plane = axis === 'x'
+            ? createPlane3([offset, 0, 0], [1, 0, 0])
+            : axis === 'z'
+              ? createPlane3([0, 0, offset], [0, 0, 1])
+              : createPlane3([0, offset, 0], [0, 1, 0])
+          const result = sectionPolyhedralMesh3(worldMesh, plane)
+          if (result.kind === 'none') {
+            setStatus('The selected plane does not intersect this object.',)
+            return
+          }
+          commitSection(result.points, result.kind === 'loop'
+            ? 'Closed section loop created (' + result.points.length + ' vertices). Undo is available.'
+            : 'Tangent section contact created. Undo is available.')
+        } catch (error) {
+          setStatus(error instanceof Error ? error.message : 'The section could not be calculated.')
+        }
+      })
+      clearSectionButton.addEventListener('click', () => {
+        if (sectionLoop) commitSection(null, 'Section overlay removed. Undo is available.')
+      })
+      sectionPanel.append(sectionControls, createSectionButton, clearSectionButton)
+      inspector.append(sectionPanel)
+    }
+
     inspector.append(metrics, centerNote, transformPanel)
   }
 
