@@ -40,7 +40,10 @@ src/
 Do not create empty folders just to match this diagram. Add a module when its first real task is implemented.
 
 ## Dependency rules
-- `core` must not import Three.js, browser globals, DOM APIs, or UI packages.\n- `core/geometry2d` owns coordinate math, primitives, intersections, constructions, and measurements; renderers adapt these contracts without changing their meaning.\n- Keep 2D world coordinates Cartesian (+X right, +Y up) and internal angles in radians; invert screen Y only in the rendering adapter.\n- Geometry is unit-neutral until a document/unit layer is introduced. Tolerances must be explicit and calculations must not silently round values.
+- `core` must not import Three.js, browser globals, DOM APIs, or UI packages.
+- `core/geometry2d` owns coordinate math, primitives, intersections, constructions, and measurements; renderers adapt these contracts without changing their meaning.
+- Keep 2D world coordinates Cartesian (+X right, +Y up) and internal angles in radians; invert screen Y only in the rendering adapter.
+- Geometry is unit-neutral until a document/unit layer is introduced. Tolerances must be explicit and calculations must not silently round values.
 - `viewer` may depend on `core` and Three.js; it owns all geometry conversion and rendering.
 - `ui` may call application/viewer interfaces but must not duplicate geometry algorithms.
 - Export algorithms should consume canonical/core data, not scrape meshes from the rendered scene.
