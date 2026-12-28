@@ -6,7 +6,7 @@ PolyForge builds an unsigned debug APK for pull requests. Trusted pushes to `mai
 
 Create one repository Actions secret with this exact name:
 
-`POLYFORGE`
+`POLYFORGE_ANDROID_SIGNING_BUNDLE`
 
 Its value must be a JSON object (plain JSON or Base64-encoded JSON) with these four fields:
 
