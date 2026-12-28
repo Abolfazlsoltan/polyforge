@@ -1,6 +1,7 @@
 import {
   DEFAULT_GEOMETRY_TOLERANCE,
   Geometry2DError,
+  MAX_POLYGON_VERTICES,
   type Circle2,
   type Point2,
   type Polygonal2,
@@ -157,7 +158,14 @@ export function measurePolygon2(
   }
 
   const signedArea = twiceArea / 2
-  if (Math.abs(signedArea) <= tolerance) {
+  const xs = vertices.map((point) => point[0])
+  const ys = vertices.map((point) => point[1])
+  const scale = Math.max(
+    tolerance,
+    Math.max(...xs) - Math.min(...xs),
+    Math.max(...ys) - Math.min(...ys),
+  )
+  if (Math.abs(signedArea) <= tolerance * scale) {
     throw new Geometry2DError('Polygon area is too small to measure')
   }
   const centroidDenominator = 6 * signedArea
@@ -241,8 +249,8 @@ export function measureRegularPolygon2(
   vertexCount: number,
   circumradius: number,
 ): RegularPolygonMeasurements2 {
-  if (!Number.isInteger(vertexCount) || vertexCount < 3 || vertexCount > 10000) {
-    throw new Geometry2DError('A regular polygon needs an integer vertex count from 3 to 10000')
+  if (!Number.isInteger(vertexCount) || vertexCount < 3 || vertexCount > MAX_POLYGON_VERTICES) {
+    throw new Geometry2DError('A regular polygon needs an integer vertex count from 3 to ' + MAX_POLYGON_VERTICES)
   }
   if (!Number.isFinite(circumradius) || circumradius <= 0) {
     throw new Geometry2DError('Circumradius must be finite and positive')
