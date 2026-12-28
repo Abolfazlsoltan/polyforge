@@ -126,7 +126,7 @@ jobs:
               "keyPassword": key_password,
           }
           (android_dir / "keystore.properties").write_text(
-              "\\n".join(f"{key}={escape_property(value)}" for key, value in properties.items()) + "\\n",
+              "\n".join(f"{key}={escape_property(value)}" for key, value in properties.items()) + "\n",
               encoding="utf-8",
           )
 
