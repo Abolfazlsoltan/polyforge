@@ -161,6 +161,12 @@ export function createGeometry3DObject(
 }
 
 function formatNumber(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  if (value === 0) return '0'
+  const magnitude = Math.abs(value)
+  if (magnitude < 0.001 || magnitude >= 1e9) {
+    return value.toExponential(3)
+  }
   return value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 }
 
