@@ -1232,8 +1232,8 @@ export function mountDrawing2DWorkspace(
       drag.endWorld = snap(currentWorldPoint(screen))
     }
 
-    pointerPosition = snap(currentWorldPoint(screen))
-    coordinatesText.textContent = 'x: ' + format(pointerPosition[0]) + ' · y: ' + format(pointerPosition[1])
+    const worldPointer = snap(currentWorldPoint(screen))
+    coordinatesText.textContent = 'x: ' + format(worldPointer[0]) + ' · y: ' + format(worldPointer[1])
     renderCanvas()
   })
 
