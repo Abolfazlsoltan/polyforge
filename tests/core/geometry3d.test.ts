@@ -34,8 +34,8 @@ import {
   measureCylinder3,
   measurePolyhedralMesh3,
   measureSphere3,
-  sectionPolyhedralMesh3,
 } from '../../src/core/geometry3d/measurements'
+import { sectionPolyhedralMesh3 } from '../../src/core/geometry3d/sections'
 import {
   composeTransforms3,
   identityMatrix4,
