@@ -40,12 +40,12 @@ The interface target is a compact command bar, grouped tool rail, central canvas
 3. **Advanced 2D constructions — merged in PR #57 (Issue #54 closed):** arcs, sectors, angle marks, star polygons, tangents, perpendicular/parallel construction, angle bisectors, and intersection tools.
 4. **3D mathematical kernel — merged in PR #49 (Issue #48 closed):** 3D vectors, analytic primitives, indexed meshes, intersections, transformations, and measurements.
 5. **3D workbench — merged in PR #52 (Issue #51 closed):** general solid primitives, editable dimensions, touch orbit controls, selection, recoloring, deletion, undo/redo, and a measurement inspector.
-6. **3D transforms, sections and project documents — Issue #58:** pivoted transforms, closed mesh section loops, local autosave, and validated JSON import/export.
-7. **Parametric mathematics:** formulas, named dimensions, dependent constructions, units, and reusable templates.
+6. **3D transforms, sections and project documents — merged in PR #59 (Issue #58 closed):** pivoted transforms, closed mesh section loops, local autosave, and validated JSON import/export.
+7. **Boolean solids and parametric mathematics — Issue #60:** union/intersection/difference for supported closed solids, named dimensions, dependent constructions, units, and deterministic constraints.
 8. **Fabrication and project continuity:** preserve net generation and add validated mesh formats, printability feedback, project save/load, and shareable documents.
 9. **Product readiness:** Persian/RTL and English/LTR, accessibility, mobile performance, browser/Android interaction testing, and release automation.
 
-The 2D mathematics kernel and first touch-first drawing canvas (PR #47) are merged. Advanced constructions were merged in PR #57. The general 3D modeling workspace (PR #52) is also merged. The renderer-independent 3D mathematics kernel (PR #49) is also merged. Browser/device touch testing remains outstanding. The general 3D workbench is now present. Pivoted transforms, mesh section analysis, and local project documents are in development under Issue #58; Boolean solid operations and constraint solving remain future tracks. Each workspace has separate acceptance criteria and must be validated end-to-end before being called complete.
+The 2D mathematics kernel and first touch-first drawing canvas (PR #47) are merged. Advanced constructions were merged in PR #57. The general 3D modeling workspace (PR #52) is also merged. The renderer-independent 3D mathematics kernel (PR #49) is also merged. Browser/device touch testing remains outstanding. The general 3D workbench is now present. Pivoted transforms, mesh section analysis, and local project documents were merged in PR #59. Boolean solid operations and parametric constraints are tracked under Issue #60. Each workspace has separate acceptance criteria and must be validated end-to-end before being called complete.
 
 ## Delivery phases
 

@@ -11,7 +11,7 @@ It is not intended to replace full mechanical CAD systems. Its focus is mathemat
 > Construct in 2D. Explore in 3D. Measure precisely. Make it real.
 
 ### Product goals
-- Draw and construct 2D geometry: points, lines, rays, segments, circles, triangles, angles, and regular/free polygons.
+- Draw and construct 2D geometry: points, lines, rays, segments, circles, arcs, sectors, triangles, angles, regular polygons, and star polygons; add tangents, intersections, angle bisectors, parallel and perpendicular constructions.
 - Build and inspect 3D geometry: points, vectors, planes, common solids, and polyhedra.
 - Measure lengths, angles, areas, perimeters, surface areas, and volumes with reliable calculations.
 - Provide intersections, perpendicular/parallel constructions, snapping, transformations, and reusable parameters.
@@ -24,7 +24,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The default branch contains a Vite + TypeScript + Three.js geometry application with a five-solid polyhedron explorer, a responsive touch-first 2D Construction workspace, a renderer-independent 2D math kernel, and a general 3D Geometry Studio for creating/editing spheres, boxes, cylinders, cones, prisms, and pyramids (PRs #45, #47, #49, and #52). The original Platonic-solid explorer remains a separate Polyhedra & Fabrication workspace. Advanced 2D constructions (arcs, sectors, angles, stars, tangents, and intersections) are merged in PR #57. Object transforms, mesh cross-sections, and local project documents are being added under Issue #58. Browser and physical-device gesture testing remain outstanding. See [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md) for the product direction and current limitations.
+The default branch contains a Vite + TypeScript + Three.js Geometry Studio with three connected workspaces: 2D Construction, general 3D Geometry, and Polyhedra & Fabrication. The 2D workspace includes basic and advanced constructions (PRs #45, #47, and #57). The general 3D workspace supports sphere, box, cylinder, cone, prism, and pyramid creation/editing (PR #52), pivoted translation/rotation/uniform scale, closed-mesh sections, and local JSON project save/import/export (PR #59). The original Platonic-solid explorer and net/fabrication workflow remain available as a separate workspace. Boolean solid operations and parametric constraints are tracked in Issue #60. Browser and physical-device gesture testing remain outstanding. See [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md) for the product direction and current limitations.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -48,7 +48,8 @@ The default branch contains a Vite + TypeScript + Three.js geometry application 
 | General 3D modeling workspace | Done | PR #52 merged; separate Three.js scene for sphere, box, cylinder, cone, prism and pyramid creation/editing, inspector and touch orbit controls |
 | General 2D drawing workspace | Done | PR #47 merged; responsive SVG canvas, construction tools, snapping, inspector, undo/redo, and pointer-based pinch/pan; browser/device smoke testing remains |
 | Advanced 2D constructions | Done | PR #57 merged; arcs, sectors, angles, star polygons, tangents, angle bisectors, parallel/perpendicular construction and intersections |
-| 3D transforms, sections and local projects | In development | Issue #58 adds object translation/rotation/uniform scaling, mesh sections, local save/load and JSON import/export |
+| 3D transforms, sections and local projects | Done | PR #59 merged; pivoted transforms, closed-mesh section overlays, Undo/Redo, local autosave, and validated JSON import/export |
+| Boolean solid operations and parametric constraints | Planned | Issue #60 scopes union/intersection/difference for validated closed solids and deterministic geometric constraints |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
 | Save/load, localization, and release polish | Planned | Phase 4 |
 
@@ -61,7 +62,7 @@ A successful debug APK build proves that the current code can be packaged. It do
 - **Build/dev server:** Vite
 - **Android packaging:** Capacitor 9 (reproducible debug APK workflow merged in PR #12)
 - **Android release signing:** persistent-key Release APKs with direct GitHub Release downloads; see [Android APK builds and releases](docs/ANDROID_RELEASES.md)
-- **Geometry algorithms:** renderer-independent modules under `src/core`, including the `geometry2d` kernel and proposed `geometry3d` kernel
+- **Geometry algorithms:** renderer-independent modules under `src/core`, including the `geometry2d` and `geometry3d` kernels
 - **Exports:** SVG, STL, and 3MF are planned; each format requires validation
 
 ## Architecture
@@ -91,7 +92,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, transformations, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, pivoted transformations, mesh section cases, local project round-trips and schema validation, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
 
 ## Roadmap
 
