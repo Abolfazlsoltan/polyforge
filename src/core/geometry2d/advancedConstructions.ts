@@ -7,7 +7,6 @@ import {
   type Circle2,
   type Line2,
   type Point2,
-  type Ray2,
   type Sector2,
   type StarPolygon2,
   type Vector2,
