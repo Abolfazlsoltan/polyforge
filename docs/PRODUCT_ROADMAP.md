@@ -44,7 +44,7 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 - [x] Measurements: V/E/F, surface area, volume, centroid where defined; live updates and core Euler characteristic (PR #11 and PR #24 merged)
 - [x] Responsive dark application shell with keyboard and touch support (PR #20 merged)
 - [x] Clear empty/error state when the WebGL viewer cannot start (PR #34; shell stays up, recovery steps are shown, solid controls and measurements do not imply a live viewer)
-- [ ] Short in-app help panel
+- [x] Short in-app help panel (PR #39; keyboard-accessible disclosure covers solid selection, mouse/touch navigation, live measurements, and Escape dismissal)
 
 ### Phase 2 — 2D unfolding
 **Exit gate:** supported convex solids can be unfolded into a connected, non-overlapping 2D net with a documented algorithm and test coverage.
@@ -84,4 +84,4 @@ A focused tool for polyhedra — not a general-purpose CAD replacement.
 A successful APK compilation alone does not make PolyForge beta or production-ready. Debug APKs are for testing; public release requires a separately signed release build and a documented signing/release process.
 
 ## Current truth
-The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. A recoverable WebGL startup error state is implemented on PR #34 and covered by a focused UI test; it is not on the default branch until that pull request is merged. The short in-app help panel, browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
+The repository is in **pre-alpha**. The five Platonic-solid explorer, live measurements, cross-solid element highlighting, responsive shell, Android debug packaging workflow, renderer-independent 2D unfolding core, deterministic glue tabs, and dimensioned SVG export are on the default branch. The unfolding algorithm preserves face-edge lengths and reports positive-area overlaps, but does not search alternate trees to avoid them; glue-tab collisions are reported rather than automatically redesigned. The interactive 2D preview remains incomplete. The Phase 1 WebGL startup fallback (PR #34) and contextual in-app help panel (PR #39) are on the default branch and covered by focused UI tests. Browser/WebGL interaction testing, physical Android installation, STL/3MF exports, persistence, and localization remain open.
