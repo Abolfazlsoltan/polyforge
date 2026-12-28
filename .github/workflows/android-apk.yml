@@ -148,7 +148,10 @@ jobs:
           properties_path = android_dir / "keystore.properties"
           keystore_path.parent.mkdir(parents=True, exist_ok=True)
           keystore_path.write_bytes(keystore)
-          properties_path.write_text(properties_text.rstrip() + "\n", encoding="utf-8")
+          canonical_properties = "\n".join(
+    key + "=" + properties[key] for key in required
+) + "\n"
+properties_path.write_text(canonical_properties, encoding="utf-8")
           keystore_path.chmod(stat.S_IRUSR | stat.S_IWUSR)
           properties_path.chmod(stat.S_IRUSR | stat.S_IWUSR)
 
