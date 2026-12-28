@@ -12,6 +12,7 @@ import {
   normalizeVector2,
 } from '../../src/core/geometry2d/primitives'
 import {
+  angleBisectorRay2,
   intersectCircles2,
   intersectLineCircle2,
   intersectLines2,
@@ -20,6 +21,8 @@ import {
   perpendicularLineThrough,
 } from '../../src/core/geometry2d/constructions'
 import {
+  measureAngleAtPoint2,
+  measureAngleBetweenVectors2,
   measureCircle2,
   measurePolygon2,
   measureRegularPolygon2,
@@ -75,6 +78,7 @@ describe('2D primitive construction', () => {
     assert.throws(() => createPolygon2([[0, 0], [2, 2], [0, 2], [2, 0]]), /self-intersect/)
     assert.throws(() => createPolygon2([[0, 0], [1, 0], [2, 0]]), /non-zero area/)
     assert.throws(() => createRegularPolygon2([0, 0], 1, 2), /vertex count/)
+    assert.throws(() => createRegularPolygon2([0, 0], 1, 513), /512/)
     assert.throws(() => createSegment2([1, 1], [1, 1]), Geometry2DError)
     assert.throws(() => createTriangle2([0, 0], [1, 1], [2, 2]), Geometry2DError)
   })
@@ -134,6 +138,25 @@ describe('2D constructions and intersections', () => {
       assert.ok(Math.abs(Math.abs(intersection.points[0][1]) - Math.sqrt(3)) < 1e-9)
     }
     assert.deepEqual(intersectCircles2(first, createCircle2([0, 0], 2)), { kind: 'coincident' })
+  })
+
+  it('keeps circle intersections scale-aware for small geometry', () => {
+    const smallCircle = createCircle2([0, 0], 1e-6)
+    const secant = intersectLineCircle2(createLine2([-2e-6, 0], [1, 0]), smallCircle)
+    assert.equal(secant.kind, 'two-points')
+    const secondCircle = createCircle2([1e-6, 0], 1e-6)
+    assert.equal(intersectCircles2(smallCircle, secondCircle).kind, 'two-points')
+  })
+
+  it('measures a general angle and constructs its internal bisector', () => {
+    const angle = measureAngleBetweenVectors2([1, 0], [0, 1])
+    const atPoint = measureAngleAtPoint2([1, 0], [0, 0], [0, 1])
+    assert.ok(Math.abs(angle.degrees - 90) < 1e-10)
+    assert.ok(Math.abs(atPoint.radians - Math.PI / 2) < 1e-12)
+    const bisector = angleBisectorRay2([0, 0], [1, 0], [0, 1])
+    assert.ok(Math.abs(bisector.direction[0] - Math.SQRT1_2) < 1e-12)
+    assert.ok(Math.abs(bisector.direction[1] - Math.SQRT1_2) < 1e-12)
+    assert.throws(() => angleBisectorRay2([0, 0], [1, 0], [-1, 0]), /Opposite rays/)
   })
 })
 
