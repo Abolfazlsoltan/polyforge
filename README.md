@@ -24,7 +24,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The default branch currently contains a Vite + TypeScript + Three.js explorer for the five Platonic solids, face/edge/vertex selection, live measurements, and a tested unfolding/glue-tab/dimensioned-SVG core. The Geometry Studio expansion is tracked in [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md). The renderer-independent 2D mathematics kernel is merged. A touch-first 2D drawing workspace is implemented in PR #47 and awaits review/merge; browser/device gesture testing remains outstanding. The general 3D primitive editor is still planned.
+The default branch currently contains a Vite + TypeScript + Three.js explorer for the five Platonic solids, face/edge/vertex selection, live measurements, and a tested unfolding/glue-tab/dimensioned-SVG core. The Geometry Studio expansion is tracked in [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md). The renderer-independent 2D mathematics kernel is merged. A touch-first 2D drawing workspace is implemented in PR #47 and awaits review/merge; browser/device gesture testing remains outstanding. A renderer-independent 3D geometry kernel is proposed in PR #49; the general 3D primitive editor and workbench remain planned.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -44,6 +44,7 @@ The default branch currently contains a Vite + TypeScript + Three.js explorer fo
 | Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
 | Interactive 2D net preview | Planned / under active development | Existing draft PR #31 and its newer continuation are being reconciled with current main; browser/touch testing remains |
 | General 2D geometry kernel | Done | PR #45 merged; renderer-independent primitives, constructions, intersections, measurements, and tests |
+| General 3D geometry kernel | In review | PR #49 adds 3D vectors, lines, rays, planes, analytic solids, indexed prism/pyramid meshes, intersections, transforms, and measurements |
 | General 2D drawing workspace | In review | PR #47 adds a responsive SVG canvas, construction tools, snapping, inspector, undo/redo, and pointer-based pinch/pan; browser/device smoke testing remains |
 | General 3D geometry workspace | Planned | Common primitives, transforms, sections, and live measurements |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
@@ -58,7 +59,7 @@ A successful debug APK build proves that the current code can be packaged. It do
 - **Build/dev server:** Vite
 - **Android packaging:** Capacitor 9 (reproducible debug APK workflow merged in PR #12)
 - **Android release signing:** persistent-key Release APKs with direct GitHub Release downloads; see [Android APK builds and releases](docs/ANDROID_RELEASES.md)
-- **Geometry algorithms:** renderer-independent modules under `src/core`, including the renderer-independent `geometry2d` kernel
+- **Geometry algorithms:** renderer-independent modules under `src/core`, including the `geometry2d` kernel and proposed `geometry3d` kernel
 - **Exports:** SVG, STL, and 3MF are planned; each format requires validation
 
 ## Architecture
