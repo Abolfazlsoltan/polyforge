@@ -1359,7 +1359,7 @@ export function mountDrawing2DWorkspace(
           color: activeColor,
         })
       } else if (tool === 'angle-bisector') {
-        const ray = angleBisectorRay2(vertex, first, last)
+        const ray = angleBisectorRay2(first, vertex, last)
         pushEntity({ id: nextId(), kind: 'ray', geometry: ray, color: activeColor })
       }
       setStatus(tool.replace('-', ' ') + ' constructed.')
