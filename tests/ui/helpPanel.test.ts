@@ -87,7 +87,7 @@ describe('in-app help panel', () => {
     assert.match(copy, /Escape to clear the selection/)
     assert.match(copy, /Measurements card/)
     assert.match(copy, /Euler characteristic/)
-    assert.doesNotMatch(copy, /\\b(net|SVG|STL|3MF|export|printing)\\b/i)
+    assert.doesNotMatch(copy, /net|SVG|STL|3MF|export|printing/i)
   })
 
   it('builds a closed, labelled native disclosure with an ordered guide', () => {
