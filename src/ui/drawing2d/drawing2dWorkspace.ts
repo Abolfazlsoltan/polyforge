@@ -1133,14 +1133,45 @@ export function mountDrawing2DWorkspace(
       'pointer-events': 'none',
     }
 
-    if (activeTool === 'triangle' && pendingPoints.length > 0) {
+    const threePointTools = ['triangle', 'angle', 'arc', 'sector', 'angle-bisector']
+    if (threePointTools.includes(activeTool) && pendingPoints.length > 0) {
       const points = [...pendingPoints, ...(drag ? [drag.endWorld] : [])]
+      if ((activeTool === 'arc' || activeTool === 'sector') && points.length >= 3) {
+        try {
+          const geometry = activeTool === 'arc'
+            ? createArc2(points[0], points[1], points[2], directionSelect.value as 'counterclockwise' | 'clockwise')
+            : createSector2(points[0], points[1], points[2], directionSelect.value as 'counterclockwise' | 'clockwise')
+          world.appendChild(svg('path', {
+            ...previewStyle,
+            d: arcPathData(geometry.center, geometry.radius, geometry.startAngleRadians, geometry.sweepRadians, activeTool === 'sector'),
+          }))
+        } catch {
+          // Invalid preview geometry is ignored until the user supplies a valid point.
+        }
+        return
+      }
+      if (activeTool === 'angle-bisector' && points.length >= 3) {
+        try {
+          const ray = angleBisectorRay2(points[0], points[1], points[2])
+          const reach = Math.max(view.width, view.height) * 2
+          world.appendChild(svg('line', {
+            ...previewStyle,
+            x1: String(ray.origin[0]),
+            y1: String(-ray.origin[1]),
+            x2: String(ray.origin[0] + ray.direction[0] * reach),
+            y2: String(-(ray.origin[1] + ray.direction[1] * reach)),
+          }))
+        } catch {
+          // Invalid angle preview is ignored until a valid third point arrives.
+        }
+        return
+      }
       const pathData = points.map((point, index) => (index === 0 ? 'M ' : 'L ') + point[0] + ' ' + -point[1]).join(' ')
       world.appendChild(svg('path', { ...previewStyle, d: pathData }))
       return
     }
 
-    if (!drag || !['segment', 'line', 'ray', 'circle', 'regular-polygon'].includes(activeTool)) return
+    if (!drag || !['segment', 'line', 'ray', 'circle', 'regular-polygon', 'star-polygon'].includes(activeTool)) return
     const start = drag.startWorld
     const end = drag.endWorld
     const length = distance(start, end)
@@ -1180,6 +1211,17 @@ export function mountDrawing2DWorkspace(
         world.appendChild(svg('polygon', { ...previewStyle, points }))
       } catch {
         // Invalid side counts are announced by the toolbar input; no preview is drawn.
+      }
+    } else if (activeTool === 'star-polygon') {
+      try {
+        const sideCount = readSides()
+        const step = readStarStep()
+        if (!sideCount || !step) return
+        const star = createRegularStarPolygon2(start, length, sideCount, step)
+        const points = star.vertices.map((point) => point[0] + ',' + -point[1]).join(' ')
+        world.appendChild(svg('polygon', { ...previewStyle, points, 'fill-rule': 'evenodd' }))
+      } catch {
+        // Invalid star parameters are reported after the user commits the drag.
       }
     }
   }
