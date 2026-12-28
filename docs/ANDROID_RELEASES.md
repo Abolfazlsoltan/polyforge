@@ -15,7 +15,7 @@ keystore.properties
 app/polyforge-release.keystore
 ```
 
-The properties file inside the archive contains the keystore path, password, key alias, and key password. They are generated together and stored inside the same protected secret value. The GitHub workflow validates the archive, extracts it only on a trusted runner, masks the passwords, and never uploads the ZIP or temporary signing files.
+The properties file inside the archive contains the keystore path, password, key alias, and key password. They are generated together and stored inside the same protected secret value. The GitHub workflow validates the archive, extracts it only on a trusted runner, masks the passwords, and never uploads the ZIP or temporary signing files. The generated bundle uses the fixed alias `polyforge-release` and 64-character lowercase hexadecimal values for both passwords; the workflow rejects other formats so Java Properties cannot reinterpret backslashes or escape characters.
 
 Use the generated signing-value file supplied separately by the maintainer, then paste the **entire one-line Base64 value** into the repository Actions secret named above. Do not add quotes, JSON braces, or line breaks.
 
