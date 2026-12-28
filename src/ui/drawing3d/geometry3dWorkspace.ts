@@ -46,6 +46,7 @@ export interface Geometry3DWorkspaceController {
   select(id: string | null): void
   setActive(active: boolean): void
   getStatus(): string
+  showError(message: string): void
 }
 
 function ensureStyles(): void {
@@ -496,9 +497,11 @@ export function mountGeometry3DWorkspace(
     makeElement('strong', undefined, 'Build your first 3D model'),
     makeElement('span', undefined, 'Choose a primitive from the left tool rail, set its dimensions, then select Create. Drag to orbit and use two fingers to zoom and pan.'),
   )
+  const sceneError = makeElement('div', 'pf-g3d__error')
+  sceneError.hidden = true
   const sceneHint = makeElement('span', 'pf-g3d__scene-hint', 'Drag · Orbit     Two fingers · Zoom + Pan')
   sceneHint.setAttribute('aria-hidden', 'true')
-  sceneWrap.append(sceneHost, empty, sceneHint)
+  sceneWrap.append(sceneHost, empty, sceneError, sceneHint)
 
   const statusBar = makeElement('div', 'pf-g3d__status')
   const statusText = makeElement('span', undefined, '3D Geometry · Choose a primitive to begin.')
@@ -773,6 +776,7 @@ export function mountGeometry3DWorkspace(
     sceneHost,
     connectViewer(nextViewer): void {
       viewer = nextViewer
+      sceneError.hidden = true
       viewer.setObjects(objects)
       viewer.setSelected(selectedId)
       viewer.setActive(active)
@@ -784,6 +788,11 @@ export function mountGeometry3DWorkspace(
     },
     getStatus(): string {
       return statusText.textContent ?? '3D Geometry'
+    },
+    showError(message: string): void {
+      sceneError.textContent = message
+      sceneError.hidden = false
+      setStatus('3D viewer unavailable. Use 2D Construction or retry with WebGL enabled.')
     },
   }
 }
