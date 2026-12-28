@@ -87,16 +87,16 @@ export function createGeometry3DObject(
       break
     case 'cylinder3':
       geometry = createCylinder3(
-        [x, y, z - height / 2],
-        [x, y, z + height / 2],
+        [x, y - height / 2, z],
+        [x, y + height / 2, z],
         parameters.radius,
       )
       name = 'Cylinder'
       break
     case 'cone3':
       geometry = createCone3(
-        [x, y, z + height / 2],
-        [x, y, z - height / 2],
+        [x, y + height / 2, z],
+        [x, y - height / 2, z],
         parameters.radius,
       )
       name = 'Cone'
@@ -105,11 +105,11 @@ export function createGeometry3DObject(
       geometry = createRegularPrismMesh3(
         id,
         'Regular ' + parameters.sides + '-sided prism',
-        [x, y, z - height / 2],
+        [x, y - height / 2, z],
         parameters.radius,
         parameters.sides,
         height,
-        [0, 0, 1],
+        [0, 1, 0],
       )
       name = 'Prism'
       break
