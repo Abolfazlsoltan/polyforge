@@ -54,7 +54,7 @@ The current `src/core/geometry2d` implementation provides validated points, vect
 
 The renderer-independent 2D mathematical kernel is merged on `main`. The first interactive drawing workspace is proposed in [PR #47](https://github.com/Abolfazlsoltan/polyforge/pull/47); it is not part of the default branch until merged.
 
-The proposed workspace includes:
+The merged workspace includes:
 - 2D/3D workspace switching without removing the current polyhedron viewer.
 - Select, point, segment, infinite line, ray, circle, triangle, regular polygon, and pan tools.
 - Cartesian grid, one-unit snapping, configurable regular-polygon side count, and a geometry colour palette.
@@ -62,7 +62,7 @@ The proposed workspace includes:
 - Undo/redo, deletion, keyboard shortcuts, mouse-wheel zoom, pointer pan, and anchored two-finger pinch zoom/pan.
 - Responsive tool rail, drawing canvas, context inspector, coordinate readout, and accessible control labels.
 
-The PR adds automated tests for view transforms, responsive aspect ratio, snapping, pinch math, fit-to-view, and undo/redo. Browser interaction, physical Android gestures, accessibility with assistive technology, and visual review on a range of screen sizes remain external smoke-test gates. The 2D workspace does not yet provide freehand paths, arcs, layer management, constraints, drag-to-edit existing geometry, or a full parametric construction history.
+The workspace includes automated tests for view transforms, responsive aspect ratio, snapping, pinch math, fit-to-view, and undo/redo. Browser interaction, physical Android gestures, accessibility with assistive technology, and visual review on a range of screen sizes remain external smoke-test gates. The 2D workspace does not yet provide freehand paths, arcs, layer management, constraints, drag-to-edit existing geometry, or a full parametric construction history.
 
 ## 3D mathematics kernel implementation status
 
