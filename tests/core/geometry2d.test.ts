@@ -72,6 +72,14 @@ describe('2D primitive construction', () => {
     assert.deepEqual(measured.centroid, [offset + 1, offset + 0.5])
   })
 
+  it('measures polygons smaller than the default unit scale', () => {
+    const polygon = createPolygon2([[0, 0], [1e-5, 0], [1e-5, 1e-5], [0, 1e-5]])
+    const measured = measurePolygon2(polygon)
+    assert.ok(Math.abs(measured.area - 1e-10) < 1e-20)
+    assert.ok(Math.abs(measured.centroid[0] - 5e-6) < 1e-12)
+    assert.ok(Math.abs(measured.centroid[1] - 5e-6) < 1e-12)
+  })
+
   it('rejects invalid vectors, circles, polygons, and side counts', () => {
     assert.throws(() => normalizeVector2([0, 0]), Geometry2DError)
     assert.throws(() => createCircle2([0, 0], 0), Geometry2DError)
@@ -79,6 +87,7 @@ describe('2D primitive construction', () => {
     assert.throws(() => createPolygon2([[0, 0], [1, 0], [2, 0]]), /non-zero area/)
     assert.throws(() => createRegularPolygon2([0, 0], 1, 2), /vertex count/)
     assert.throws(() => createRegularPolygon2([0, 0], 1, 513), /512/)
+    assert.throws(() => measureRegularPolygon2(513, 1), /512/)
     assert.throws(() => createSegment2([1, 1], [1, 1]), Geometry2DError)
     assert.throws(() => createTriangle2([0, 0], [1, 1], [2, 2]), Geometry2DError)
   })
