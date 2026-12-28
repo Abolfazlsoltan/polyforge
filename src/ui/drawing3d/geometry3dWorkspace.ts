@@ -191,6 +191,7 @@ function ensureStyles(): void {
       color: #99f6e4;
     }
     .pf-g3d__button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .pf-g3d__param[hidden] { display: none !important; }
     .pf-g3d__param {
       display: inline-flex;
       align-items: center;
@@ -488,7 +489,8 @@ export function mountGeometry3DWorkspace(
   viewGroup.append(fitButton, resetButton)
 
   const createButton = makeButton('＋ Create', 'Create the selected 3D primitive', 'pf-g3d__button--primary')
-  toolbar.append(historyGroup, centerGroup, dimensionGroup, colorGroup, viewGroup, createButton)
+  const updateButton = makeButton('Apply', 'Apply dimension changes to the selected 3D object')
+  toolbar.append(historyGroup, centerGroup, dimensionGroup, colorGroup, viewGroup, createButton, updateButton)
 
   const sceneWrap = makeElement('div', 'pf-g3d__scene-wrap')
   const sceneHost = makeElement('div', 'pf-g3d__scene')
@@ -546,8 +548,10 @@ export function mountGeometry3DWorkspace(
     undoButton.disabled = !canUndoHistory(history)
     redoButton.disabled = !canRedoHistory(history)
     deleteButton.disabled = !selectedId || !objects.some((object) => object.id === selectedId)
+    updateButton.disabled = !selectedId || !objects.some((object) => object.id === selectedId)
     objectCountText.textContent = objects.length + (objects.length === 1 ? ' object' : ' objects')
     empty.hidden = objects.length > 0
+    setParameterVisibility(activeTool)
     for (const [tool, button] of toolButtons) {
       button.setAttribute('aria-pressed', tool === activeTool ? 'true' : 'false')
     }
@@ -626,6 +630,29 @@ export function mountGeometry3DWorkspace(
     }
   }
 
+  function setParameterVisibility(tool: Geometry3DTool): void {
+    radius.wrapper.hidden = tool === 'box3'
+    width.wrapper.hidden = tool !== 'box3'
+    height.wrapper.hidden = !['box3', 'cylinder3', 'cone3', 'prism', 'pyramid'].includes(tool)
+    depth.wrapper.hidden = tool !== 'box3'
+    sides.wrapper.hidden = tool !== 'prism' && tool !== 'pyramid'
+  }
+
+  function loadObjectParameters(object: Geometry3DSceneObject): void {
+    const parameters = object.parameters
+    parameterInputs.centerX.value = String(parameters.center[0])
+    parameterInputs.centerY.value = String(parameters.center[1])
+    parameterInputs.centerZ.value = String(parameters.center[2])
+    parameterInputs.radius.value = String(parameters.radius ?? DEFAULT_GEOMETRY3D_PARAMETERS.radius)
+    parameterInputs.width.value = String(parameters.size?.[0] ?? DEFAULT_GEOMETRY3D_PARAMETERS.width)
+    parameterInputs.height.value = String(parameters.height ?? parameters.size?.[1] ?? DEFAULT_GEOMETRY3D_PARAMETERS.height)
+    parameterInputs.depth.value = String(parameters.size?.[2] ?? DEFAULT_GEOMETRY3D_PARAMETERS.depth)
+    parameterInputs.sides.value = String(parameters.sideCount ?? DEFAULT_GEOMETRY3D_PARAMETERS.sides)
+    selectTool(parameters.primitive)
+    const paletteColor = DRAWING_COLORS.find((color) => color === object.color)
+    if (paletteColor) activeColor = paletteColor
+  }
+
   function createObject(): void {
     try {
       sequence += 1
@@ -638,6 +665,23 @@ export function mountGeometry3DWorkspace(
       commit([...objects, object], object.id, object.name + ' created.')
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'The 3D object could not be created.')
+    }
+  }
+
+  function updateSelectedObject(): void {
+    const selected = findSelected()
+    if (!selected) return
+    try {
+      const replacement = createGeometry3DObject(
+        selected.id,
+        activeTool,
+        readParameters(),
+        activeColor,
+      )
+      const next = objects.map((object) => object.id === selected.id ? replacement : object)
+      commit(next, replacement.id, replacement.name + ' updated.')
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'The selected 3D object could not be updated.')
     }
   }
 
@@ -666,11 +710,12 @@ export function mountGeometry3DWorkspace(
 
   function select(id: string | null): void {
     selectedId = id && objects.some((object) => object.id === id) ? id : null
+    const object = findSelected()
+    if (object) loadObjectParameters(object)
     viewer?.setSelected(selectedId)
     render()
-    if (selectedId) {
-      const object = findSelected()
-      if (object) setStatus(object.name + ' selected.')
+    if (object) {
+      setStatus(object.name + ' selected. Change dimensions and choose Apply to edit it.')
     } else {
       setStatus('Selection cleared.')
     }
@@ -736,6 +781,7 @@ export function mountGeometry3DWorkspace(
     setStatus('Camera reset to fit the current scene.')
   })
   createButton.addEventListener('click', createObject)
+  updateButton.addEventListener('click', updateSelectedObject)
 
   function onKeyDown(event: KeyboardEvent): void {
     if (!active) return
