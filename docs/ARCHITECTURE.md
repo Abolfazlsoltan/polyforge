@@ -26,6 +26,8 @@ format-specific adapters serialize SVG / STL / 3MF.
 ```
 src/
   core/
+    geometry2d/     # 2D points, vectors, curves, polygons, constructions, measurements
+    geometry3d/     # 3D primitives, vectors, planes, and solid construction (next track)
     polyhedra/       # canonical vertices, indexed faces, topology
     measurements/    # V/E/F, area, volume, centroid
     topology/        # adjacency, manifold and connectivity helpers
@@ -41,6 +43,9 @@ Do not create empty folders just to match this diagram. Add a module when its fi
 
 ## Dependency rules
 - `core` must not import Three.js, browser globals, DOM APIs, or UI packages.
+- `core/geometry2d` owns coordinate math, primitives, intersections, constructions, and measurements; renderers adapt these contracts without changing their meaning.
+- Keep 2D world coordinates Cartesian (+X right, +Y up) and internal angles in radians; invert screen Y only in the rendering adapter.
+- Geometry is unit-neutral until a document/unit layer is introduced. Tolerances must be explicit and calculations must not silently round values.
 - `viewer` may depend on `core` and Three.js; it owns all geometry conversion and rendering.
 - `ui` may call application/viewer interfaces but must not duplicate geometry algorithms.
 - Export algorithms should consume canonical/core data, not scrape meshes from the rendered scene.
@@ -57,7 +62,7 @@ The canonical polyhedron representation should define:
 Algorithms must state their assumptions. For example, volume calculations require a closed, consistently oriented mesh; planar polygon faces are required by the current polygon-area approach. Invalid input should produce a useful typed error or documented exception, never a plausible-looking number.
 
 ## Testing strategy
-- Unit tests: topology, measurements, unfolding, overlap checks, tabs, and project schema.
+- Unit tests: 2D primitive validation, intersections, polygon/circle/triangle measurements, topology, 3D measurements, unfolding, overlap checks, tabs, and project schema.
 - Property/invariant tests: valid indices, edge incidence, connectedness, orientation, area/volume sanity, and stable serialization.
 - Viewer tests: keep pure index mapping testable without WebGL; add browser smoke tests for rendering and selection.
 - Export tests: parse generated files and verify units, dimensions, face counts, and geometry validity.
