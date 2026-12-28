@@ -17,7 +17,7 @@ app/polyforge-release.keystore
 
 The properties file inside the archive contains the keystore path, password, key alias, and key password. They are generated together and stored inside the same protected secret value. The GitHub workflow validates the archive, extracts it only on a trusted runner, masks the passwords, and never uploads the ZIP or temporary signing files.
 
-Download the generated [single-secret signing value](../POLYFORGE_ANDROID_SIGNING_BUNDLE_B64.txt) from the maintainer handoff, then paste the **entire one-line Base64 value** into the repository Actions secret named above. Do not add quotes, JSON braces, or line breaks.
+Use the generated signing-value file supplied separately by the maintainer, then paste the **entire one-line Base64 value** into the repository Actions secret named above. Do not add quotes, JSON braces, or line breaks.
 
 This replaces the old four-field JSON payload. The former `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret is no longer read and can be removed after the new secret is saved.
 
