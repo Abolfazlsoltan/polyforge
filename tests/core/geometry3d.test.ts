@@ -74,6 +74,7 @@ describe('3D primitive construction', () => {
 
   it('rejects invalid analytic solid parameters and non-finite anchors', () => {
     assert.throws(() => createSphere3([0, 0, 0], 0), Geometry3DError)
+    assert.throws(() => createSegment3([-1e308, 0, 0], [1e308, 0, 0]), Geometry3DError)
     assert.throws(() => createCylinder3([0, 0, 0], [0, 0, 0], 1), Geometry3DError)
     assert.throws(() => createCone3([0, 0, 0], [0, 0, 2], -1), Geometry3DError)
     assert.throws(() => createBox3([0, 0, 0], [1, 0, 1]), Geometry3DError)
@@ -161,6 +162,7 @@ describe('3D solid measurements', () => {
     assert.ok(Math.abs(measured.surfaceArea - 36 * Math.PI) < 1e-10)
     assert.ok(Math.abs(measured.volume - 36 * Math.PI) < 1e-10)
     assert.deepEqual(measured.centroid, [1, 2, 3])
+    assert.throws(() => measureSphere3(createSphere3([0, 0, 0], 1e200)), /overflowed/)
   })
 
   it('measures an axis-aligned box', () => {
@@ -217,6 +219,24 @@ describe('3D solid measurements', () => {
     assert.ok(Math.abs(measured.centroid[2] - 1) < 1e-10)
   })
 
+  it('builds a prism along a non-axis-aligned direction', () => {
+    const center: readonly [number, number, number] = [2, -1, 4]
+    const axis = normalizeVector3([1, 2, 3])
+    const prism = createRegularPrismMesh3(
+      'tilted-prism',
+      'Tilted prism',
+      center,
+      1.5,
+      5,
+      2,
+      [1, 2, 3],
+    )
+    const measured = measurePolyhedralMesh3(prism)
+    assert.ok(Math.abs(measured.centroid[0] - (center[0] + axis[0])) < 1e-9)
+    assert.ok(Math.abs(measured.centroid[1] - (center[1] + axis[1])) < 1e-9)
+    assert.ok(Math.abs(measured.centroid[2] - (center[2] + axis[2])) < 1e-9)
+  })
+
   it('builds and measures a square pyramid', () => {
     const pyramid = createRegularPyramidMesh3('square-pyramid', 'Square pyramid', [0, 0, 0], Math.sqrt(2), 4, 3)
     const measured = measurePolyhedralMesh3(pyramid)
@@ -233,6 +253,18 @@ describe('3D solid measurements', () => {
     assert.throws(() => measurePolyhedralMesh3({ ...box, faces: box.faces.slice(1) }), /not closed/)
     const reversedFace = { ...box, faces: box.faces.map((face, index) => index === 0 ? [...face].reverse() : face) }
     assert.throws(() => measurePolyhedralMesh3(reversedFace), /winding is inconsistent/)
+  })
+
+  it('preserves absolute measures and centroid when every face is reversed', () => {
+    const box = createBoxMesh3('box', 'Box', createBox3([3, -2, 5], [2, 4, 6]))
+    const measured = measurePolyhedralMesh3({
+      ...box,
+      faces: box.faces.map((face) => [...face].reverse()),
+    })
+    assert.ok(measured.signedVolume < 0)
+    assert.equal(measured.volume, 48)
+    assert.equal(measured.surfaceArea, 88)
+    assert.deepEqual(measured.centroid, [3, -2, 5])
   })
 
   it('rejects non-finite and non-manifold mesh data', () => {
