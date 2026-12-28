@@ -56,7 +56,7 @@ export function createSegment3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): Segment3 {
   const length = distanceBetweenPoints3(start, end)
-  if (!Number.isFinite(tolerance) || tolerance <= 0 || length <= tolerance) {
+  if (!Number.isFinite(tolerance) || tolerance <= 0 || !Number.isFinite(length) || length <= tolerance) {
     throw new Geometry3DError('A segment must have positive length above tolerance')
   }
   return { kind: 'segment3', start: [...start] as Point3, end: [...end] as Point3, length }
@@ -118,7 +118,7 @@ export function createCylinder3(
 ): Cylinder3 {
   assertTolerance(tolerance)
   const height = distanceBetweenPoints3(start, end)
-  if (height <= tolerance) throw new Geometry3DError('Cylinder axis must have positive length')
+  if (!Number.isFinite(height) || height <= tolerance) throw new Geometry3DError('Cylinder axis must have positive length')
   if (!Number.isFinite(radius) || radius <= tolerance) {
     throw new Geometry3DError('Cylinder radius must be finite and greater than tolerance')
   }
@@ -132,7 +132,8 @@ export function createCone3(
   tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): Cone3 {
   assertTolerance(tolerance)
-  if (distanceBetweenPoints3(apex, baseCenter) <= tolerance) {
+  const height = distanceBetweenPoints3(apex, baseCenter)
+  if (!Number.isFinite(height) || height <= tolerance) {
     throw new Geometry3DError('Cone height must be positive')
   }
   if (!Number.isFinite(baseRadius) || baseRadius <= tolerance) {
