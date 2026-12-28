@@ -39,6 +39,7 @@ import {
 import {
   composeTransforms3,
   identityMatrix4,
+  objectTransformMatrix4,
   rotationAroundAxisMatrix4,
   rotationAxisMatrix4,
   scaleMatrix4,
@@ -277,6 +278,25 @@ describe('3D solid measurements', () => {
     assert.throws(() => measurePolyhedralMesh3(nonFinite), /finite coordinates/)
     const nonManifold = { ...box, faces: [...box.faces, box.faces[0]] }
     assert.throws(() => measurePolyhedralMesh3(nonManifold), /non-manifold/)
+  })
+})
+
+describe('Editable object transforms', () => {
+  it('moves, rotates and uniformly scales around the object pivot', () => {
+    const matrix = objectTransformMatrix4(
+      [1, 0, 0],
+      [2, 0, 0],
+      [0, 0, Math.PI / 2],
+      2,
+    )
+    const point = transformPoint3([2, 0, 0], matrix)
+    assert.ok(Math.abs(point[0] - 3) < 1e-10)
+    assert.ok(Math.abs(point[1] - 2) < 1e-10)
+    assert.equal(point[2], 0)
+    assert.throws(
+      () => objectTransformMatrix4([0, 0, 0], [0, 0, 0], [0, 0, 0], 0),
+      Geometry3DError,
+    )
   })
 })
 
