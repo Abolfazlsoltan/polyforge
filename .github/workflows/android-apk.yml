@@ -59,85 +59,111 @@ jobs:
       - name: Prepare release signing bundle
         if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
         env:
-          POLYFORGE_SIGNING_BUNDLE: ${{ secrets.POLYFORGE_ANDROID_SIGNING_BUNDLE }}
+          POLYFORGE_SIGNING_BUNDLE_B64: ${{ secrets.POLYFORGE_ANDROID_SIGNING_BUNDLE_B64 }}
         run: |
+          set -euo pipefail
           python3 - <<'PY'
           import base64
-          import json
+          import binascii
+          import io
           import os
-          from pathlib import Path
+          import re
+          import stat
+          import zipfile
+          from pathlib import Path, PurePosixPath
 
-          raw = os.environ.get("POLYFORGE_SIGNING_BUNDLE", "").strip()
+          raw = os.environ.get("POLYFORGE_SIGNING_BUNDLE_B64", "").strip()
           if not raw:
               raise SystemExit(
-                  "Missing repository secret POLYFORGE_ANDROID_SIGNING_BUNDLE. "
-                  "See the Android release signing instructions."
+                  "Missing repository secret POLYFORGE_ANDROID_SIGNING_BUNDLE_B64. "
+                  "See docs/ANDROID_RELEASES.md."
               )
 
           try:
-              bundle = json.loads(raw)
-          except json.JSONDecodeError:
-              try:
-                  decoded = base64.b64decode(raw, validate=True).decode("utf-8")
-                  bundle = json.loads(decoded)
-              except Exception as exc:
-                  raise SystemExit(
-                      "The signing secret must contain JSON or Base64-encoded JSON."
-                  ) from exc
+              payload = base64.b64decode(raw, validate=True)
+          except (binascii.Error, ValueError) as exc:
+              raise SystemExit(
+                  "The signing secret must be one Base64-encoded ZIP bundle."
+              ) from exc
 
-          if not isinstance(bundle, dict):
-              raise SystemExit("The signing bundle must be a JSON object.")
+          if not payload or len(payload) > 10 * 1024 * 1024:
+              raise SystemExit("The signing bundle is empty or exceeds the 10 MiB limit.")
 
-          def required(*names):
-              for name in names:
-                  value = bundle.get(name)
-                  if isinstance(value, str) and value:
-                      return value
-              raise SystemExit("Signing bundle is missing a required field: " + names[0])
-
-          keystore_b64 = required("keystoreBase64", "keystore_base64")
-          store_password = required("storePassword", "store_password")
-          key_alias = required("keyAlias", "key_alias")
-          key_password = required("keyPassword", "key_password")
-
+          expected = {
+              "keystore.properties",
+              "app/polyforge-release.keystore",
+          }
           try:
-              keystore_bytes = base64.b64decode(keystore_b64, validate=True)
-          except Exception as exc:
-              raise SystemExit("keystoreBase64 must be valid Base64 data.") from exc
-          if not keystore_bytes:
-              raise SystemExit("The decoded Android keystore is empty.")
+              archive = zipfile.ZipFile(io.BytesIO(payload))
+          except zipfile.BadZipFile as exc:
+              raise SystemExit("The Base64 secret does not contain a valid ZIP bundle.") from exc
+
+          with archive:
+              entries = [item for item in archive.infolist() if not item.is_dir()]
+              names = {item.filename for item in entries}
+              if names != expected or len(entries) != len(expected):
+                  raise SystemExit(
+                      "Signing bundle must contain exactly keystore.properties and "
+                      "app/polyforge-release.keystore."
+                  )
+
+              for item in entries:
+                  path = PurePosixPath(item.filename)
+                  if path.is_absolute() or ".." in path.parts or item.file_size > 8 * 1024 * 1024:
+                      raise SystemExit("Signing bundle contains an unsafe path or oversized file.")
+
+              keystore = archive.read("app/polyforge-release.keystore")
+              properties_text = archive.read("keystore.properties").decode("utf-8")
+
+          if not keystore.startswith(bytes.fromhex("feedfeed")):
+              raise SystemExit("The signing bundle does not contain a valid JKS keystore.")
+
+          properties = {}
+          for line in properties_text.splitlines():
+              line = line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              if "=" not in line:
+                  raise SystemExit("Invalid signing properties file inside the bundle.")
+              key, value = line.split("=", 1)
+              properties[key.strip()] = value.strip()
+
+          required = ("storeFile", "storePassword", "keyAlias", "keyPassword")
+          missing = [key for key in required if not properties.get(key)]
+          if missing:
+              raise SystemExit("Signing bundle is missing: " + ", ".join(missing))
+          if properties["storeFile"] != "app/polyforge-release.keystore":
+              raise SystemExit("Signing bundle contains an unexpected keystore path.")
+          if properties["keyAlias"] != "polyforge-release":
+              raise SystemExit("The signing bundle must use the generated polyforge-release alias.")
+          for name in ("storePassword", "keyPassword"):
+              if not re.fullmatch(r"[0-9a-f]{64}", properties[name]):
+                  raise SystemExit(
+                      "Signing passwords must use the 64-character lowercase hexadecimal format "
+                      "of the generated bundle."
+                  )
 
           android_dir = Path("android")
-          app_dir = android_dir / "app"
-          app_dir.mkdir(parents=True, exist_ok=True)
-          (app_dir / "polyforge-release.keystore").write_bytes(keystore_bytes)
+          keystore_path = android_dir / "app" / "polyforge-release.keystore"
+          properties_path = android_dir / "keystore.properties"
+          keystore_path.parent.mkdir(parents=True, exist_ok=True)
+          keystore_path.write_bytes(keystore)
+          canonical_properties = "\n".join(
+    key + "=" + properties[key] for key in required
+) + "\n"
+properties_path.write_text(canonical_properties, encoding="utf-8")
+          keystore_path.chmod(stat.S_IRUSR | stat.S_IWUSR)
+          properties_path.chmod(stat.S_IRUSR | stat.S_IWUSR)
 
-          def escape_property(value):
-              return (value.replace("\\", "\\\\")
-                           .replace("\n", "\\n")
-                           .replace("\r", "\\r")
-                           .replace("=", "\\=")
-                           .replace(":", "\\:"))
+          for name in ("storePassword", "keyPassword"):
+              print("::add-mask::" + properties[name])
 
-          properties = {
-              "storeFile": "app/polyforge-release.keystore",
-              "storePassword": store_password,
-              "keyAlias": key_alias,
-              "keyPassword": key_password,
-          }
-          (android_dir / "keystore.properties").write_text(
-              "\n".join(f"{key}={escape_property(value)}" for key, value in properties.items()) + "\n",
-              encoding="utf-8",
-          )
-
-          for value in (store_password, key_password):
-              print(f"::add-mask::{value}")
+          print("Signing bundle validated and prepared on the runner.")
           PY
 
           cat >> android/app/build.gradle <<'GRADLE'
 
-          // PolyForge CI release signing. The properties/keystore files are created
-          // only on the GitHub runner from the protected signing bundle secret.
+          // PolyForge CI release signing. The files exist only on the GitHub runner.
           def polyforgeKeystorePropertiesFile = rootProject.file("keystore.properties")
           def polyforgeKeystoreProperties = new Properties()
           if (!polyforgeKeystorePropertiesFile.exists()) {
