@@ -698,6 +698,7 @@ export function mountGeometry3DWorkspace(
           },
         }
         const next = objects.map((object) => object.id === selected.id ? updated : object)
+        if (selected.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
         commit(next, selected.id, '3D transform applied. Undo is available.')
       } catch (error) {
         setStatus(error instanceof Error ? error.message : 'The 3D transform could not be applied.')
@@ -874,6 +875,7 @@ export function mountGeometry3DWorkspace(
         transform: selected.transform,
       }
       const next = objects.map((object) => object.id === selected.id ? replacement : object)
+      if (selected.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
       commit(next, replacement.id, replacement.name + ' updated.')
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'The selected 3D object could not be updated.')
@@ -919,8 +921,10 @@ export function mountGeometry3DWorkspace(
 
   function deleteSelected(): void {
     if (!selectedId) return
+    const selected = findSelected()
     const next = objects.filter((object) => object.id !== selectedId)
     if (next.length === objects.length) return
+    if (selected?.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
     commit(next, null, 'Selected object deleted. Undo is available.')
   }
 
