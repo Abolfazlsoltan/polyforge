@@ -34,6 +34,27 @@ describe('Geometry Studio 3D primitive model', () => {
     assert.equal(transformedMetrics.find(item => item.label === 'Surface area')?.value, '452.389 square units')
     assert.equal(transformedMetrics.find(item => item.label === 'Volume')?.value, '904.779 cubic units')
     assert.equal(transformedMetrics.find(item => item.label === 'Centroid')?.value, '(7, -1, 4)')
+
+    const scaledBox = createGeometry3DObject('scale-box', 'box3', {
+      ...DEFAULT_GEOMETRY3D_PARAMETERS,
+      center: [1, 2, 3],
+      width: 2,
+      height: 3,
+      depth: 4,
+    }, '#60a5fa')
+    const scaled = {
+      ...scaledBox,
+      transform: {
+        translation: [0, 0, 0] as const,
+        rotationRadians: [0, 0, 0] as const,
+        uniformScale: 2,
+      },
+    }
+    const scaledMetrics = measureGeometry3DObject(scaled)
+    assert.equal(scaledMetrics.find(item => item.label === 'Dimensions')?.value, '4 × 6 × 8')
+    assert.equal(scaledMetrics.find(item => item.label === 'Surface area')?.value, '208 square units')
+    assert.equal(scaledMetrics.find(item => item.label === 'Volume')?.value, '192 cubic units')
+    assert.equal(scaledMetrics.find(item => item.label === 'Centroid')?.value, '(1, 2, 3)')
   })
 
   it('keeps tiny nonzero measurements visible and ignores unused fields', () => {
