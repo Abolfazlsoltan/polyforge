@@ -171,7 +171,7 @@ export function measureGeometry3DObject(object: Geometry3DSceneObject): Geometry
       const result = measureCylinder3(geometry)
       metrics.push(
         { label: 'Radius', value: formatNumber(geometry.radius) + ' units' },
-        { label: 'Height', value: formatNumber(result.centroid[0] * 0 + Math.hypot(
+        { label: 'Height', value: formatNumber(Math.hypot(
           geometry.end[0] - geometry.start[0],
           geometry.end[1] - geometry.start[1],
           geometry.end[2] - geometry.start[2],
