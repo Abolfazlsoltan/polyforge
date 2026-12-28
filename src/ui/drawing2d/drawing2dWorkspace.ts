@@ -567,7 +567,7 @@ export function mountDrawing2DWorkspace(
     statusText.textContent = message
     statusText.dataset.tone = tone
     statusBar.dataset.tone = tone
-    onStatusChange(message)
+    if (isActive) onStatusChange(message)
   }
 
   function svgScreenPoint(event: PointerEvent | WheelEvent): ScreenPoint2D {
