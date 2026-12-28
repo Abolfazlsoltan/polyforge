@@ -701,6 +701,7 @@ export function mountGeometry3DWorkspace(
 
   function selectTool(tool: Geometry3DTool): void {
     activeTool = tool
+    setParameterVisibility(tool)
     const definition = TOOL_DEFINITIONS.find((item) => item.tool === tool)
     for (const [entry, button] of toolButtons) {
       button.setAttribute('aria-pressed', entry === tool ? 'true' : 'false')
