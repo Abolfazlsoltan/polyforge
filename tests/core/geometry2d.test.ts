@@ -56,6 +56,19 @@ describe('2D primitive construction', () => {
     assert.deepEqual(measurePolygon2(cw).centroid, [1, 0.5])
   })
 
+  it('keeps area and centroid stable for large translations', () => {
+    const offset = 1e12
+    const polygon = createPolygon2([
+      [offset, offset],
+      [offset + 2, offset],
+      [offset + 2, offset + 1],
+      [offset, offset + 1],
+    ])
+    const measured = measurePolygon2(polygon)
+    assert.ok(Math.abs(measured.area - 2) < 1e-9)
+    assert.deepEqual(measured.centroid, [offset + 1, offset + 0.5])
+  })
+
   it('rejects invalid vectors, circles, polygons, and side counts', () => {
     assert.throws(() => normalizeVector2([0, 0]), Geometry2DError)
     assert.throws(() => createCircle2([0, 0], 0), Geometry2DError)
