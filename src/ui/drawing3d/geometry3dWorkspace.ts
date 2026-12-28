@@ -682,6 +682,14 @@ export function mountGeometry3DWorkspace(
     setStatus(message)
   }
 
+  function commitSection(nextSection: readonly Point3[] | null, message: string): void {
+    sectionLoop = nextSection ? nextSection.map((point) => [...point] as Point3) : null
+    history = pushHistory(history, { objects, sectionLoop })
+    syncViewer()
+    render()
+    setStatus(message)
+  }
+
   function readParameters(): Geometry3DParameters {
     const value = (input: HTMLInputElement, label: string): number => {
       const parsed = Number(input.value)
@@ -816,7 +824,9 @@ export function mountGeometry3DWorkspace(
   function redo(): void {
     if (!canRedoHistory(history)) return
     history = redoHistory(history)
-    objects = currentHistoryValue(history)
+    const snapshot = currentHistoryValue(history)
+    objects = snapshot.objects
+    sectionLoop = snapshot.sectionLoop
     selectedId = null
     syncViewer()
     render()
