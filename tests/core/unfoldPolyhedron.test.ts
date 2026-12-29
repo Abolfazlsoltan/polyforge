@@ -12,6 +12,8 @@ import {
   type UnfoldedFace,
   type Vector2Tuple,
 } from '../../src/core/nets/unfoldPolyhedron.ts'
+import { generateGlueTabs } from '../../src/core/nets/glueTabs.ts'
+import { computeNetBounds } from '../../src/core/nets/netLayout.ts'
 
 const COUNTS: Record<PlatonicSolidId, { vertices: number; edges: number; faces: number }> = {
   tetrahedron: { vertices: 4, edges: 6, faces: 4 },
@@ -199,5 +201,84 @@ describe('findNetOverlaps', () => {
 
   it('rejects an invalid overlap tolerance', () => {
     assert.throws(() => findNetOverlaps([first], 0), /tolerance/i)
+  })
+})
+
+describe('computeNetBounds', () => {
+  it('rejects an empty net', () => {
+    const empty = {
+      solidId: 'tetrahedron' as const,
+      solidName: 'Tetrahedron',
+      rootFaceIndex: 0,
+      tolerance: 1e-8,
+      faces: [],
+      hinges: [],
+    }
+    assert.throws(() => computeNetBounds(empty), /no points/)
+  })
+
+  it('rejects non-finite coordinates', () => {
+    const net = {
+      solidId: 'tetrahedron' as const,
+      solidName: 'Tetrahedron',
+      rootFaceIndex: 0,
+      tolerance: 1e-8,
+      faces: [polygon(0, [[0, 0], [1, 0], [0, Number.NaN]])],
+      hinges: [],
+    }
+    assert.throws(() => computeNetBounds(net), /non-finite/)
+  })
+
+  it('computes a padded view box for a real tetrahedron net', () => {
+    const result = unfoldPolyhedron(PLATONIC_SOLIDS.tetrahedron)
+    assert.equal(result.status, 'success')
+    if (result.status !== 'success') return
+
+    const bounds = computeNetBounds(result.net)
+    assert.ok(bounds.width > 0)
+    assert.ok(bounds.height > 0)
+    assert.ok(bounds.padding > 0)
+    assert.match(bounds.viewBox, /^-?[0-9.]+ -?[0-9.]+ [0-9.]+ [0-9.]+$/)
+
+    // Content must lie strictly inside the padded bounds.
+    for (const face of result.net.faces) {
+      for (const vertex of face.vertices) {
+        assert.ok(vertex.position[0] > bounds.minX)
+        assert.ok(vertex.position[0] < bounds.maxX)
+        assert.ok(vertex.position[1] > bounds.minY)
+        assert.ok(vertex.position[1] < bounds.maxY)
+      }
+    }
+  })
+
+  it('expands the bounds when glue tabs are included', () => {
+    const result = unfoldPolyhedron(PLATONIC_SOLIDS.tetrahedron)
+    assert.equal(result.status, 'success')
+    if (result.status !== 'success') return
+
+    const tabResult = generateGlueTabs(result.net)
+    assert.notEqual(tabResult.status, 'unsupported')
+    if (tabResult.status === 'unsupported') return
+
+    const without = computeNetBounds(result.net, undefined, { padding: 0 })
+    const withTabs = computeNetBounds(result.net, tabResult.tabs, { padding: 0 })
+
+    assert.ok(withTabs.width >= without.width)
+    assert.ok(withTabs.height >= without.height)
+    assert.ok(withTabs.minX <= without.minX)
+    assert.ok(withTabs.maxX >= without.maxX)
+  })
+
+  it('respects an explicit absolute padding', () => {
+    const result = unfoldPolyhedron(PLATONIC_SOLIDS.cube)
+    assert.notEqual(result.status, 'unsupported')
+    if (result.status === 'unsupported') return
+
+    const zero = computeNetBounds(result.net, undefined, { padding: 0 })
+    const padded = computeNetBounds(result.net, undefined, { padding: 1.5 })
+
+    assert.ok(Math.abs(padded.width - (zero.width + 3)) < 1e-9)
+    assert.ok(Math.abs(padded.height - (zero.height + 3)) < 1e-9)
+    assert.equal(padded.padding, 1.5)
   })
 })
