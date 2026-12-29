@@ -463,10 +463,7 @@ export function mountNetPreview(
     event.preventDefault()
     const bounds = svg.getBoundingClientRect()
     if (bounds.width <= 0 || bounds.height <= 0) return
-    const anchor = {
-      x: viewBox.x + ((event.clientX - bounds.left) / bounds.width) * viewBox.width,
-      y: viewBox.y + ((event.clientY - bounds.top) / bounds.height) * viewBox.height,
-    }
+    const anchor = clientPointToNetPoint(event.clientX, event.clientY, bounds, viewBox)
     zoomAt(anchor, event.deltaY < 0 ? 0.88 : 1.1363636364)
   }, { passive: false })
 
