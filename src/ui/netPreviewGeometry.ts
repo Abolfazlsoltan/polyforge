@@ -134,3 +134,40 @@ export function panNetViewBox(
     y: viewBox.y - (deltaYpx * viewBox.height) / viewportHeight,
   }
 }
+
+
+/**
+ * Convert a client pointer position to SVG/model coordinates using the
+ * default preserveAspectRatio="xMidYMid meet" letterboxing behavior.
+ */
+export function clientPointToNetPoint(
+  clientX: number,
+  clientY: number,
+  viewport: { readonly left: number; readonly top: number; readonly width: number; readonly height: number },
+  viewBox: NetViewBox,
+): NetViewPoint {
+  assertViewBox(viewBox)
+  if (
+    !Number.isFinite(clientX) ||
+    !Number.isFinite(clientY) ||
+    !Number.isFinite(viewport.left) ||
+    !Number.isFinite(viewport.top) ||
+    !Number.isFinite(viewport.width) ||
+    !Number.isFinite(viewport.height) ||
+    viewport.width <= 0 ||
+    viewport.height <= 0
+  ) {
+    throw new Error('Net preview pointer conversion requires finite coordinates and positive viewport dimensions')
+  }
+
+  const scale = Math.min(viewport.width / viewBox.width, viewport.height / viewBox.height)
+  const renderedWidth = viewBox.width * scale
+  const renderedHeight = viewBox.height * scale
+  const offsetX = (viewport.width - renderedWidth) / 2
+  const offsetY = (viewport.height - renderedHeight) / 2
+
+  return {
+    x: viewBox.x + (clientX - viewport.left - offsetX) / scale,
+    y: viewBox.y + (clientY - viewport.top - offsetY) / scale,
+  }
+}
