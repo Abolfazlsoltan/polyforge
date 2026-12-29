@@ -94,7 +94,7 @@ describe('panNetViewBox', () => {
 describe('clientPointToNetPoint', () => {
   it('accounts for horizontal letterboxing in a wide viewport', () => {
     const point = clientPointToNetPoint(
-      150,
+      250,
       100,
       { left: 50, top: 50, width: 400, height: 100 },
       { x: 0, y: 0, width: 10, height: 10 },
@@ -105,7 +105,7 @@ describe('clientPointToNetPoint', () => {
   it('accounts for vertical letterboxing in a tall viewport', () => {
     const point = clientPointToNetPoint(
       100,
-      150,
+      250,
       { left: 50, top: 50, width: 100, height: 400 },
       { x: -5, y: -5, width: 10, height: 10 },
     )
