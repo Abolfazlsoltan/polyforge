@@ -24,7 +24,7 @@ The detailed goals, staged delivery plan, release gates, and non-goals live in [
 
 **Release stage: pre-alpha · Version: 0.1.0**
 
-The default branch contains a Vite + TypeScript + Three.js Geometry Studio with three connected workspaces: 2D Construction, general 3D Geometry, and Polyhedra & Fabrication. The 2D workspace includes basic and advanced constructions (PRs #45, #47, and #57). The general 3D workspace supports sphere, box, cylinder, cone, prism, and pyramid creation/editing (PR #52), pivoted translation/rotation/uniform scale, closed-mesh sections, and local JSON project save/import/export (PR #59). The original Platonic-solid explorer and net/fabrication workflow remain available as a separate workspace. Boolean solid operations and parametric constraints are tracked in Issue #60. Browser and physical-device gesture testing remain outstanding. See [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md) for the product direction and current limitations.
+The default branch contains a Vite + TypeScript + Three.js Geometry Studio with three connected workspaces: 2D Construction, general 3D Geometry, and Polyhedra & Fabrication. The 2D workspace includes basic and advanced constructions (PRs #45, #47, and #57). The general 3D workspace supports sphere, box, cylinder, cone, prism, and pyramid creation/editing (PR #52), pivoted translation/rotation/uniform scale, closed-mesh section overlays, and local JSON project save/import/export (PR #59). The original Platonic-solid explorer and net/fabrication workflow remain available as a separate workspace. Boolean solid operations and parametric constraints are tracked in Issue #60. Browser and physical-device gesture testing remain outstanding. See [docs/GEOMETRY_STUDIO.md](docs/GEOMETRY_STUDIO.md) for the product direction and current limitations.
 
 | Area | Status | Notes |
 |---|---|---|
@@ -42,7 +42,7 @@ The default branch contains a Vite + TypeScript + Three.js Geometry Studio with 
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
 | Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
-| Interactive 2D net preview | Planned / under active development | Existing draft PR #31 and its newer continuation are being reconciled with current main; browser/touch testing remains |
+| Interactive 2D net preview | In progress | Pure `computeNetBounds` view-box helper added (renderer-independent); interactive workspace UI still incomplete (Issue #30) |
 | General 2D geometry kernel | Done | PR #45 merged; renderer-independent primitives, constructions, intersections, measurements, and tests |
 | General 3D geometry kernel | Done | PR #49 merged; 3D vectors, primitives, indexed meshes, intersections, transformations, and measurements |
 | General 3D modeling workspace | Done | PR #52 merged; separate Three.js scene for sphere, box, cylinder, cone, prism and pyramid creation/editing, inspector and touch orbit controls |
@@ -92,7 +92,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, pivoted transformations, mesh section cases, local project round-trips and schema validation, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, pivoted transformations, mesh section cases, local project round-trips and schema validation, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, net layout bounds, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
 
 ## Roadmap
 
@@ -117,7 +117,7 @@ PolyForge is prepared for collaboration by people and AI coding agents.
 4. Add tests and state exactly what you validated.
 5. Open a pull request using the repository template.
 
-Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. The WebGL startup error state is on the default branch and covered by a focused UI test (PR #34). Remaining release gates: browser/WebGL interaction checks and physical Android smoke testing. Phase 2 now includes the unfolding core, glue tabs, and SVG output; an interactive 2D preview remains future work. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
+Glue-tab generation and dimensioned SVG export are implemented; see [Printing 2D nets](docs/PRINTING_NETS.md) and the [tetrahedron sample](samples/tetrahedron-net.svg). Phase 1 geometry exploration is implemented. The WebGL startup error state is on the default branch and covered by a focused UI test (PR #34). Remaining release gates: browser/WebGL interaction checks and physical Android smoke testing. Phase 2 now includes the unfolding core, glue tabs, SVG output, and a pure net layout bounds helper; an interactive 2D preview remains future work. See all [open issues](https://github.com/Abolfazlsoltan/polyforge/issues).
 
 ## License
 
