@@ -75,7 +75,7 @@ The 2D mathematics kernel and first touch-first drawing canvas (PR #47) are merg
 - [x] Define a renderer-independent net data model (PR #26 merged)
 - [x] Build face adjacency and spanning-tree unfolding for supported convex solids (PR #26 merged)
 - [x] Detect/report overlap and unsupported cases rather than silently returning a bad net (PR #26 merged)
-- [ ] Preview and inspect the 2D net
+- [ ] Preview and inspect the 2D net (viewport-math foundation merged in PR #62: SVG letterboxing, pointer mapping, anchored zoom, and pixel pan; full preview UI and end-to-end acceptance checks remain open)
 - [x] Generate configurable glue tabs with collision reporting (PR #28 merged)
 - [x] Export dimensioned SVG with scale, margins, and cut/fold line styles (PR #28 merged)
 
