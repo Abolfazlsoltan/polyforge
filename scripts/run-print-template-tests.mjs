@@ -5,6 +5,7 @@ await build({
   entryPoints: [
     'tests/core/glueTabs.test.ts',
     'tests/core/netSvg.test.ts',
+    'tests/core/netLayout.test.ts',
   ],
   bundle: true,
   platform: 'node',
@@ -17,7 +18,12 @@ await build({
 
 const result = spawnSync(
   process.execPath,
-  ['--test', 'dist-tests/print-template/glueTabs.test.mjs', 'dist-tests/print-template/netSvg.test.mjs'],
+  [
+    '--test',
+    'dist-tests/print-template/glueTabs.test.mjs',
+    'dist-tests/print-template/netSvg.test.mjs',
+    'dist-tests/print-template/netLayout.test.mjs',
+  ],
   { stdio: 'inherit' },
 )
 
