@@ -6,7 +6,7 @@ PolyForge builds an unsigned debug APK for pull requests. Trusted pushes to `mai
 
 Create one repository Actions secret with this exact name:
 
-`POLYFORGE_ANDROID_SIGNING_BUNDLE_B64`
+`POLYFORGE_ANDROID_SIGNING_BUNDLE`
 
 Its value is **one Base64 string**. It is a Base64-encoded ZIP archive containing exactly two files:
 
@@ -19,7 +19,7 @@ The properties file inside the archive contains the keystore path, password, key
 
 Use the generated signing-value file supplied separately by the maintainer, then paste the **entire one-line Base64 value** into the repository Actions secret named above. Do not add quotes, JSON braces, or line breaks.
 
-This replaces the old four-field JSON payload. The former `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret is no longer read and can be removed after the new secret is saved.
+This single secret replaces the former multi-field JSON configuration. The workflow reads only `POLYFORGE_ANDROID_SIGNING_BUNDLE`.
 
 Keep an offline, private backup of the generated Base64 file. It contains the permanent Android signing private key. Do not commit it, upload it as an artifact, share it, or regenerate it once the APK has been distributed.
 
