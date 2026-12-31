@@ -42,7 +42,7 @@ The default branch contains a Vite + TypeScript + Three.js Geometry Studio with 
 | Five-solid selector and live measurements | Done | PR #24 merged; model, selection state, and geometry readout stay synchronized |
 | 2D unfolding core | Done | PR #26 merged; BFS face tree, edge-length invariants, overlap/unsupported results |
 | Glue tabs and dimensioned SVG | Done | PR #28 merged; deterministic tabs, collision reporting, mm scale/margins, cut/fold layers |
-| Interactive 2D net preview | In progress | A renderer-independent viewport-math slice now handles SVG letterboxing, pointer-to-net mapping, anchored zoom, and pixel pan; the preview workspace UI and end-to-end acceptance criteria remain incomplete |
+| Interactive 2D net preview | In progress | A first read-only SVG preview is now wired to canonical unfolding, glue-tab, and export data, with an accessible 3D/2D view toggle and pan/zoom/fit controls; face selection, side-by-side desktop layout, detailed edge/tab styling, and end-to-end browser checks remain incomplete |
 | General 2D geometry kernel | Done | PR #45 merged; renderer-independent primitives, constructions, intersections, measurements, and tests |
 | General 3D geometry kernel | Done | PR #49 merged; 3D vectors, primitives, indexed meshes, intersections, transformations, and measurements |
 | General 3D modeling workspace | Done | PR #52 merged; separate Three.js scene for sphere, box, cylinder, cone, prism and pyramid creation/editing, inspector and touch orbit controls |
