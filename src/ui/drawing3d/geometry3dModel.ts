@@ -175,6 +175,34 @@ export function createGeometry3DObject(
 }
 
 
+
+/**
+ * Generate the next collision-free stable ID for an object in the 3D scene.
+ * Imported/custom IDs are preserved; only exact `solid-N` IDs affect the
+ * numeric sequence.
+ */
+export function createNextGeometry3DObjectId(
+  existingObjects: readonly Pick<Geometry3DSceneObject, 'id'>[],
+): string {
+  const existingIds = new Set(existingObjects.map((object) => object.id))
+  let sequence = 0
+  for (const object of existingObjects) {
+    const match = /^solid-(\\d+)$/.exec(object.id)
+    if (!match) continue
+    const parsed = Number(match[1])
+    if (Number.isSafeInteger(parsed) && parsed > sequence) sequence = parsed
+  }
+
+  do {
+    sequence += 1
+    if (!Number.isSafeInteger(sequence)) {
+      throw new RangeError('The 3D workspace has exhausted its stable object ID range')
+    }
+  } while (existingIds.has('solid-' + sequence))
+
+  return 'solid-' + sequence
+}
+
 /**
  * Create a stable, human-readable name for a duplicate without colliding with
  * names already present in the current scene.
@@ -189,7 +217,7 @@ export function createUniqueDuplicateName(
   if (!existing.has(base.toLowerCase())) return base
 
   let suffix = 2
-  while (existing.has((base + ' ' + suffix).toLocaleLowerCase())) suffix += 1
+  while (existing.has((base + ' ' + suffix).toLowerCase())) suffix += 1
   return base + ' ' + suffix
 }
 
