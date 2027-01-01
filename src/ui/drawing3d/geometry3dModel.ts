@@ -174,6 +174,140 @@ export function createGeometry3DObject(
   }
 }
 
+
+
+/**
+ * Generate the next collision-free stable ID for an object in the 3D scene.
+ * Imported/custom IDs are preserved; only exact `solid-N` IDs affect the
+ * numeric sequence.
+ */
+export function createNextGeometry3DObjectId(
+  existingObjects: readonly Pick<Geometry3DSceneObject, 'id'>[],
+): string {
+  const existingIds = new Set(existingObjects.map((object) => object.id))
+  let sequence = 0
+  for (const object of existingObjects) {
+    const match = /^solid-(\d+)$/.exec(object.id)
+    if (!match) continue
+    const parsed = Number(match[1])
+    if (Number.isSafeInteger(parsed) && parsed > sequence) sequence = parsed
+  }
+
+  do {
+    sequence += 1
+    if (!Number.isSafeInteger(sequence)) {
+      throw new RangeError('The 3D workspace has exhausted its stable object ID range')
+    }
+  } while (existingIds.has('solid-' + sequence))
+
+  return 'solid-' + sequence
+}
+
+/**
+ * Create a stable, human-readable name for a duplicate without colliding with
+ * names already present in the current scene.
+ */
+export function createUniqueDuplicateName(
+  sourceName: string,
+  existingNames: readonly string[],
+): string {
+  const normalized = sourceName.trim().replace(/ Copy(?: \d+)?$/i, '').trim() || 'Object'
+  const base = normalized + ' Copy'
+  const existing = new Set(existingNames.map((name) => name.trim().toLowerCase()))
+  if (!existing.has(base.toLowerCase())) return base
+
+  let suffix = 2
+  while (existing.has((base + ' ' + suffix).toLowerCase())) suffix += 1
+  return base + ' ' + suffix
+}
+
+/**
+ * Deep-copy a Geometry Studio object and offset its world transform.
+ *
+ * Geometry remains in its local coordinates; only the object's world
+ * translation is changed. This keeps source geometry and editable parameters
+ * intact while ensuring mesh metadata and all mutable arrays are independent.
+ */
+export function duplicateGeometry3DObject(
+  source: Geometry3DSceneObject,
+  newId: string,
+  newName: string,
+  offset: Point3 = [1, 0, 0],
+): Geometry3DSceneObject {
+  if (!newId.trim() || newId === source.id) {
+    throw new RangeError('A duplicate must have a non-empty id different from its source')
+  }
+  if (!newName.trim()) throw new RangeError('A duplicate must have a non-empty name')
+  if (offset.length !== 3 || offset.some((value) => !Number.isFinite(value))) {
+    throw new RangeError('Duplicate offset must contain three finite coordinates')
+  }
+
+  const [offsetX, offsetY, offsetZ] = offset
+  const [translationX, translationY, translationZ] = source.transform.translation
+  const translation: Point3 = [
+    translationX + offsetX,
+    translationY + offsetY,
+    translationZ + offsetZ,
+  ]
+  if (translation.some((value) => !Number.isFinite(value))) {
+    throw new RangeError('Duplicate translation exceeds the numeric range')
+  }
+
+  const geometry: SolidPrimitive3 = (() => {
+    switch (source.geometry.kind) {
+      case 'sphere3':
+        return { ...source.geometry, center: [...source.geometry.center] as Point3 }
+      case 'box3':
+        return {
+          ...source.geometry,
+          center: [...source.geometry.center] as Point3,
+          size: [...source.geometry.size] as Point3,
+        }
+      case 'cylinder3':
+        return {
+          ...source.geometry,
+          start: [...source.geometry.start] as Point3,
+          end: [...source.geometry.end] as Point3,
+        }
+      case 'cone3':
+        return {
+          ...source.geometry,
+          apex: [...source.geometry.apex] as Point3,
+          baseCenter: [...source.geometry.baseCenter] as Point3,
+        }
+      case 'polyhedral-mesh3':
+        return {
+          ...source.geometry,
+          id: newId,
+          name: newName,
+          vertices: source.geometry.vertices.map((point) => [...point] as Point3),
+          faces: source.geometry.faces.map((face) => [...face]),
+        }
+    }
+  })()
+
+  const parameters = {
+    ...source.parameters,
+    center: [...source.parameters.center] as Point3,
+    ...(source.parameters.size
+      ? { size: [...source.parameters.size] as Point3 }
+      : {}),
+  }
+
+  return {
+    ...source,
+    id: newId,
+    name: newName,
+    geometry,
+    parameters,
+    transform: {
+      translation,
+      rotationRadians: [...source.transform.rotationRadians] as Point3,
+      uniformScale: source.transform.uniformScale,
+    },
+  }
+}
+
 function formatNumber(value: number): string {
   if (!Number.isFinite(value)) return '—'
   if (value === 0) return '0'

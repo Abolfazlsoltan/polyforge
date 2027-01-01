@@ -46,6 +46,7 @@ The default branch contains a Vite + TypeScript + Three.js Geometry Studio with 
 | General 2D geometry kernel | Done | PR #45 merged; renderer-independent primitives, constructions, intersections, measurements, and tests |
 | General 3D geometry kernel | Done | PR #49 merged; 3D vectors, primitives, indexed meshes, intersections, transformations, and measurements |
 | General 3D modeling workspace | Done | PR #52 merged; separate Three.js scene for sphere, box, cylinder, cone, prism and pyramid creation/editing, inspector and touch orbit controls |
+| Duplicate 3D objects | In review | [PR #68](https://github.com/Abolfazlsoltan/polyforge/pull/68) adds deep-copy-safe duplication, unique naming, +X placement, undo/redo and the `Shift+D` shortcut |
 | General 2D drawing workspace | Done | PR #47 merged; responsive SVG canvas, construction tools, snapping, inspector, undo/redo, and pointer-based pinch/pan; browser/device smoke testing remains |
 | Advanced 2D constructions | Done | PR #57 merged; arcs, sectors, angles, star polygons, tangents, angle bisectors, parallel/perpendicular construction and intersections |
 | 3D transforms, sections and local projects | Done | PR #59 merged; pivoted transforms, closed-mesh section overlays, Undo/Redo, local autosave, and validated JSON import/export |

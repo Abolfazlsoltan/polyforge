@@ -29,6 +29,10 @@ export const helpGuide = {
       title: 'Read measurements',
       body: 'The Measurements card shows the selected solid’s vertex, edge, and face counts, Euler characteristic, surface area, volume, and centroid.',
     },
+    {
+      title: 'Duplicate a 3D object',
+      body: 'In 3D Geometry, select an object and use Duplicate or press Shift+D. The copy starts one unit along +X; adjust its position in the inspector.',
+    },
   ],
 } as const satisfies {
   triggerLabel: string
