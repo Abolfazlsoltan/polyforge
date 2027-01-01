@@ -183,10 +183,10 @@ export function createUniqueDuplicateName(
   sourceName: string,
   existingNames: readonly string[],
 ): string {
-  const normalized = sourceName.trim().replace(/ Copy(?: \\d+)?$/i, '').trim() || 'Object'
+  const normalized = sourceName.trim().replace(/ Copy(?: \d+)?$/i, '').trim() || 'Object'
   const base = normalized + ' Copy'
-  const existing = new Set(existingNames.map((name) => name.trim().toLocaleLowerCase()))
-  if (!existing.has(base.toLocaleLowerCase())) return base
+  const existing = new Set(existingNames.map((name) => name.trim().toLowerCase()))
+  if (!existing.has(base.toLowerCase())) return base
 
   let suffix = 2
   while (existing.has((base + ' ' + suffix).toLocaleLowerCase())) suffix += 1
