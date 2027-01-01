@@ -20,7 +20,7 @@ test('builds a dimensioned SVG preview from canonical tetrahedron data', () => {
   for (const face of state.facePolygons) {
     const points = face.points.split(' ')
     assert.equal(points.length, 3)
-    assert.ok(points.every((point) => /^-?\\d+\\.\\d{3},-?\\d+\\.\\d{3}$/.test(point)))
+    assert.ok(points.every((point) => /^-?\d+\.\d{3},-?\d+\.\d{3}$/.test(point)))
   }
 })
 
