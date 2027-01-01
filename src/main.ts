@@ -11,6 +11,7 @@ import { mountGeometry3DWorkspace } from './ui/drawing3d/geometry3dWorkspace'
 import { createGeometry3DViewer } from './viewer/createGeometry3DViewer'
 import { showViewerStartupError } from './ui/viewerStartupError'
 import { createViewer } from './viewer/createViewer'
+import { mountNetPreviewWorkspace } from './ui/netPreviewWorkspace'
 
 const root = document.getElementById('app')
 
@@ -25,6 +26,7 @@ function isPlatonicSolidId(value: string): value is PlatonicSolidId {
 const initialSolidId: PlatonicSolidId = 'tetrahedron'
 const initialSolid = getPlatonicSolid(initialSolidId)
 const app = mountAppShell(root)
+const netPreviewWorkspace = mountNetPreviewWorkspace(app.netPreviewHost, initialSolid)
 app.solidSelector.value = initialSolidId
 
 const drawingWorkspace = mountDrawing2DWorkspace(
@@ -78,6 +80,7 @@ if (viewer) {
     const solid = getPlatonicSolid(selectedId)
     const measurements = measurePolyhedron(solid)
     viewer?.setSolid(solid.id)
+    netPreviewWorkspace.setSolid(solid)
     panel.update(solid.name, measurements)
   })
 }

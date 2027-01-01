@@ -8,6 +8,8 @@ export interface AppShellElements {
   viewerHost: HTMLElement
   geometry3DHost: HTMLElement
   drawingHost: HTMLElement
+  netPreviewHost: HTMLElement
+  setPolyhedraView(view: '3d' | 'net'): void
   setWorkspace(mode: WorkspaceMode): void
   onWorkspaceChange(listener: (mode: WorkspaceMode) => void): void
   solidSelector: HTMLSelectElement
@@ -260,8 +262,9 @@ function ensureStyles(): void {
 
     .pf-solid-control[hidden],
     .pf-drawing2d-host[hidden],
+    .pf-net-preview-host[hidden],
     .pf-geometry3d-host[hidden],
-    .pf-viewer[hidden] { display: none !important; }
+    .pf-viewer[hidden], .pf-net-preview-host[hidden] { display: none !important; }
 
     .pf-solid-control {
       display: flex;
@@ -303,6 +306,66 @@ function ensureStyles(): void {
       overflow: hidden;
       isolation: isolate;
     }
+
+    .pf-net-preview-host {
+      position: absolute;
+      inset: 0;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .pf-net-preview {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: clamp(12px, 2vw, 24px);
+      gap: 12px;
+      background: radial-gradient(ellipse at 50% 40%, rgba(22, 52, 65, 0.18), transparent 62%);
+    }
+
+    .pf-net-preview__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pf-net-preview__header h2 {
+      margin: 0;
+      color: #e7edf5;
+      font-size: 15px;
+    }
+
+    .pf-net-preview__controls { display: flex; gap: 6px; }
+    .pf-net-preview__controls button {
+      min-width: 38px;
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      color: #cbd5e1;
+      background: #111c27;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .pf-net-preview__controls button:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+    .pf-net-preview__status { margin: 0; color: #99f6e4; font-size: 12px; }
+    .pf-net-preview__status[data-tone="warning"] { color: #fbbf24; }
+    .pf-net-preview__status[data-tone="error"] { color: #f87171; }
+    .pf-net-preview__viewport {
+      min-height: 0;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      background: #f8fafc;
+      touch-action: none;
+      cursor: grab;
+    }
+    .pf-net-preview__viewport:active { cursor: grabbing; }
 
     .pf-viewer {
       position: absolute;
@@ -593,7 +656,14 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
 
   const help = createHelpDisclosure()
 
-  headerActions.append(workspaceSwitcher, solidControl, stage, help)
+  const netPreviewButton = document.createElement('button')
+  netPreviewButton.type = 'button'
+  netPreviewButton.className = 'pf-help__trigger'
+  netPreviewButton.textContent = '2D Net'
+  netPreviewButton.setAttribute('aria-label', 'Open 2D net preview')
+  netPreviewButton.hidden = true
+
+  headerActions.append(workspaceSwitcher, solidControl, netPreviewButton, stage, help)
   header.append(brand, headerActions)
 
   const workspace = document.createElement('main')
@@ -609,6 +679,11 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   drawingHost.hidden = true
   drawingHost.setAttribute('aria-label', 'Interactive 2D construction canvas')
 
+  const netPreviewHost = document.createElement('section')
+  netPreviewHost.className = 'pf-net-preview-host'
+  netPreviewHost.hidden = true
+  netPreviewHost.setAttribute('aria-label', 'Interactive 2D net preview')
+
   const geometry3DHost = document.createElement('section')
   geometry3DHost.className = 'pf-geometry3d-host'
   geometry3DHost.setAttribute('aria-label', 'General 3D geometry modeling workspace')
@@ -619,7 +694,7 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   hint.setAttribute('aria-hidden', 'true')
 
   viewerHost.hidden = true
-  workspace.append(viewerHost, drawingHost, geometry3DHost, hint)
+  workspace.append(viewerHost, drawingHost, netPreviewHost, geometry3DHost, hint)
 
   const footer = document.createElement('footer')
   footer.className = 'pf-footer'
@@ -637,11 +712,23 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   bindMeasurementInset(header)
 
   let currentWorkspace: WorkspaceMode = 'geometry3d'
+  let currentPolyhedraView: '3d' | 'net' = '3d'
+
+  function setPolyhedraView(view: '3d' | 'net'): void {
+    currentPolyhedraView = view
+    viewerHost.hidden = currentWorkspace !== 'polyhedra' || view !== '3d'
+    netPreviewHost.hidden = currentWorkspace !== 'polyhedra' || view !== 'net'
+    netPreviewButton.hidden = currentWorkspace !== 'polyhedra'
+    netPreviewButton.textContent = view === 'net' ? '3D Model' : '2D Net'
+    netPreviewButton.setAttribute('aria-label', view === 'net' ? 'Return to 3D model' : 'Open 2D net preview')
+  }
   const workspaceListeners = new Set<(mode: WorkspaceMode) => void>()
 
   function setWorkspace(mode: WorkspaceMode): void {
     currentWorkspace = mode
-    viewerHost.hidden = mode !== 'polyhedra'
+    viewerHost.hidden = mode !== 'polyhedra' || currentPolyhedraView !== '3d'
+    netPreviewHost.hidden = mode !== 'polyhedra' || currentPolyhedraView !== 'net'
+    netPreviewButton.hidden = mode !== 'polyhedra'
     drawingHost.hidden = mode !== '2d'
     geometry3DHost.hidden = mode !== 'geometry3d'
     solidControl.hidden = mode !== 'polyhedra'
@@ -681,6 +768,7 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
   twoDButton.addEventListener('click', () => setWorkspace('2d'))
   geometry3DButton.addEventListener('click', () => setWorkspace('geometry3d'))
   polyhedraButton.addEventListener('click', () => setWorkspace('polyhedra'))
+  netPreviewButton.addEventListener('click', () => setPolyhedraView(currentPolyhedraView === '3d' ? 'net' : '3d'))
 
   setWorkspace(currentWorkspace)
 
@@ -688,6 +776,8 @@ export function mountAppShell(root: HTMLElement): AppShellElements {
     viewerHost,
     geometry3DHost,
     drawingHost,
+    netPreviewHost,
+    setPolyhedraView,
     solidSelector,
     stageBadge: stage,
     workspaceHint: hint,
