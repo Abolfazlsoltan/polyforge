@@ -12,6 +12,16 @@ test('builds a dimensioned SVG preview from canonical tetrahedron data', () => {
   assert.match(state.svg, /fold-lines/)
   assert.ok(state.width > 0)
   assert.ok(state.height > 0)
+  assert.equal(state.facePolygons.length, PLATONIC_SOLIDS.tetrahedron.faces.length)
+  assert.deepEqual(
+    state.facePolygons.map((face) => face.faceIndex),
+    [0, 1, 2, 3],
+  )
+  for (const face of state.facePolygons) {
+    const points = face.points.split(' ')
+    assert.equal(points.length, 3)
+    assert.ok(points.every((point) => /^-?\\d+\\.\\d{3},-?\\d+\\.\\d{3}$/.test(point)))
+  }
 })
 
 test('reports unsafe or unsupported nets without producing a preview', () => {
