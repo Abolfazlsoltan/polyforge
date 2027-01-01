@@ -907,7 +907,7 @@ export function mountGeometry3DWorkspace(
         objects.map((object) => object.name),
       )
       const duplicate = duplicateGeometry3DObject(selected, duplicateId, duplicateName)
-      if (selected.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
+      if (sectionLoop) sectionLoop = null
       commit(
         [...objects, duplicate],
         duplicate.id,
