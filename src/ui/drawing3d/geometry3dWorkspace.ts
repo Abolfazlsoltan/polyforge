@@ -11,6 +11,7 @@ import { DRAWING_COLORS, type WorkspaceColor } from '../drawing2d/model'
 import {
   DEFAULT_GEOMETRY3D_PARAMETERS,
   createGeometry3DObject,
+  createNextGeometry3DObjectId,
   createUniqueDuplicateName,
   duplicateGeometry3DObject,
   measureGeometry3DObject,
@@ -597,10 +598,6 @@ export function mountGeometry3DWorkspace(
   let objects: readonly Geometry3DSceneObject[] = initialProject?.objects ?? []
   let sectionLoop: readonly Point3[] | null = initialProject?.sectionLoop ?? null
   let history = createHistory<Geometry3DWorkspaceSnapshot>({ objects, sectionLoop })
-  let sequence = objects.reduce((maximum, object) => {
-    const match = /^solid-(\\d+)$/.exec(object.id)
-    return match ? Math.max(maximum, Number(match[1])) : maximum
-  }, 0)
   let active = true
   const toolButtons = new Map<Geometry3DTool, HTMLButtonElement>()
   const colorButtons = new Map<WorkspaceColor, HTMLButtonElement>()
@@ -854,9 +851,8 @@ export function mountGeometry3DWorkspace(
 
   function createObject(): void {
     try {
-      sequence += 1
       const object = createGeometry3DObject(
-        'solid-' + sequence,
+        createNextGeometry3DObjectId(objects),
         activeTool,
         readParameters(),
         activeColor,
@@ -895,13 +891,8 @@ export function mountGeometry3DWorkspace(
       return
     }
 
-    let duplicateId: string
-    do {
-      sequence += 1
-      duplicateId = 'solid-' + sequence
-    } while (objects.some((object) => object.id === duplicateId))
-
     try {
+      const duplicateId = createNextGeometry3DObjectId(objects)
       const duplicateName = createUniqueDuplicateName(
         selected.name,
         objects.map((object) => object.name),
@@ -914,7 +905,6 @@ export function mountGeometry3DWorkspace(
         selected.name + ' duplicated 1 unit along +X. Adjust its position in the inspector.',
       )
     } catch (error) {
-      sequence -= 1
       setStatus(error instanceof Error ? error.message : 'The selected object could not be duplicated.')
     }
   }
@@ -1061,10 +1051,6 @@ export function mountGeometry3DWorkspace(
       sectionLoop = document.sectionLoop
       selectedId = null
       history = createHistory<Geometry3DWorkspaceSnapshot>({ objects, sectionLoop })
-      sequence = objects.reduce((maximum, object) => {
-        const match = /^solid-(\\d+)$/.exec(object.id)
-        return match ? Math.max(maximum, Number(match[1])) : maximum
-      }, 0)
       syncViewer()
       render()
       const saved = persistProject()
