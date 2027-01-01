@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   createGeometry3DObject,
+  createNextGeometry3DObjectId,
   createUniqueDuplicateName,
   duplicateGeometry3DObject,
   DEFAULT_GEOMETRY3D_PARAMETERS,
@@ -174,6 +175,23 @@ describe('Geometry Studio 3D primitive model', () => {
       radius: 0,
       sides: 0,
     }, '#fff'))
+  })
+})
+
+describe('3D object identity', () => {
+  it('generates collision-free IDs from the highest numeric solid ID', () => {
+    assert.equal(createNextGeometry3DObjectId([]), 'solid-1')
+    assert.equal(createNextGeometry3DObjectId([{ id: 'solid-1' }, { id: 'solid-3' }]), 'solid-4')
+    assert.equal(createNextGeometry3DObjectId([
+      { id: 'custom-object' },
+      { id: 'solid-2' },
+      { id: 'solid-5' },
+      { id: 'solid-invalid' },
+    ]), 'solid-6')
+    assert.throws(
+      () => createNextGeometry3DObjectId([{ id: 'solid-9007199254740991' }]),
+      /ID range/,
+    )
   })
 })
 
