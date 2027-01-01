@@ -50,7 +50,7 @@ The default branch contains a Vite + TypeScript + Three.js Geometry Studio with 
 | Advanced 2D constructions | Done | PR #57 merged; arcs, sectors, angles, star polygons, tangents, angle bisectors, parallel/perpendicular construction and intersections |
 | 3D transforms, sections and local projects | Done | PR #59 merged; pivoted transforms, closed-mesh section overlays, Undo/Redo, local autosave, and validated JSON import/export |
 | Boolean solid operations and parametric constraints | Planned | Issue #60 scopes union/intersection/difference for validated closed solids and deterministic geometric constraints |
-| STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
+| STL / 3MF export | In progress | ASCII STL validates closed outward meshes, scales coordinates, and round-trips volume in tests. Binary STL, in-app download, and 3MF remain open. See [STL export](docs/STL_EXPORT.md). |
 | Save/load, localization, and release polish | Planned | Phase 4 |
 
 A successful debug APK build proves that the current code can be packaged. It does not prove full feature completeness, device compatibility, signed release readiness, or production quality. See the [release levels and gates](docs/PRODUCT_ROADMAP.md#release-levels).
@@ -63,7 +63,7 @@ A successful debug APK build proves that the current code can be packaged. It do
 - **Android packaging:** Capacitor 9 (reproducible debug APK workflow merged in PR #12)
 - **Android release signing:** persistent-key Release APKs with direct GitHub Release downloads; see [Android APK builds and releases](docs/ANDROID_RELEASES.md)
 - **Geometry algorithms:** renderer-independent modules under `src/core`, including the `geometry2d` and `geometry3d` kernels
-- **Exports:** SVG, STL, and 3MF are planned; each format requires validation
+- **Exports:** dimensioned SVG nets, plus validated ASCII STL for closed outward meshes. Binary STL and 3MF still require their own validation.
 
 ## Architecture
 
@@ -92,7 +92,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, pivoted transformations, mesh section cases, local project round-trips and schema validation, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, pivoted transformations, mesh section cases, local project round-trips and schema validation, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, SVG serialization, and ASCII STL validation. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
 
 ## Roadmap
 
