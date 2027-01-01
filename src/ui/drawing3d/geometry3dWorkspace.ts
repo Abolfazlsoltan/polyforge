@@ -11,6 +11,8 @@ import { DRAWING_COLORS, type WorkspaceColor } from '../drawing2d/model'
 import {
   DEFAULT_GEOMETRY3D_PARAMETERS,
   createGeometry3DObject,
+  createUniqueDuplicateName,
+  duplicateGeometry3DObject,
   measureGeometry3DObject,
   type Geometry3DParameters,
   type Geometry3DTool,
@@ -500,8 +502,11 @@ export function mountGeometry3DWorkspace(
   const historyGroup = makeElement('div', 'pf-g3d__group')
   const undoButton = makeButton('↶', 'Undo last 3D geometry change')
   const redoButton = makeButton('↷', 'Redo 3D geometry change')
+  const duplicateButton = makeButton('Duplicate', 'Duplicate selected 3D object (Shift+D)')
+  duplicateButton.title = 'Duplicate selected object · Shift+D'
+  duplicateButton.setAttribute('aria-keyshortcuts', 'Shift+D')
   const deleteButton = makeButton('Delete', 'Delete selected 3D object')
-  historyGroup.append(undoButton, redoButton, deleteButton)
+  historyGroup.append(undoButton, redoButton, duplicateButton, deleteButton)
 
   const centerGroup = makeElement('div', 'pf-g3d__group')
   const centerX = createNumberInput('X', DEFAULT_GEOMETRY3D_PARAMETERS.center[0])
@@ -622,6 +627,7 @@ export function mountGeometry3DWorkspace(
     undoButton.disabled = !canUndoHistory(history)
     redoButton.disabled = !canRedoHistory(history)
     deleteButton.disabled = !selectedId || !objects.some((object) => object.id === selectedId)
+    duplicateButton.disabled = !selectedId || !objects.some((object) => object.id === selectedId)
     updateButton.disabled = !selectedId || !objects.some((object) => object.id === selectedId)
     objectCountText.textContent = objects.length + (objects.length === 1 ? ' object' : ' objects')
     empty.hidden = objects.length > 0
@@ -882,6 +888,37 @@ export function mountGeometry3DWorkspace(
     }
   }
 
+  function duplicateSelected(): void {
+    const selected = findSelected()
+    if (!selected) {
+      setStatus('Select a 3D object before duplicating it.')
+      return
+    }
+
+    let duplicateId: string
+    do {
+      sequence += 1
+      duplicateId = 'solid-' + sequence
+    } while (objects.some((object) => object.id === duplicateId))
+
+    try {
+      const duplicateName = createUniqueDuplicateName(
+        selected.name,
+        objects.map((object) => object.name),
+      )
+      const duplicate = duplicateGeometry3DObject(selected, duplicateId, duplicateName)
+      if (selected.geometry.kind === 'polyhedral-mesh3') sectionLoop = null
+      commit(
+        [...objects, duplicate],
+        duplicate.id,
+        selected.name + ' duplicated 1 unit along +X. Adjust its position in the inspector.',
+      )
+    } catch (error) {
+      sequence -= 1
+      setStatus(error instanceof Error ? error.message : 'The selected object could not be duplicated.')
+    }
+  }
+
   function selectColor(color: WorkspaceColor): void {
     activeColor = color
     const selected = findSelected()
@@ -980,6 +1017,7 @@ export function mountGeometry3DWorkspace(
 
   undoButton.addEventListener('click', undo)
   redoButton.addEventListener('click', redo)
+  duplicateButton.addEventListener('click', duplicateSelected)
   deleteButton.addEventListener('click', deleteSelected)
   fitButton.addEventListener('click', () => viewer?.fitToView())
   resetButton.addEventListener('click', () => {
@@ -1059,6 +1097,9 @@ export function mountGeometry3DWorkspace(
     } else if (modifier && key === 'y') {
       event.preventDefault()
       redo()
+    } else if (key === 'd' && event.shiftKey && !modifier) {
+      event.preventDefault()
+      duplicateSelected()
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault()
       deleteSelected()
