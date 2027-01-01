@@ -34,7 +34,7 @@ The default branch contains a Vite + TypeScript + Three.js Geometry Studio with 
 | Measurements and compact panel | Done | PR #11 merged; unit tests cover the five Platonic solids |
 | CI and reproducible npm checks | Done | PR #19 merged; type-check, all test runners, and production build run on pull requests |
 | Android debug build pipeline | Done | PR #12 merged; CI built and uploaded a debug APK; physical-device testing remains outstanding |
-| Signed Android release workflow | Configured, awaiting verification | Requires the protected single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret; trusted workflow must pass `apksigner verify` before release automation is considered complete |
+| Signed Android release workflow | Configured, awaiting verification | Requires the protected single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret; trusted workflow must pass `apksigner verify` before release automation is considered complete |
 | Dark application shell | Done | PR #20 merged; responsive desktop/mobile frame |
 | In-app help panel | Done | PR #39 merged; keyboard-accessible guide covers navigation, selection, live measurements, and Escape dismissal |
 | WebGL startup error state | Done | PR #34 merged; accessible recovery panel, disabled solid controls, no measurements panel; focused UI test |
@@ -92,7 +92,7 @@ npm run build
 npm run dev
 ```
 
-The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, pivoted transformations, mesh section cases, local project round-trips and schema validation, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE_B64` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
+The CI workflow runs type-checking, tests, and a production build on pull requests to `main` and pushes to `main`. The test suite covers 2D primitive validation, arcs, sectors, angles, star polygons, tangents, line/circle intersections, polygon/circle/triangle measurements, 3D primitives and solid meshes, pivoted transformations, mesh section cases, local project round-trips and schema validation, polyhedron measurements, viewer selection, unfolding invariants, glue-tab collisions, and SVG serialization. The Android workflow uses `npm run android:sync` to rebuild web assets and sync the Capacitor project. Pull requests produce debug APK artifacts without reading signing secrets. Trusted pushes to `main` and `v*` tags use the single Base64 `POLYFORGE_ANDROID_SIGNING_BUNDLE` secret to sign Release APKs; successful main builds publish a permanent pre-release with a direct APK asset. Physical-device installation and smoke tests remain outstanding.
 
 ## Roadmap
 
