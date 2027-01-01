@@ -187,7 +187,7 @@ export function createNextGeometry3DObjectId(
   const existingIds = new Set(existingObjects.map((object) => object.id))
   let sequence = 0
   for (const object of existingObjects) {
-    const match = /^solid-(\\d+)$/.exec(object.id)
+    const match = /^solid-(\d+)$/.exec(object.id)
     if (!match) continue
     const parsed = Number(match[1])
     if (Number.isSafeInteger(parsed) && parsed > sequence) sequence = parsed
@@ -242,9 +242,13 @@ export function duplicateGeometry3DObject(
     throw new RangeError('Duplicate offset must contain three finite coordinates')
   }
 
-  const translation = source.transform.translation.map(
-    (value, index) => value + offset[index],
-  ) as [number, number, number]
+  const [offsetX, offsetY, offsetZ] = offset
+  const [translationX, translationY, translationZ] = source.transform.translation
+  const translation: Point3 = [
+    translationX + offsetX,
+    translationY + offsetY,
+    translationZ + offsetZ,
+  ]
   if (translation.some((value) => !Number.isFinite(value))) {
     throw new RangeError('Duplicate translation exceeds the numeric range')
   }
