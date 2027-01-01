@@ -32,19 +32,21 @@ test('content rect excludes vertical letterboxing for a wide net in a tall viewp
   })
 })
 
-test('screen-to-world maps SVG content edges and rejects letterbox space', () => {
+test('screen-to-world maps SVG top to Cartesian +Y and bottom to -Y', () => {
+  // Top of content (screen y=20) maps to maximum Cartesian Y
   assert.deepEqual(netPreviewScreenToWorld({ x: 60, y: 20 }, square, wideViewport), {
     x: 0,
-    y: 0,
+    y: 100,
   })
+  // Bottom of content (screen y=320) maps to minimum Cartesian Y
   assert.deepEqual(netPreviewScreenToWorld({ x: 360, y: 320 }, square, wideViewport), {
     x: 100,
-    y: 100,
+    y: 0,
   })
   assert.equal(netPreviewScreenToWorld({ x: 30, y: 100 }, square, wideViewport), null)
 })
 
-test('pointer-anchored zoom preserves the world point beneath the pointer', () => {
+test('pointer-anchored zoom preserves the Cartesian world point beneath the pointer', () => {
   const pointer = { x: 210, y: 170 }
   const before = netPreviewScreenToWorld(pointer, square, wideViewport)
   assert.ok(before)
@@ -55,9 +57,10 @@ test('pointer-anchored zoom preserves the world point beneath the pointer', () =
   assert.ok(Math.abs(after.y - before.y) < 1e-10)
 })
 
-test('pan moves the visible drawing with the pointer and retains dimensions', () => {
+test('pan moves the visible drawing with the pointer and retains Cartesian orientation', () => {
+  // Positive screen deltaY (down) decreases Cartesian Y (moves content up relative to pointer)
   const moved = panNetPreviewByPixels(square, wideViewport, 30, -15)
-  assert.deepEqual(moved, { x: -10, y: 5, width: 100, height: 100 })
+  assert.deepEqual(moved, { x: -10, y: -5, width: 100, height: 100 })
 })
 
 test('invalid dimensions and zoom pointers in letterbox space are rejected', () => {

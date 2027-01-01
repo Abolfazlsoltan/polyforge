@@ -72,7 +72,11 @@ export function getNetPreviewContentRect(
   }
 }
 
-/** Convert a client-space pointer position to net/world coordinates. */
+/**
+ * Convert a client-space pointer position to Cartesian net/world coordinates.
+ * Screen Y increases downward; Cartesian Y increases upward, so the top of the
+ * rendered content maps to the maximum viewBox Y.
+ */
 export function netPreviewScreenToWorld(
   point: NetPreviewPoint,
   viewBox: NetPreviewViewBox,
@@ -89,13 +93,14 @@ export function netPreviewScreenToWorld(
 
   return {
     x: viewBox.x + relativeX * viewBox.width,
-    y: viewBox.y + relativeY * viewBox.height,
+    y: viewBox.y + (1 - relativeY) * viewBox.height,
   }
 }
 
 /**
- * Zoom around a client-space pointer. The world point beneath the pointer remains
- * fixed, even when the SVG viewport contains xMidYMid meet letterboxing.
+ * Zoom around a client-space pointer. The Cartesian world point beneath the
+ * pointer remains fixed, even when the SVG viewport contains xMidYMid meet
+ * letterboxing.
  */
 export function zoomNetPreviewAtPointer(
   viewBox: NetPreviewViewBox,
@@ -129,13 +134,13 @@ export function zoomNetPreviewAtPointer(
 
   return {
     x: anchor.x - relativeX * width,
-    y: anchor.y - relativeY * height,
+    y: anchor.y - (1 - relativeY) * height,
     width,
     height,
   }
 }
 
-/** Pan by screen pixels while preserving the viewBox aspect ratio. */
+/** Pan by screen pixels while preserving Cartesian orientation (+Y upward). */
 export function panNetPreviewByPixels(
   viewBox: NetPreviewViewBox,
   viewport: NetPreviewViewport,
@@ -151,7 +156,7 @@ export function panNetPreviewByPixels(
   const content = getNetPreviewContentRect(viewBox, viewport)
   return {
     x: viewBox.x - (deltaX / content.width) * viewBox.width,
-    y: viewBox.y - (deltaY / content.height) * viewBox.height,
+    y: viewBox.y + (deltaY / content.height) * viewBox.height,
     width: viewBox.width,
     height: viewBox.height,
   }
