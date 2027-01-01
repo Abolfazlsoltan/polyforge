@@ -87,6 +87,7 @@ The merged workspace includes:
 - Numeric center/dimension editing with an Apply action; selection restores the object's actual source parameters.
 - Live inspector for dimensions, topology counts, surface area, volume, and centroid.
 - Recoloring, selection, deletion, undo/redo, camera fit/reset, scene grid/axes, lighting, and selection highlights.
+- Selected-object duplication with deep-copied geometry, a unique name/ID, a one-unit +X offset, Undo/Redo, and the `Shift+D` shortcut (Issue #67; implementation under review).
 - One-finger orbit and two-finger dolly/pan controls.
 
 The first slice is not a full CAD editor. Direct drag-to-transform handles, boolean union/subtract/intersect, cross-section tools, mesh repair, constraints/assemblies, STL/3MF export from this workspace, and project persistence remain future work. Browser/WebGL and physical Android gesture smoke tests are still separate release gates.
