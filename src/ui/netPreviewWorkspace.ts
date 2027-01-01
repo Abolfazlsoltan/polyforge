@@ -9,7 +9,13 @@ import {
 } from './netPreview/viewBox'
 
 export type NetPreviewState =
-  | { readonly status: 'ready'; readonly svg: string; readonly width: number; readonly height: number }
+  | {
+      readonly status: 'ready'
+      readonly svg: string
+      readonly width: number
+      readonly height: number
+      readonly facePolygons: readonly { readonly faceIndex: number; readonly points: string }[]
+    }
   | { readonly status: 'overlap'; readonly message: string }
   | { readonly status: 'collision'; readonly message: string }
   | { readonly status: 'unsupported'; readonly message: string }
@@ -41,11 +47,26 @@ export function buildNetPreviewState(solid: PolyhedronDefinition): NetPreviewSta
   if (result.status === 'unsupported') {
     return { status: 'unsupported', message: 'SVG preview unavailable: ' + result.reason }
   }
+  const allPoints = [
+    ...unfolded.net.faces.flatMap((face) => face.vertices.map((vertex) => vertex.position)),
+    ...tabs.tabs.flatMap((tab) => tab.outline),
+  ]
+  const minX = Math.min(...allPoints.map((point) => point[0]))
+  const maxY = Math.max(...allPoints.map((point) => point[1]))
+  const facePolygons = unfolded.net.faces.map((face) => ({
+    faceIndex: face.sourceFaceIndex,
+    points: face.vertices.map(({ position }) => {
+      const x = (position[0] - minX) * 10 + 8
+      const y = (maxY - position[1]) * 10 + 8
+      return x.toFixed(3) + ',' + y.toFixed(3)
+    }).join(' '),
+  }))
   return {
     status: 'ready',
     svg: result.document.svg,
     width: result.document.widthMm,
     height: result.document.heightMm,
+    facePolygons,
   }
 }
 
@@ -90,6 +111,7 @@ export function mountNetPreviewWorkspace(
   let viewBox: NetPreviewViewBox | null = null
   let fitViewBox: NetPreviewViewBox | null = null
   let svg: SVGSVGElement | null = null
+  let selectedFaceIndex: number | null = null
   let drag: { pointerId: number; x: number; y: number; start: NetPreviewViewBox } | null = null
 
   function applyViewBox(): void {
@@ -125,7 +147,8 @@ export function mountNetPreviewWorkspace(
     }
 
     status.dataset.tone = 'ready'
-    status.textContent = activeSolid.name + ' · dimensioned SVG preview · print export remains available from the core exporter'
+    selectedFaceIndex = null
+    status.textContent = activeSolid.name + ' · dimensioned SVG preview · select a face to inspect it'
     viewport.innerHTML = model.svg
     svg = viewport.querySelector('svg')
     if (!svg) {
@@ -141,6 +164,43 @@ export function mountNetPreviewWorkspace(
     fitViewBox = { x: 0, y: 0, width: model.width, height: model.height }
     viewBox = { ...fitViewBox }
     applyViewBox()
+
+    const faceLayer = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+    faceLayer.setAttribute('data-net-face-overlays', 'true')
+    for (const face of model.facePolygons) {
+      const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon')
+      polygon.setAttribute('points', face.points)
+      polygon.setAttribute('data-face-index', String(face.faceIndex))
+      polygon.setAttribute('fill', 'transparent')
+      polygon.setAttribute('stroke', 'transparent')
+      polygon.setAttribute('stroke-width', '0.8')
+      polygon.setAttribute('pointer-events', 'all')
+      polygon.setAttribute('role', 'button')
+      polygon.setAttribute('tabindex', '0')
+      polygon.setAttribute('aria-label', 'Select face ' + (face.faceIndex + 1))
+      polygon.setAttribute('aria-pressed', 'false')
+      polygon.style.cursor = 'pointer'
+
+      const selectFace = () => {
+        selectedFaceIndex = face.faceIndex
+        for (const candidate of faceLayer.querySelectorAll<SVGPolygonElement>('[data-face-index]')) {
+          const selected = Number(candidate.dataset.faceIndex) === selectedFaceIndex
+          candidate.setAttribute('fill', selected ? '#14b8a6' : 'transparent')
+          candidate.setAttribute('fill-opacity', selected ? '0.2' : '0')
+          candidate.setAttribute('stroke', selected ? '#0f766e' : 'transparent')
+          candidate.setAttribute('aria-pressed', String(selected))
+        }
+        status.textContent = activeSolid.name + ' · Face ' + (face.faceIndex + 1) + ' selected'
+      }
+      polygon.addEventListener('click', selectFace)
+      polygon.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        selectFace()
+      })
+      faceLayer.append(polygon)
+    }
+    svg.append(faceLayer)
   }
 
   zoomOut.addEventListener('click', () => zoomAtCenter(1.2))
@@ -153,6 +213,7 @@ export function mountNetPreviewWorkspace(
 
   viewport.addEventListener('pointerdown', (event) => {
     if (!svg || !viewBox || (event.pointerType === 'mouse' && event.button !== 0)) return
+    if ((event.target as Element).closest('[data-face-index]')) return
     drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, start: { ...viewBox } }
     viewport.setPointerCapture(event.pointerId)
   })
