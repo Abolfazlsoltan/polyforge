@@ -266,6 +266,7 @@ describe('3D object duplication', () => {
     assert.equal(createUniqueDuplicateName('Box', []), 'Box Copy')
     assert.equal(createUniqueDuplicateName('Box', ['Box Copy']), 'Box Copy 2')
     assert.equal(createUniqueDuplicateName('Box Copy', ['Box Copy']), 'Box Copy 2')
+    assert.equal(createUniqueDuplicateName('Box Copy 2', ['Box Copy', 'Box Copy 2']), 'Box Copy 3')
     assert.equal(createUniqueDuplicateName(' box ', ['box copy', 'BOX COPY 2']), 'box Copy 3')
   })
 
