@@ -58,23 +58,18 @@ export function validateConvexPolyhedralMesh3(
   for (let faceIndex = 0; faceIndex < mesh.faces.length; faceIndex += 1) {
     const face = mesh.faces[faceIndex]
     const anchor = mesh.vertices[face[0]]
-    let normal: Point3 | null = null
-    let normalLength = 0
-
-    for (let index = 1; index < face.length - 1; index += 1) {
-      const candidate = crossProduct3(
-        subtractPoints3(mesh.vertices[face[index]], anchor),
-        subtractPoints3(mesh.vertices[face[index + 1]], anchor),
-      )
-      const length = Math.hypot(candidate[0], candidate[1], candidate[2])
-      if (length > tolerance * tolerance) {
-        normal = candidate
-        normalLength = length
-        break
-      }
+    const normal: [number, number, number] = [0, 0, 0]
+    for (let index = 0; index < face.length; index += 1) {
+      const first = subtractPoints3(mesh.vertices[face[index]], anchor)
+      const second = subtractPoints3(mesh.vertices[face[(index + 1) % face.length]], anchor)
+      const edgeCross = crossProduct3(first, second)
+      normal[0] += edgeCross[0]
+      normal[1] += edgeCross[1]
+      normal[2] += edgeCross[2]
     }
+    const normalLength = Math.hypot(normal[0], normal[1], normal[2])
 
-    if (!normal || normalLength === 0 || !Number.isFinite(normalLength)) {
+    if (normalLength <= tolerance * tolerance || !Number.isFinite(normalLength)) {
       return {
         status: 'invalid',
         issues: [{
