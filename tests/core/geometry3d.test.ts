@@ -363,3 +363,73 @@ describe('3D transformation matrices', () => {
     assert.equal(rotated[2], 0)
   })
 })
+
+
+import { validateConvexPolyhedralMesh3 } from '../../src/core/geometry3d/meshValidation'
+
+describe('Convex polyhedral mesh preflight', () => {
+  it('accepts convex closed boxes with either consistent global winding', () => {
+    const box = createBoxMesh3('convex-box', 'Convex box', createBox3([0, 0, 0], [2, 2, 2]))
+    const valid = validateConvexPolyhedralMesh3(box)
+    assert.equal(valid.status, 'valid')
+    if (valid.status === 'valid') {
+      assert.equal(valid.vertexCount, 8)
+      assert.equal(valid.faceCount, 6)
+      assert.ok(valid.signedVolume > 0)
+    }
+
+    const reversed = validateConvexPolyhedralMesh3({
+      ...box,
+      faces: box.faces.map((face) => [...face].reverse()),
+    })
+    assert.equal(reversed.status, 'valid')
+  })
+
+  it('reports non-planar polygon faces with face and vertex indices', () => {
+    const box = createBoxMesh3('warped-box', 'Warped box', createBox3([0, 0, 0], [2, 2, 2]))
+    const vertices = box.vertices.map((point, index) =>
+      index === 2 ? [point[0], point[1], point[2] + 0.25] as const : point,
+    )
+    const result = validateConvexPolyhedralMesh3({ ...box, vertices })
+    assert.equal(result.status, 'invalid')
+    if (result.status === 'invalid') {
+      assert.equal(result.issues[0].code, 'non-planar-face')
+      assert.equal(typeof result.issues[0].faceIndex, 'number')
+      assert.equal(typeof result.issues[0].vertexIndex, 'number')
+    }
+  })
+
+  it('rejects a closed concave prism as a Boolean operand', () => {
+    const polygon: readonly (readonly [number, number])[] = [
+      [0, 0], [2, 0], [2, 2], [1, 1], [0, 2],
+    ]
+    const vertices = [
+      ...polygon.map(([x, y]) => [x, y, 0] as const),
+      ...polygon.map(([x, y]) => [x, y, 1] as const),
+    ]
+    const faces: number[][] = [
+      [4, 3, 2, 1, 0],
+      [5, 6, 7, 8, 9],
+      ...polygon.map((_, index) => {
+        const next = (index + 1) % polygon.length
+        return [index, next, polygon.length + next, polygon.length + index]
+      }),
+    ]
+    const result = validateConvexPolyhedralMesh3({
+      kind: 'polyhedral-mesh3',
+      id: 'concave-prism',
+      name: 'Concave prism',
+      vertices,
+      faces,
+    })
+    assert.equal(result.status, 'invalid')
+    if (result.status === 'invalid') assert.equal(result.issues[0].code, 'non-convex')
+  })
+
+  it('reports existing closed-manifold validation failures without throwing', () => {
+    const box = createBoxMesh3('open-box', 'Open box', createBox3([0, 0, 0], [2, 2, 2]))
+    const result = validateConvexPolyhedralMesh3({ ...box, faces: box.faces.slice(1) })
+    assert.equal(result.status, 'invalid')
+    if (result.status === 'invalid') assert.equal(result.issues[0].code, 'invalid-mesh')
+  })
+})
