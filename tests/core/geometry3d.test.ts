@@ -1,3 +1,4 @@
+import { validateConvexPolyhedralMesh3 } from '../../src/core/geometry3d/meshValidation'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
@@ -363,9 +364,6 @@ describe('3D transformation matrices', () => {
     assert.equal(rotated[2], 0)
   })
 })
-
-
-import { validateConvexPolyhedralMesh3 } from '../../src/core/geometry3d/meshValidation'
 
 describe('Convex polyhedral mesh preflight', () => {
   it('accepts convex closed boxes with either consistent global winding', () => {
