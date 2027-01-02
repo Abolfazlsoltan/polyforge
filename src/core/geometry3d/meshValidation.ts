@@ -1,6 +1,6 @@
-import { measurePolyhedralMesh3 } from './measurements'
+import { measurePolyhedralMesh3, type PolyhedralMeshMeasurements3 } from './measurements'
 import { crossProduct3, dotProduct3, subtractPoints3 } from './vector'
-import { Geometry3DError, type PolyhedralMesh3, type Point3 } from './types'
+import { DEFAULT_GEOMETRY3D_TOLERANCE, Geometry3DError, type PolyhedralMesh3, type Point3 } from './types'
 
 export interface ConvexMeshValidationIssue {
   readonly code: 'invalid-mesh' | 'non-planar-face' | 'non-convex'
@@ -30,9 +30,9 @@ export type ConvexMeshValidationResult =
  */
 export function validateConvexPolyhedralMesh3(
   mesh: PolyhedralMesh3,
-  tolerance = 1e-9,
+  tolerance = DEFAULT_GEOMETRY3D_TOLERANCE,
 ): ConvexMeshValidationResult {
-  let measurements
+  let measurements: PolyhedralMeshMeasurements3
   try {
     measurements = measurePolyhedralMesh3(mesh, tolerance)
   } catch (error) {
