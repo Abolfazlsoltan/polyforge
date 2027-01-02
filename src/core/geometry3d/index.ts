@@ -6,3 +6,4 @@ export * from './transformations'
 export * from './measurements'
 
 export * from './sections'
+export * from './meshValidation'

@@ -49,7 +49,7 @@ The default branch contains a Vite + TypeScript + Three.js Geometry Studio with 
 | General 2D drawing workspace | Done | PR #47 merged; responsive SVG canvas, construction tools, snapping, inspector, undo/redo, and pointer-based pinch/pan; browser/device smoke testing remains |
 | Advanced 2D constructions | Done | PR #57 merged; arcs, sectors, angles, star polygons, tangents, angle bisectors, parallel/perpendicular construction and intersections |
 | 3D transforms, sections and local projects | Done | PR #59 merged; pivoted transforms, closed-mesh section overlays, Undo/Redo, local autosave, and validated JSON import/export |
-| Boolean solid operations and parametric constraints | Planned | Issue #60 scopes union/intersection/difference for validated closed solids and deterministic geometric constraints |
+| Boolean solid operations and parametric constraints | In progress | Issue #60: this PR adds a renderer-independent convex-mesh preflight for planar, closed, consistently wound convex operands; Boolean construction and constraint solving remain unimplemented |
 | STL / 3MF export | Planned | Phase 3; validated mesh export remains future work |
 | Save/load, localization, and release polish | Planned | Phase 4 |
 
